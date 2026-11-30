@@ -402,6 +402,6 @@ A declaração anterior de “arquivo não recebido” é histórica. **UX-003 e
 
 ### WebM direto e fallback automático · 30/11/2026
 
-Após #39 integrado, branch `feature/studio-webm-auto-fallback`: upload direto de WebM como camada, PNG automático com dimensões/alpha preservados, outro instante por ação avançada e opção de PNG manual. Modelo, biblioteca, hashes, cache, player e transporte existentes reaproveitados. [Relatório e homologação](STUDIO-WEBM-AUTO-FALLBACK.md).
+Após #39 integrado, [PR #40, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/40), implementação `0a340d64c4b0c14a5e1c99404f52266d808c4b10`, branch `feature/studio-webm-auto-fallback`: upload direto de WebM como camada, PNG automático com dimensões/alpha preservados, outro instante por ação avançada e opção de PNG manual. Modelo, biblioteca, hashes, cache, player e transporte existentes reaproveitados. [Relatório e homologação](STUDIO-WEBM-AUTO-FALLBACK.md).
 
 **UX-003/007 continuam Parciais**. Foram aprovados 684 testes, check e integração; geração via Canvas/decoder nativos e Windows/Android/PWA ainda exigem homologação. Resultado FFmpeg não é prova de funcionamento no navegador. Não houve mudança no renderer, campanhas, banco ou Audio Engine, nem conclusão indevida de outro item do backlog.

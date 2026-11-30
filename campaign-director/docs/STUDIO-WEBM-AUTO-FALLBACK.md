@@ -1,6 +1,6 @@
 # Studio · WebM direto com PNG automático
 
-Base: `7c486199342461de014b8d4992530afc748b74df` (PR #39 já integrado). Branch: `feature/studio-webm-auto-fallback`.
+Base: `7c486199342461de014b8d4992530afc748b74df` (PR #39 já integrado). Branch: `feature/studio-webm-auto-fallback`. [PR #40, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/40). Implementação: `0a340d64c4b0c14a5e1c99404f52266d808c4b10`.
 
 ## Fluxo
 
