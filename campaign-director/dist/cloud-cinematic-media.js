@@ -1,4 +1,4 @@
-import {mediaFileName} from './cinematic-file-card.js?v=studioux01a';
+import {mediaFileName} from './cinematic-file-card.js?v=studioux01c';
 import {cinematicReferences} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,imageKey,cinematicDimensions,validateWorkspaceCompositions} from './cinematic-media.js?v=cloudreliability01';
 import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02';

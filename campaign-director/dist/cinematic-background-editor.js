@@ -1,4 +1,4 @@
-import {readStudioNumber} from './cinematic-studio-units.js?v=studioux01b';
+import {readStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
 import {$} from './ui.js';
 import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02';
 import {imageKey} from './cinematic-media.js?v=directorcinematic02';
