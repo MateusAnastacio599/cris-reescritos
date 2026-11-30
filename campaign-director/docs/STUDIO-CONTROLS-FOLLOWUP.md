@@ -1,6 +1,6 @@
 # Studio · controles e importação de mídia — 30/11/2026
 
-Base: `0ffc562` (merge do PR #38). Branch: `fix/studio-controls-media-followup`.
+Base: `0ffc562` (merge do PR #38). Branch: `fix/studio-controls-media-followup`. [PR #39, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/39). Implementação: `39ff53e85f44add705700a0a04a8381154f72a4d`.
 
 ## Solicitação e diagnóstico
 

@@ -389,6 +389,6 @@ Validação: **650/650 testes**, check e integração aprovados; **16 grupos de 
 
 ## 14. Seguimento de controles · 30/11/2026
 
-Após o merge de #38 (`0ffc562`), branch `fix/studio-controls-media-followup`: correção da seleção dos presets por correspondência de valores; retorno persistente de erros no seletor WebM; ações espaçadas/ícones acessíveis, números compactos e seção Cinematic recolhível na direção. [Diagnóstico, testes e homologação](STUDIO-CONTROLS-FOLLOWUP.md).
+Após o merge de #38 (`0ffc562`), [PR #39, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/39), implementação `39ff53e85f44add705700a0a04a8381154f72a4d`, branch `fix/studio-controls-media-followup`: correção da seleção dos presets por correspondência de valores; retorno persistente de erros no seletor WebM; ações espaçadas/ícones acessíveis, números compactos e seção Cinematic recolhível na direção. [Diagnóstico, testes e homologação](STUDIO-CONTROLS-FOLLOWUP.md).
 
 **UX-003/004/005/007/008 continuam Parciais.** O WebM original do usuário não foi recebido: primeira anexação da fixture passa em teste automatizado, mas a causa específica e o seletor nativo no dispositivo permanecem abertos. São **661 testes aprovados**, check e integração aprovados; sem novas capturas ou homologação browser/física nesta execução por bloqueio do ambiente. G-33 e demais critérios anteriores continuam abertos. Nenhum requisito foi promovido a Concluído; renderer e campanhas preservados.
