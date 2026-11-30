@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (boardAccessNote) boardAccessNote.textContent = 'Você pode trocar de mesa dentro do quadro, sem editar o endereço do app.';
       if (boardStatusLabel) boardStatusLabel.textContent = 'ESCOLHA SUA MESA';
     }
+    const boardNav=document.getElementById('board-nav-action');if(boardNav)boardNav.href=boardPrimaryAction.href;
   }
 
   function showSystem(agent, key, restored=false) {
@@ -71,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const archive = document.getElementById('caseArchive');
       if (archive) archive.textContent = 'Não foi possível carregar as investigações. Reabra o CRIS para tentar novamente.';
     });
-    import('./notifications.js?v=337').then(({mountNotifications})=>mountNotifications({bridge:CRISBridge,identity:agent})).catch(()=>{});
+    import('./notifications.js?v=338').then(({mountNotifications})=>mountNotifications({bridge:CRISBridge,identity:agent})).catch(()=>{});
 
     login.classList.add('authenticated');
 

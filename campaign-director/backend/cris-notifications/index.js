@@ -1,3 +1,4 @@
+import {pushSettings} from './push-settings.js';
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import webpush from 'npm:web-push@3.6.7';
 import {UUID,payloadForAudience,allowedAppBase,validPushSubscription,noticeLink,resolveNoticeTarget} from './notice-contract.js';
@@ -12,6 +13,7 @@ Deno.serve(async req=>{
   const token=(req.headers.get('Authorization')||'').replace(/^Bearer /i,''),auth=await admin.auth.getUser(token);if(auth.error||!auth.data.user)return response({error:'Entre novamente para continuar.'},401);const user=auth.data.user;
   if(Number(req.headers.get('Content-Length')||0)>40000)return response({error:'Solicitação muito grande.'},413);
   const raw=await req.text();if(raw.length>40000)return response({error:'Solicitação muito grande.'},413);const body=JSON.parse(raw),action=body.action;
+  const settings=await pushSettings(admin,user,body);if(settings)return response(settings);
   if(action==='config'){const config=ok(await admin.from('cris_push_config').select('public_key').single());const devices=ok(await admin.from('cris_push_subscriptions').select('id').eq('user_id',user.id));return response({publicKey:config.public_key,devices:devices.length});}
   if(action==='subscribe'){const subscription=validPushSubscription(body.subscription),app_base=allowedAppBase(body.appBase);ok(await admin.from('cris_push_subscriptions').upsert({user_id:user.id,endpoint:subscription.endpoint,subscription,app_base,updated_at:new Date().toISOString()},{onConflict:'endpoint'}));return response({subscribed:true});}
   if(action==='unsubscribe'){ok(await admin.from('cris_push_subscriptions').delete().eq('user_id',user.id).eq('endpoint',String(body.endpoint||'')));return response({subscribed:false});}

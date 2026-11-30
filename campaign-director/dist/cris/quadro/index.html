@@ -9,6 +9,7 @@
         <title>Quadro Investigativo</title>
         <link rel="preload" href="quadro-cris-v7.js?v=directorcinematic02" as="script">
         <style>body.cris-loading>:not(#crisLoading):not(.cris-board-toolbar):not(dialog[open]){visibility:hidden!important}#crisLoading{position:fixed;inset:0;display:grid;place-items:center;background:#1c1612;color:#e6d5b1;font:16px system-ui;z-index:70}body:not(.cris-loading)>#crisLoading{display:none}</style>
+        <link rel="stylesheet" href="board-startup.css?v=338">
         <link rel="stylesheet" href="base.css?v=directorcinematic02">
         <link rel="stylesheet" href="Halloween2026-1.css?v=directorcinematic02">
         <link rel="stylesheet" href="Halloween2026-2.css?v=directorcinematic02">
@@ -16,7 +17,28 @@
 <link rel="stylesheet" href="../../cinematic.css?v=directorcinematic02">
     </head>
     <body class="ui cris-loading">
-        <div id="crisLoading"><div class="cris-loading-card"><p role="status">Abrindo quadro…</p><div class="cris-loading-actions" hidden><button type="button">Tentar novamente</button><a href="../#quadro">Voltar ao CRIS</a></div></div></div>
+        <section id="crisLoading" aria-label="Preparando o quadro investigativo"><div class="cris-loading-card ql-w">
+          <div class="ql-logo">
+                    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round">
+                        <circle cx="20" cy="20" r="12.5" fill="rgba(201,162,74,.12)"/>
+                        <path d="M29.5 29.5 42 42"/>
+                        <path d="M13.5 16.5a7.5 7.5 0 0 1 6-4.5" stroke-width="2.4" opacity=".7"/>
+                    </svg>
+                    <div class="ql-t">Quadro Investigativo<small>C.R.I.S. · CENTRAL DE OPERAÇÕES</small></div></div>
+          <div class="cris-loading-paper ql-f" tabindex="0" role="group" aria-label="Requerimento: toque ou pressione espaço para carimbar">
+            <div class="ql-h"><span>SETOR DE ASSUNTOS INCOMUNS</span><span>PROTOCOLO CRIS</span></div>
+            <h2 class="ql-n">Requerimento de abertura de mesa</h2>
+            <div class="ql-l" aria-label="Fases de preparação">
+              <span data-boot-phase="table"><i aria-hidden="true"></i>Mesa de evidências</span>
+              <span data-boot-phase="files"><i aria-hidden="true"></i>Itens e documentos</span>
+              <span data-boot-phase="effects"><i aria-hidden="true"></i>Efeitos e ambientação</span>
+              <span data-boot-phase="sync"><i aria-hidden="true"></i>Jogar junto</span>
+              <span data-boot-phase="archive"><i aria-hidden="true"></i>Arquivo de novembro</span>
+            </div><div class="ql-dica">toque para carimbar</div>
+          </div>
+          <progress class="ql-bar" aria-label="Preparação em andamento"></progress><p class="ql-fr" role="status" aria-live="polite">Abrindo quadro…</p>
+          <div class="cris-loading-actions" hidden><button type="button" data-wait>Aguardar</button><button type="button" data-retry>Tentar novamente</button><a href="../#quadro">Voltar ao CRIS</a><details><summary>Ajuda para conexão</summary>Os arquivos precisam ser recebidos e conferidos antes de abrir a mesa. Verifique sua rede e se o mestre está conectado. O diagnóstico avançado está em Configurações da mesa após a entrada.</details></div>
+        </div></section>
         <div id="view">
             <div id="surface"></div>
             <div id="world" class="layer">
@@ -432,7 +454,7 @@
         <input type="file" id="fileAud" accept="audio/*" hidden>
         <input type="file" id="fileInto" accept="image/*" multiple hidden>
         <script>self.QI_VER_SITE="CRIS 3.24";self.QI_BUILD_SITE="CRIS 3.24";</script>
-        <script src="board-startup.js?v=directorcinematic02"></script>
+        <script src="board-startup.js?v=338"></script>
         <script type="module">
         import * as mediaOutput from "../media-output.js?v=337";
         window.CRIS_MEDIA_OUTPUT=mediaOutput;
