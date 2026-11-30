@@ -1,5 +1,5 @@
 import {matchingPreset,cameraPresetShape} from './cinematic-studio-presets.js?v=studioux01c';
-import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux02';
 import {$,esc,option} from './ui.js';
 import {defaultCamera,validCamera} from './cinematic-direction-model.js?v=directorcinematic02';
 import {cameraPoints,cameraPoint,addCameraPoint,updateCameraPoint,reorderCameraPoint,instabilityPreset,INSTABILITY_PRESETS,CAMERA_MOVE_PRESETS,cameraMovePreset,CAMERA_EASINGS} from './cinematic-camera-model.js?v=directorcinematic02';

@@ -1,9 +1,9 @@
-import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
-import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux01c';
-import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux01c-webm01';
-import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=studioux01c';
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux02';
+import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux02';
+import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux02';
+import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=studioux02';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
-import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=studioux01c';
+import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=studioux02';
 import {$,esc,option} from './ui.js';
 import {ANCHORS,changeLayerAnchor,newEffect,EFFECT_TYPES,EASINGS,lightingProfile,LIGHT_PROFILES} from './cinematic-direction-model.js?v=directorcinematic02';
 const input=(label,path,value,min,max,step=.01)=>`<label class="field"><span>${label}</span><input data-property="${path}" ${label==='Velocidade'?'data-studio-kind="multiplier"':''} type="number" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
@@ -18,6 +18,7 @@ export class StudioProperties{
     const parking=$('[data-property-parking]',root);parking.append(composer.transformFields);if(presentation)parking.append(presentation);
     for(const btn of root.querySelectorAll('[data-section]')){btn.setAttribute('aria-pressed',String((this.section??'transform')===btn.dataset.section));btn.onclick=()=>{if(!composer.beforeSelect?.()&&composer.beforeSelect)return;this.section=btn.dataset.section;this.render();};}
     const body=$('[data-property-body]',root),section=this.section??'transform';
+    composer.lightEdit=section==='lighting';composer.gestures?.draw();
     if(section!=='camera'){composer.cameraEdit=null;composer.drawCamera();}
     if(section==='transform'){
       body.append(composer.transformFields);composer.updateControls();return;
@@ -37,7 +38,7 @@ export class StudioProperties{
       }
     }
     if(section==='media'){renderBackgroundMedia(body,{state,composer,change:this.change});return;}
-    if(section==='lighting'){renderLights(body,{state,change:this.change});return;}
+    if(section==='lighting'){renderLights(body,{state,change:this.change,composer});return;}
     if(section==='direction'){const seconds=readStudioNumber($('[name=seconds]',this.presentation))||12,hold=readStudioNumber($('[name=hold]',this.presentation))||0;renderWindows(body,{state,composer,change:this.change,span:sceneSpan({...state,seconds,hold}),legacySpan:seconds+hold});return;}
     for(const node of body.querySelectorAll('[data-property]')){const apply=()=>{
       if(!node.validity.valid){body.dataset.propertiesInvalid='true';composer.onError('Valor fora dos limites. O último valor válido foi preservado.');composer.onChange();return;}

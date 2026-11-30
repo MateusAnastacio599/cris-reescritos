@@ -1,14 +1,16 @@
-import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux01c';
+import {StudioTimeline} from './cinematic-studio-timeline.js?v=studioux02';
+import {StudioDevicePreview} from './cinematic-studio-preview.js?v=studioux02';
+import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux02';
 import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=studioux01c';
 import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01c-webm01';
 import {cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=studioux01a-webm01';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
-import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,renderTemporalDock,confirmStudio} from './cinematic-studio-ui.js?v=studioux01c';
+import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,confirmStudio} from './cinematic-studio-ui.js?v=studioux02';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 const DIRECTION_KEYS=['camera','lighting','sceneDuration','backgroundVideo'];
-import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01c-webm01';
+import {StudioProperties} from './cinematic-studio-properties.js?v=studioux02';
 import {StudioHistory} from './cinematic-studio-history.js?v=directorcinematic02';
-import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01c-webm01-autofallback01';
+import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux02';
 import {cinematicItems,CINEMATIC_MAX_ITEMS,CINEMATIC_MOTIONS,CINEMATIC_TYPES,CINEMATIC_DEFAULTS,canLoopCinematic,cinematicEnding,cinematicFades,cinematicTotal,checkCinematicImage,checkCinematicUpload,withCinematic,duplicateCinematic} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
@@ -76,6 +78,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   };
   let saving=false,units;
   const fill=({preserveHistory=false}={})=>{
+    timeline?.finish(null,true);
     const context=captureContext(properties.root);
     selectionVersion++;
     draftId=crypto.randomUUID();backgroundId=null;backgroundRemoved=false;direction={};
@@ -91,11 +94,11 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
     mediaCards?.invalidate();status(selected?'':'Anexe uma imagem para preparar a apresentação.');
   };
   const snapshot=()=>({draft:values(),backgroundId:backgroundRemoved?null:backgroundId??item()?.imageId??null,backgroundRemoved});
-  const refreshTracks=()=>{if(!root.querySelector('[data-studio-tracks]'))return;const draft=values();$('[data-track-duration]',root).textContent=sceneSpan(draft)+' s';renderTemporalDock($('[data-studio-tracks]',root),draft,{seek:async time=>{if(!frame.item)await $('[data-preview]',root).onclick();frame.pause();frame.seek(time);},inspect:label=>{properties.section='direction';properties.render();for(const details of root.querySelectorAll('.cinematic-window-list>details'))if(details.querySelector('summary').textContent.startsWith(label)){details.open=true;details.scrollIntoView({block:'nearest'});break;}}});};
-  let previewRefresh;
+  const refreshTracks=()=>{const duration=root.querySelector('[data-track-duration]');if(duration)duration.textContent=sceneSpan(values())+' s';timeline?.render();};
+  let previewRefresh,timeline,devicePreview,preparingSeek,requestedTime=0;
   const record=()=>{if(closed||!owns())return;selectionVersion++;if(!restoring)history.record(snapshot());syncDraft();refreshTracks();mediaCards?.refresh();if(frame?.item&&!composer.busy&&!numericInvalid(root)){clearTimeout(previewRefresh);previewRefresh=setTimeout(async()=>{if(!closed&&owns()&&frame.item)await $('[data-preview]',root).onclick({refresh:true});},450);}};
   const restore=state=>{
-    if(!state)return;const context=captureContext(properties.root);restoring=true;direction={};for(const k of DIRECTION_KEYS)if(state.draft[k])direction[k]=structuredClone(state.draft[k]);
+    if(!state)return;timeline?.finish(null,true);const context=captureContext(properties.root);restoring=true;direction={};for(const k of DIRECTION_KEYS)if(state.draft[k])direction[k]=structuredClone(state.draft[k]);
     backgroundId=state.backgroundId;backgroundRemoved=!!state.backgroundRemoved;draftId=state.draft.id;for(const k of ['title','motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])setStudioNumber($('[name='+k+']',root),state.draft[k==='title'?'name':k]);
     $('[name=image]',root).value='';composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.reset(state.draft,{retainFiles:true});properties.render();restoring=false;selectionVersion++;syncDraft();refreshTracks();mediaCards?.invalidate();restoreContext(properties.root,context);void frame.clear({immediate:true});
   };
@@ -168,12 +171,14 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       for(const node of [...root.querySelectorAll('.cinematic-form-grid,[data-duration]')])settings.append(node);
       composer=new CinematicLayersEditor($('.cinematic-layers-editor',root),{background:imageFor,onChange:record,onError:status,onSelect:()=>{if(properties){if(!['effects','transform'].includes(properties.section))properties.section='transform';properties.render();}}});
       composer.mediaCards=mediaCards;composer.onMediaRemoved=()=>void frame?.clear({immediate:true});composer.mountMediaCards();
-      properties=new StudioProperties($('[data-studio-properties]',root),{composer,read:()=>structuredClone(direction),change:value=>{const lightingChanged=JSON.stringify(direction.lighting)!==JSON.stringify(value.lighting);direction=value;composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.camera=direction.camera;record();if(lightingChanged)void composer.render();}});
+      properties=new StudioProperties($('[data-studio-properties]',root),{composer,read:()=>structuredClone(direction),change:value=>{const lightingChanged=JSON.stringify(direction.lighting)!==JSON.stringify(value.lighting);direction=value;composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.camera=direction.camera;record();if(lightingChanged)composer.refreshLights();}});
       composer.useBackground=async file=>{file=(await prepareCinematicImport(file)).blob;const id=await imageKey(file);composer.pool(id,file);backgroundId=id;backgroundRemoved=false;$('[name=image]',root).value='';record();void composer.render();};
+      composer.onSelectLight=id=>{composer.selectedLight=id;properties.section='lighting';properties.render();};composer.onLightingChange=lighting=>{direction.lighting=lighting;record();properties.render();};composer.onLightFeedback=()=>{for(const input of properties.root.querySelectorAll('[data-direction-value]')){const path=input.dataset.directionValue.split('.');let v=composer.lighting;for(const k of path)v=v?.[k];if(typeof v==='number')setStudioNumber(input,v);}};
       properties.preview=()=>$('[data-preview]',root).click();properties.presentation=settings;properties.section='presentation';composer.onAnchor=(layer,anchor)=>properties.anchor(layer,anchor);composer.onCameraChange=camera=>{direction.camera=camera;record();properties.render();};
       properties.render();
       arrangeStudio(root,dialog);
-      frame=new CinematicFrame($('.cinematic-frame',root),{onWarning:status,fit:'contain'});removeNotice=mountMotionNotice($('[data-motion-notice]',root));
+      frame=new CinematicFrame($('.cinematic-frame',root),{onWarning:status,fit:'contain'});devicePreview=new StudioDevicePreview($('.cinematic-stage',root),frame);
+      timeline=new StudioTimeline($('[data-studio-tracks]',root),{read:()=>({...values(),...direction,layers:composer.layers}),commit:()=>{record();properties.render();},error:status,seek:async time=>{requestedTime=time;if(!frame.item){preparingSeek??=$('[data-preview]',root).onclick({paused:true}).finally(()=>preparingSeek=null);await preparingSeek;}if(!closed&&frame.item)frame.seek(requestedTime);},inspect:(index,track)=>{if(composer.beforeSelect?.()===false)return false;properties.section='direction';properties.render();const details=properties.root.querySelectorAll('.cinematic-window-list>details')[index];if(details){details.open=true;details.dataset.timelineSelected='true';details.scrollIntoView({block:'nearest'});}},feedback:(index,window)=>{for(const n of properties.root.querySelectorAll('[data-window-field^="'+index+'."]'))setStudioNumber(n,window[n.dataset.windowField.split('.')[1]]);}});removeNotice=mountMotionNotice($('[data-motion-notice]',root));
       const requestClose=()=>{if(saving){status('Aguarde o salvamento terminar.');return;}if(dirty())confirmStudio(root,'Fechar sem salvar as alterações desta apresentação?',()=>dialog.close());else dialog.close();};
       const unload=e=>{if(dirty()){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',unload);
       $('#studioBack',dialog).onclick=requestClose;dialog.addEventListener('cancel',cancelClose);function cancelClose(e){e.preventDefault();requestClose();}
@@ -204,20 +209,20 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
         draft.imageId=await imageKey(image);
         const media=await composer.assets(draft,image);if(!current())return;
         if(composer.solo)draft.layers=draft.layers.map(l=>({...l,visible:l.id===composer.solo&&l.visible}));
-        const time=frame.item?frame.time():0,playing=frame.item?frame.playing:true;
-        const shown=await frame.show(media,{...draft,name:draft.name||'Prévia'},()=>{
+        const time=frame.item?frame.time():0,playing=event?.paused?false:frame.item?frame.playing:true;
+        const show=playing?frame.show.bind(frame):frame.prepare.bind(frame);const shown=await show(media,{...draft,name:draft.name||'Prévia'},()=>{
           if(current()&&!presenting)status('Prévia concluída.');
         });
-        if(shown&&current()){if(!automatic)$('.cinematic-layers-editor',root).dataset.pane='canvas';if(time)frame.seek(Math.min(time,sceneSpan(draft)));if(!playing)frame.pause();if(!presenting)status('Prévia pronta · Reproduzindo.');}
+        if(shown&&current()){frame.element.classList.remove('cinematic-prepared');devicePreview.apply();if(!automatic)$('.cinematic-layers-editor',root).dataset.pane='canvas';if(time)frame.seek(Math.min(time,sceneSpan(draft)));if(!playing)frame.pause();if(!presenting)status('Prévia pronta · Reproduzindo.');}
       });
       $('[data-studio-play]',root).onclick=()=>frame.item?frame.play():$('[data-preview]',root).click();
       $('[data-studio-pause]',root).onclick=()=>frame.pause();$('[data-studio-restart]',root).onclick=()=>frame.item?frame.restart():$('[data-preview]',root).click();
-      $('[data-studio-seek]',root).oninput=event=>frame.seek(readStudioNumber(event.target));$('[data-studio-edit]',root).onclick=()=>void frame.clear({immediate:true});
+      $('[data-studio-seek]',root).oninput=event=>void timeline.seek(readStudioNumber(event.target));$('[data-studio-edit]',root).onclick=()=>void frame.clear({immediate:true});
       $('[data-undo]',root).onclick=()=>restore(history.undo());$('[data-redo]',root).onclick=()=>restore(history.redo());
       const keyboard=event=>{if(!(event.ctrlKey||event.metaKey)||event.altKey)return;const key=event.key.toLowerCase();if(key==='s'){event.preventDefault();event.stopPropagation();if(!$('#studioSave',dialog).disabled)$('#studioForm',dialog).requestSubmit();return;}if(key==='z'||key==='y'){event.preventDefault();restore(event.shiftKey||key==='y'?history.redo():history.undo());}};root.addEventListener('keydown',keyboard);
       clockTimer=setInterval(()=>{
         if(closed||!owns())return;$('[data-studio-pause]',root).disabled=!frame.item||!frame.playing;$('[data-studio-restart]',root).disabled=!frame.item;$('[data-studio-edit]',root).disabled=!frame.item;$('[data-studio-play]',root).setAttribute('aria-pressed',String(!!frame.item&&frame.playing));const total=frame.item?sceneSpan(frame.item):sceneSpan(values()),time=frame.time();
-        $('[data-studio-time]',root).textContent=`${time.toFixed(1)} / ${total} s · ${frame.item?(frame.playing?'Reproduzindo':'Pausada'):'Composição'}`;root.dataset.playback=frame.item?(frame.playing?'playing':'paused'):'editing';$('.studio-direction-dock',root).style.setProperty('--playhead',Math.min(100,time/total*100)+'%');$('[data-studio-seek]',root).max=total;$('[data-studio-seek]',root).value=time;
+        $('[data-studio-time]',root).textContent=`${time.toFixed(1)} / ${total} s · ${frame.item?(frame.playing?'Reproduzindo':'Pausada'):'Composição'}`;root.dataset.playback=frame.item?(frame.playing?'playing':'paused'):'editing';timeline?.position(time);devicePreview?.sync();$('.studio-direction-dock',root).style.setProperty('--playhead',Math.min(100,time/total*100)+'%');$('[data-studio-seek]',root).max=total;$('[data-studio-seek]',root).value=time;
         if(frame.item&&$('[data-studio-loop]',root).checked&&time>=total-.15)frame.restart();
       },100);
       $('[data-present]',root).onclick=()=>run(async current=>{
@@ -254,7 +259,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
         closed=true;selectionVersion++;window.removeEventListener('beforeunload',unload);dialog.removeEventListener('cancel',cancelClose);clearInterval(clockTimer);clearTimeout(previewRefresh);root.removeEventListener('keydown',keyboard);releaseStudio(root,dialog,instance);
         root.removeEventListener('input',refresh);root.removeEventListener('change',refresh);
         dialog.removeEventListener('close',cleanup);
-        unsubscribe();removeNotice();units?.close();mediaCards.close();composer.close();frame.clear({immediate:true});onClose();
+        timeline?.close();devicePreview?.close();unsubscribe();removeNotice();units?.close();mediaCards.close();composer.close();frame.clear({immediate:true});onClose();
       };
       dialog.addEventListener('close',cleanup);units=mountStudioNumbers(root,{changed:syncDraft});
     },

@@ -1,6 +1,5 @@
 import {$,esc} from './ui.js';
 import {icon} from './icons.js';
-import {windowRange,sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 import {EFFECT_TYPES,validEffect} from './cinematic-direction-model.js?v=directorcinematic02';
 const lockIcon='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
@@ -21,16 +20,11 @@ export function restoreContext(root,state,{focus=true}={}){
   if(node&&!node.disabled){node.focus({preventScroll:true});if(typeof f.start==='number')try{node.setSelectionRange(f.start,f.end);}catch{}}
 }
 export function temporalTracks(item){
-  const tracks=[],add=(label,target,kind,inspectLabel=label)=>{if(target)tracks.push({label,kind,inspectLabel,window:target.window});};
+  const tracks=[],add=(label,target,kind,inspectLabel=label)=>{if(target)tracks.push({label,kind,inspectLabel,window:target.window,target});};
   add('Movimento da câmera',item.camera,'camera');add('Instabilidade global',item.camera?.instability,'camera');add('Iluminação ambiente',item.lighting,'light');
   for(const [i,s] of (item.lighting?.spots??[]).entries())add('Luz '+(i+1),s,'light');add('Fundo vivo (vídeo)',item.backgroundVideo,'media');
   for(const l of item.layers??[]){add('Visibilidade · '+l.name,l,'visibility');for(const fx of l.effects??[])add(l.name+' · '+(EFFECT_TYPES[fx.type]??fx.type),fx,'effect',l.name+' · '+fx.type);if(l.video)add(l.name+' · vídeo',l.video,'media');}
   return tracks;
-}
-export function renderTemporalDock(root,item,{seek,inspect}){
-  const span=sceneSpan(item);root.innerHTML=temporalTracks(item).map(t=>{const r=windowRange(t.window,span),label=`${t.label}: ${r.start.toFixed(1)}–${r.end.toFixed(1)} s`;
-    return `<div class="studio-track" data-kind="${t.kind}"><button type="button" data-inspect="${esc(t.inspectLabel)}" title="Editar intervalo">${esc(t.label)}</button><button type="button" data-time="${r.start}" aria-label="Prévia em ${r.start} segundos: ${esc(t.label)}" title="${esc(label)}"><span style="left:${r.start/span*100}%;width:${Math.max(0,r.end-r.start)/span*100}%"></span><i></i></button><small>${r.start.toFixed(1)}–${r.end.toFixed(1)} s</small></div>`;}).join('')||'<p class="studio-empty">Adicione uma camada ou ative a câmera para visualizar seus intervalos.</p>';
-  for(const n of root.querySelectorAll('[data-time]'))n.onclick=()=>seek(Number(n.dataset.time));for(const n of root.querySelectorAll('[data-inspect]'))n.onclick=()=>inspect(n.dataset.inspect);
 }
 export function layerRows(root,composer){
   const old=captureContext(root),focus=root.ownerDocument.activeElement,action=focus?.dataset.rowAction,id=focus?.closest('[data-layer-row]')?.dataset.layerRow;
@@ -56,7 +50,7 @@ export function arrangeStudio(root,dialog){
   const confirm=document.createElement('div');confirm.dataset.studioConfirm='';confirm.className='studio-confirm';confirm.hidden=true;confirm.setAttribute('role','alert');heading.after(confirm);
   $('.cinematic-draft',root).classList.add('studio-save-state');heading.append($('.cinematic-draft',root));
   const stage=document.createElement('div');stage.className='cinematic-stage';const canvas=$('.cinematic-composer-canvas',root);canvas.before(stage);stage.append(canvas,$('.cinematic-studio-preview',root));
-  const footer=document.createElement('div');footer.className='studio-direction-dock';footer.append($('.cinematic-transport',root));footer.insertAdjacentHTML('beforeend','<details class="studio-timeline"><summary>Intervalos da cena <span data-track-duration></span></summary><div data-studio-tracks></div></details>');
+  const footer=document.createElement('div');footer.className='studio-direction-dock';footer.append($('.cinematic-transport',root));footer.insertAdjacentHTML('beforeend','<details class="studio-timeline" open><summary>Timeline <span data-track-duration></span></summary><div data-studio-tracks></div></details>');
   // Moving live controls, rather than copying markup, keeps their existing actions.
   $('.cinematic-layers-editor',root).append(footer);
   root.querySelector('[data-studio-time]').setAttribute('aria-live','off');
