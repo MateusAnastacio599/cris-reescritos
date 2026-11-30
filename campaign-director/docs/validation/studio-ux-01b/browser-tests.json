@@ -1,0 +1,126 @@
+{
+  "result": "PASS",
+  "scope": "Chrome real / dados fictícios, backend e rede simulados",
+  "rows": [
+    {
+      "name": "Workspace dedicado e modelo intacto",
+      "result": "PASS",
+      "data": {
+        "modal": false
+      }
+    },
+    {
+      "name": "Layout 1920x1080",
+      "result": "PASS",
+      "data": {
+        "host": {
+          "width": 1920,
+          "height": 1080
+        },
+        "stage": {
+          "width": 1376,
+          "height": 783.515625
+        }
+      }
+    },
+    {
+      "name": "Layout 1440x900",
+      "result": "PASS",
+      "data": {
+        "host": {
+          "width": 1440,
+          "height": 900
+        },
+        "stage": {
+          "width": 896,
+          "height": 603.515625
+        }
+      }
+    },
+    {
+      "name": "Layout 1366x768",
+      "result": "PASS",
+      "data": {
+        "host": {
+          "width": 1366,
+          "height": 768
+        },
+        "stage": {
+          "width": 872,
+          "height": 455.015625
+        }
+      }
+    },
+    {
+      "name": "Layout 768x1024",
+      "result": "PASS",
+      "data": {
+        "host": {
+          "width": 768,
+          "height": 1024
+        },
+        "stage": {
+          "width": 752,
+          "height": 676.734375
+        }
+      }
+    },
+    {
+      "name": "Layout 390x844",
+      "result": "PASS",
+      "data": {
+        "host": {
+          "width": 390,
+          "height": 844
+        },
+        "stage": {
+          "width": 374,
+          "height": 445.234375
+        }
+      }
+    },
+    {
+      "name": "Luz 8,5% salva como 0.085",
+      "result": "PASS"
+    },
+    {
+      "name": "Erro real → válido e zoom decimal",
+      "result": "PASS"
+    },
+    {
+      "name": "Fundo vivo sem comandos demo",
+      "result": "PASS"
+    },
+    {
+      "name": "PNG/WebM e opacidade preservados",
+      "result": "PASS"
+    },
+    {
+      "name": "Slider preserva bloqueio e opacidade",
+      "result": "PASS"
+    },
+    {
+      "name": "Salvar, fechar e reabrir sem perda",
+      "result": "PASS"
+    },
+    {
+      "name": "Confirmação e histórico de rascunho",
+      "result": "PASS"
+    },
+    {
+      "name": "Criar e renomear apresentação",
+      "result": "PASS"
+    },
+    {
+      "name": "Duplicar e excluir com backup",
+      "result": "PASS",
+      "data": {
+        "count": 2
+      }
+    },
+    {
+      "name": "Prévia local e retorno ao roteiro",
+      "result": "PASS"
+    }
+  ]
+}

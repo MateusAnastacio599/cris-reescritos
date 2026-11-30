@@ -1,0 +1,17 @@
+{
+  "source": "Chrome DOM measurement before implementation",
+  "viewport": {
+    "width": 1280,
+    "height": 950
+  },
+  "stage": {
+    "width": 718.390625,
+    "height": 545.46875
+  },
+  "dialog": {
+    "width": 1254.390625,
+    "height": 912,
+    "x": 12.796875,
+    "y": 19
+  }
+}

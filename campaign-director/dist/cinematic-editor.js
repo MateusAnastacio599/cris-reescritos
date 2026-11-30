@@ -1,20 +1,23 @@
+import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux01b';
+import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=studioux01b';
 import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01a';
 import {cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=studioux01a';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a';
-import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,renderTemporalDock,confirmStudio} from './cinematic-studio-ui.js?v=studioux01a';
+import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,renderTemporalDock,confirmStudio} from './cinematic-studio-ui.js?v=studioux01b';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 const DIRECTION_KEYS=['camera','lighting','sceneDuration','backgroundVideo'];
-import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01a';
+import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01b';
 import {StudioHistory} from './cinematic-studio-history.js?v=directorcinematic02';
-import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=mobilefit01';
+import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01b';
 import {cinematicItems,CINEMATIC_MAX_ITEMS,CINEMATIC_MOTIONS,CINEMATIC_TYPES,CINEMATIC_DEFAULTS,canLoopCinematic,cinematicEnding,cinematicFades,cinematicTotal,checkCinematicImage,checkCinematicUpload,withCinematic,duplicateCinematic} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02';
 import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
 import {CinematicFrame} from './cinematic-frame.js?v=mobilefit01';
-import {$,esc,field,openForm,option} from './ui.js';
+import {$,esc,field,option} from './ui.js';
 
 export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),backup=async()=>{throw Error('Backup indisponível.');},recoverBackup=()=>{},recoveryList=()=>[],onDeleted=()=>{},onClose=()=>{}}){
-  const dialog=$('#appDialog'),initial=cinematicItems(scene)[0],instance=crypto.randomUUID();
+  if(document.querySelector('.cinematic-workspace')){document.querySelector('.cinematic-workspace').focus();return;}
+  const dialog=createStudioWorkspace(),initial=cinematicItems(scene)[0],instance=crypto.randomUUID();
   const owns=()=>ownsStudio(root,instance);
   const history=new StudioHistory();
   let direction={},draftId,backgroundId=null,backgroundRemoved=false,mediaCards,wasInvalid=false,restoring=false,properties,clockTimer;
@@ -31,9 +34,9 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   const values=()=>({
     id:item()?.id??draftId,
     name:$('[name=title]',root).value.trim(),motion:$('[name=motion]',root).value,
-    seconds:Number($('[name=seconds]',root).value),intensity:Number($('[name=intensity]',root).value),
-    ending:$('[name=ending]',root).value,hold:Number($('[name=hold]',root).value),
-    fadeIn:Number($('[name=fadeIn]',root).value),fadeOut:Number($('[name=fadeOut]',root).value),
+    seconds:readStudioNumber($('[name=seconds]',root)),intensity:readStudioNumber($('[name=intensity]',root)),
+    ending:$('[name=ending]',root).value,hold:readStudioNumber($('[name=hold]',root)),
+    fadeIn:readStudioNumber($('[name=fadeIn]',root)),fadeOut:readStudioNumber($('[name=fadeOut]',root)),
     ...(composer?.layers.length?{layers:composer.value()}:{}),...structuredClone(direction),
   });
   const dirty=()=>{
@@ -62,16 +65,16 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
     const invalid=numericInvalid(root)||!!root.querySelector('[data-camera-invalid=true],[data-direction-invalid=true],[data-properties-invalid=true]');
     if(wasInvalid&&!invalid)status('Parâmetros válidos.');wasInvalid=invalid;
     const missing=backgroundRemoved||composer.layers.some(l=>!l.imageId);
-    $('[data-present]',root).disabled=changed||composer?.busy;$('#modalSubmit',dialog).disabled=invalid||missing||!!composer?.busy||saving;
+    $('[data-present]',root).disabled=changed||composer?.busy;$('#studioSave',dialog).disabled=invalid||missing||!!composer?.busy||saving;
     root.dataset.playback=frame?.item?(frame.playing?'playing':'paused'):'editing';
     for(const b of root.querySelectorAll('[data-cinematic-order]')){const index=cinematicItems(scene).findIndex(i=>i.id===item()?.id);b.disabled=changed||saving||index<0||index+Number(b.dataset.cinematicOrder)<0||index+Number(b.dataset.cinematicOrder)>=cinematicItems(scene).length;}
     $('[data-delete-cinematic]',root).disabled=!item()||changed||saving||presenting;
     $('[data-duplicate]',root).disabled=changed||cinematicItems(scene).length>=CINEMATIC_MAX_ITEMS;
     $('[data-cinematic-draft]',root).textContent=invalid?'Confira os parâmetros indicados antes de salvar ou apresentar.':composer?.busy?'Carregando mídia…':changed
-      ?'Alterações não salvas. Use Prévia para testar ou Salvar para liberar Apresentar.'
-      :'Ajustes salvos. Apresentar envia esta versão ao quadro.';
+      ?'Alterações não salvas. Prévia testa o rascunho; Salvar guarda os ajustes.'
+      :'Salvo localmente. Apresente aos jogadores pela cue no roteiro.';
   };
-  let saving=false;
+  let saving=false,units;
   const fill=({preserveHistory=false}={})=>{
     const context=captureContext(properties.root);
     selectionVersion++;
@@ -80,7 +83,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
     for(const key of DIRECTION_KEYS)if(selected?.[key])direction[key]=structuredClone(selected[key]);
     $('[name=title]',root).value=selected?.name??'';
     const config=selected?{...selected,...cinematicEnding(selected),...cinematicFades(selected)}:CINEMATIC_DEFAULTS;
-    for(const key of ['motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])$('[name='+key+']',root).value=config[key];
+    for(const key of ['motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])setStudioNumber($('[name='+key+']',root),config[key]);
     $('[name=image]',root).value='';
     composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer?.reset(selected,{retainFiles:preserveHistory});lastSelected=selected?.id??'';
     if(!preserveHistory){properties.contexts.clear();properties.renderedKey=null;}properties.render();if(!preserveHistory)history.reset(snapshot());syncDraft();
@@ -93,7 +96,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   const record=()=>{if(closed||!owns())return;selectionVersion++;if(!restoring)history.record(snapshot());syncDraft();refreshTracks();mediaCards?.refresh();if(frame?.item&&!numericInvalid(root)){clearTimeout(previewRefresh);previewRefresh=setTimeout(async()=>{if(!closed&&owns()&&frame.item)await $('[data-preview]',root).onclick({refresh:true});},450);}};
   const restore=state=>{
     if(!state)return;const context=captureContext(properties.root);restoring=true;direction={};for(const k of DIRECTION_KEYS)if(state.draft[k])direction[k]=structuredClone(state.draft[k]);
-    backgroundId=state.backgroundId;backgroundRemoved=!!state.backgroundRemoved;draftId=state.draft.id;for(const k of ['title','motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])$('[name='+k+']',root).value=state.draft[k==='title'?'name':k];
+    backgroundId=state.backgroundId;backgroundRemoved=!!state.backgroundRemoved;draftId=state.draft.id;for(const k of ['title','motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])setStudioNumber($('[name='+k+']',root),state.draft[k==='title'?'name':k]);
     $('[name=image]',root).value='';composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.reset(state.draft,{retainFiles:true});properties.render();restoring=false;selectionVersion++;syncDraft();refreshTracks();mediaCards?.invalidate();restoreContext(properties.root,context);void frame.clear({immediate:true});
   };
   const run=async(action)=>{
@@ -101,9 +104,8 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
     try{await action(()=>!closed&&owns()&&version===selectionVersion);}
     catch(error){if(!closed&&owns()&&version===selectionVersion)status(error.message);}
   };
-  openForm({
-    title:'Studio de Direção · Cinemática',
-    wide:true,
+  openStudioWorkspace(dialog,{
+
     body:`<p class="form-hint">${esc(scene.title)} · Arquivos locais e sincronização da sessão são conferidos separadamente.</p>
       <label class="field"><span>Apresentação</span><select name="selected">${option('','Nova apresentação',!initial)}${cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry===initial)).join('')}</select></label>
       ${field('Nome','title','','required maxlength="100"')}
@@ -118,9 +120,9 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       <div class="cinematic-form-grid">${field('Fade de entrada (s)','fadeIn','.3','type="number" min="0" max="5" step="0.1" required')}${field('Fade de saída (s)','fadeOut','.3','type="number" min="0" max="5" step="0.1" required')}</div>
       <p class="form-hint" data-duration></p>
       <div class="cinematic-motion-notice" data-motion-notice role="status" hidden></div>
-      <p class="form-hint">A prévia testa o rascunho. Salvar guarda os ajustes. Apresentar exibe a versão salva.</p>
+      <p class="form-hint">A prévia é local. Apresente aos jogadores pela cue no roteiro.</p>
       <p class="form-hint cinematic-draft" data-cinematic-draft aria-live="polite"></p>
-      <div class="cinematic-actions"><button class="btn outline" type="button" data-undo>Desfazer</button><button class="btn outline" type="button" data-redo>Refazer</button><button class="btn outline" type="button" data-preview>Prévia</button>
+      <div class="cinematic-actions"><button class="btn outline" type="button" data-undo>Desfazer</button><button class="btn outline" type="button" data-redo>Refazer</button><button class="btn outline" type="button" data-preview>Prévia local</button>
       <button class="btn primary" type="button" data-present>Apresentar</button>
       <button class="btn outline" type="button" data-duplicate>Duplicar apresentação salva</button>
       <button class="btn outline" type="button" data-cinematic-order="-1">Mover apresentação antes</button><button class="btn outline" type="button" data-cinematic-order="1">Mover apresentação depois</button><button class="btn outline" type="button" data-delete-cinematic>Excluir apresentação</button><button class="btn outline" type="button" data-recovery>Baixar backup de exclusão</button>
@@ -128,6 +130,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       <p role="status" class="cinematic-status"></p>
       <section class="cinematic-layers-editor"></section>`,
     async onSubmit(){
+      if(saving)return false;
       if(numericInvalid(root)||root.querySelector('[data-camera-invalid=true],[data-direction-invalid=true],[data-properties-invalid=true]'))throw Error('Corrija os ajustes inválidos da câmera ou da direção antes de salvar.');
       saving=true;syncDraft();try{
       const version=selectionVersion,selected=item(),draft=values(),image=await imageFor();
@@ -158,7 +161,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       }finally{saving=false;syncDraft();}
     },
     onReady(body){
-      root=body;root.dataset.studioInstance=instance;root.classList.add('cinematic-studio');dialog.classList.add('cinematic-studio-dialog');
+      root=body;root.dataset.studioInstance=instance;root.classList.add('cinematic-studio');
       mediaCards=new StudioMediaCards({cloud,report:status});
       const settings=document.createElement('div');settings.className='cinematic-studio-settings';
       for(const selector of ['[name=selected]','[name=title]','[name=image]','[name=motion]'])settings.append($(selector,root).closest('label'));
@@ -171,8 +174,9 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       properties.render();
       arrangeStudio(root,dialog);
       frame=new CinematicFrame($('.cinematic-frame',root),{onWarning:status,fit:'contain'});removeNotice=mountMotionNotice($('[data-motion-notice]',root));
-      const requestClose=()=>{if(dirty())confirmStudio(root,'Fechar sem salvar as alterações desta apresentação?',()=>dialog.close());else dialog.close();};
-      $('#closeDialog',dialog).onclick=requestClose;dialog.addEventListener('cancel',cancelClose);function cancelClose(e){e.preventDefault();requestClose();}
+      const requestClose=()=>{if(saving){status('Aguarde o salvamento terminar.');return;}if(dirty())confirmStudio(root,'Fechar sem salvar as alterações desta apresentação?',()=>dialog.close());else dialog.close();};
+      const unload=e=>{if(dirty()){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',unload);
+      $('#studioBack',dialog).onclick=requestClose;dialog.addEventListener('cancel',cancelClose);function cancelClose(e){e.preventDefault();requestClose();}
       $('[name=selected]',root).onchange=e=>{const next=e.target.value;e.target.value=lastSelected;if(dirty())confirmStudio(root,'Trocar de apresentação e descartar as alterações não salvas?',()=>{e.target.value=next;fill();});else{e.target.value=next;fill();}};
       composer.beforeSelect=()=>{if(numericInvalid(properties.root)||properties.root.querySelector('[data-camera-invalid=true],[data-direction-invalid=true],[data-properties-invalid=true]')){status('Corrija o parâmetro indicado antes de mudar de contexto.');properties.root.querySelector('input:invalid')?.focus();return false;}return true;};
       composer.onSolo=()=>{if(frame.item)$('[data-preview]',root).onclick({refresh:true});};
@@ -208,9 +212,9 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       });
       $('[data-studio-play]',root).onclick=()=>frame.item?frame.play():$('[data-preview]',root).click();
       $('[data-studio-pause]',root).onclick=()=>frame.pause();$('[data-studio-restart]',root).onclick=()=>frame.item?frame.restart():$('[data-preview]',root).click();
-      $('[data-studio-seek]',root).oninput=event=>frame.seek(Number(event.target.value));$('[data-studio-edit]',root).onclick=()=>void frame.clear({immediate:true});
+      $('[data-studio-seek]',root).oninput=event=>frame.seek(readStudioNumber(event.target));$('[data-studio-edit]',root).onclick=()=>void frame.clear({immediate:true});
       $('[data-undo]',root).onclick=()=>restore(history.undo());$('[data-redo]',root).onclick=()=>restore(history.redo());
-      const keyboard=event=>{if(!(event.ctrlKey||event.metaKey)||event.altKey)return;const key=event.key.toLowerCase();if(key==='s'){event.preventDefault();event.stopPropagation();if(!$('#modalSubmit',dialog).disabled)$('#modalForm',dialog).requestSubmit();return;}if(key==='z'||key==='y'){event.preventDefault();restore(event.shiftKey||key==='y'?history.redo():history.undo());}};root.addEventListener('keydown',keyboard);
+      const keyboard=event=>{if(!(event.ctrlKey||event.metaKey)||event.altKey)return;const key=event.key.toLowerCase();if(key==='s'){event.preventDefault();event.stopPropagation();if(!$('#studioSave',dialog).disabled)$('#studioForm',dialog).requestSubmit();return;}if(key==='z'||key==='y'){event.preventDefault();restore(event.shiftKey||key==='y'?history.redo():history.undo());}};root.addEventListener('keydown',keyboard);
       clockTimer=setInterval(()=>{
         if(closed||!owns())return;$('[data-studio-pause]',root).disabled=!frame.item||!frame.playing;$('[data-studio-restart]',root).disabled=!frame.item;$('[data-studio-edit]',root).disabled=!frame.item;$('[data-studio-play]',root).setAttribute('aria-pressed',String(!!frame.item&&frame.playing));const total=frame.item?sceneSpan(frame.item):sceneSpan(values()),time=frame.time();
         $('[data-studio-time]',root).textContent=`${time.toFixed(1)} / ${total} s · ${frame.item?(frame.playing?'Reproduzindo':'Pausada'):'Composição'}`;root.dataset.playback=frame.item?(frame.playing?'playing':'paused'):'editing';$('.studio-direction-dock',root).style.setProperty('--playhead',Math.min(100,time/total*100)+'%');$('[data-studio-seek]',root).max=total;$('[data-studio-seek]',root).value=time;
@@ -234,7 +238,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       $('[data-delete-cinematic]',root).onclick=()=>{
         const selected=item();if(!selected||dirty())return;root.querySelector('.studio-more').open=false;const remaining=cinematicItems(scene).filter(i=>i.id!==selected.id),uses=cinematicUsage(scene,selected.id),version=selectionVersion;
         confirmStudio(root,'Excluir “'+selected.name+'”? '+uses.length+' vínculo(s) em cues/ações serão preservados por reassociação. Um backup completo será verificado antes de excluir. Os arquivos físicos não serão apagados.',()=>void run(async()=>{
-          const options={replacementId:replacement?.value,primaryId:principal?.value,backup,save,valid:()=>!closed&&owns()&&version===selectionVersion};saving=true;syncDraft();try{await commitCinematicDeletion(scene,selected.id,options);onDeleted();$('[name=selected]',root).innerHTML=option('','Nova apresentação')+cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry.id===scene.cinematic.primaryId)).join('');fill();status('Apresentação excluída. Backup disponível; mídias preservadas.');}finally{saving=false;syncDraft();}
+          const options={replacementId:replacement?.value,primaryId:principal?.value,backup,save,valid:()=>!closed&&owns()&&version===selectionVersion};saving=true;syncDraft();try{await commitCinematicDeletion(scene,selected.id,options);onDeleted();$('[name=selected]',root).innerHTML=option('','Nova apresentação')+cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry.id===(scene.cinematic.primaryId??cinematicItems(scene)[0]?.id))).join('');fill();status('Apresentação excluída. Backup disponível; mídias preservadas.');}finally{saving=false;syncDraft();}
         }));
         const holder=$('[data-studio-confirm]',root);let replacement,principal;
         const chooser=(label)=>{const field=document.createElement('label');field.textContent=label;const select=document.createElement('select');select.setAttribute('aria-label',label);select.innerHTML=option('','Escolha…')+remaining.map(i=>option(i.id,i.name)).join('');field.append(select);holder.insertBefore(field,$('[data-studio-confirm-yes]',holder));return select;};
@@ -247,12 +251,12 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       unsubscribe=subscribe(({message,active})=>{if(!owns())return;presenting=active;if(message)status(message);$('[data-stop]',root).disabled=!active;$('[data-stop]',root).hidden=!active;});
       const cleanup=()=>{
         if(dialog.open&&frame.element.isConnected)return;
-        closed=true;selectionVersion++;dialog.removeEventListener('cancel',cancelClose);clearInterval(clockTimer);clearTimeout(previewRefresh);root.removeEventListener('keydown',keyboard);releaseStudio(root,dialog,instance);
+        closed=true;selectionVersion++;window.removeEventListener('beforeunload',unload);dialog.removeEventListener('cancel',cancelClose);clearInterval(clockTimer);clearTimeout(previewRefresh);root.removeEventListener('keydown',keyboard);releaseStudio(root,dialog,instance);
         root.removeEventListener('input',refresh);root.removeEventListener('change',refresh);
         dialog.removeEventListener('close',cleanup);
-        unsubscribe();removeNotice();mediaCards.close();composer.close();frame.clear({immediate:true});onClose();
+        unsubscribe();removeNotice();units?.close();mediaCards.close();composer.close();frame.clear({immediate:true});onClose();
       };
-      dialog.addEventListener('close',cleanup);
+      dialog.addEventListener('close',cleanup);units=mountStudioNumbers(root,{changed:syncDraft});
     },
   });
 }

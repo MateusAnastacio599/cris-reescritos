@@ -1,0 +1,27 @@
+{
+  "dialog": false,
+  "stage": {
+    "bottom": 846.90625,
+    "height": 637.015625,
+    "left": 192,
+    "right": 978,
+    "top": 209.890625,
+    "width": 786,
+    "x": 192,
+    "y": 209.890625
+  },
+  "viewport": {
+    "height": 950,
+    "width": 1280
+  },
+  "workspace": {
+    "bottom": 950,
+    "height": 950,
+    "left": 0,
+    "right": 1280,
+    "top": 0,
+    "width": 1280,
+    "x": 0,
+    "y": 0
+  }
+}

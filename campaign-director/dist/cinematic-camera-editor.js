@@ -1,7 +1,8 @@
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01b';
 import {$,esc,option} from './ui.js';
 import {defaultCamera,validCamera} from './cinematic-direction-model.js?v=directorcinematic02';
 import {cameraPoints,cameraPoint,addCameraPoint,updateCameraPoint,reorderCameraPoint,instabilityPreset,INSTABILITY_PRESETS,CAMERA_MOVE_PRESETS,cameraMovePreset,CAMERA_EASINGS} from './cinematic-camera-model.js?v=directorcinematic02';
-const number=(label,name,value,min,max,step='any')=>`<label class="field"><span>${label}</span><input data-camera-field="${name}" type="number" required value="${Number(value.toFixed(6))}" min="${min}" max="${max}" step="${step}"></label>`;
+const number=(label,name,value,min,max,step='any')=>`<label class="field"><span>${label}</span><input data-camera-field="${name}" type="number" required value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
 const checkbox=(label,name,value)=>`<label class="check-field"><input data-camera-field="${name}" type="checkbox" ${value?'checked':''}>${label}</label>`;
 export class CinematicCameraEditor{
   constructor(){this.selected='from';this.advanced=false;}
@@ -14,9 +15,9 @@ export class CinematicCameraEditor{
       <label class="field">Preset de movimento<select data-camera-preset><option value="">Personalizado</option>${Object.entries(CAMERA_MOVE_PRESETS).map(([id,text])=>option(id,text)).join('')}</select></label>
       <div class="cinematic-camera-point-list" role="group" aria-label="Enquadramentos">${points.map((p,i)=>`<button type="button" data-camera-point="${esc(p.id)}" aria-pressed="${p.id===point.id}">${label(i)} · ${(p.at*seconds).toFixed(2)} s</button>`).join('')}</div>
       <div class="cinematic-actions"><button type="button" data-camera-add ${(camera.path?.length??0)>=6?'disabled':''}>+ Enquadramento</button><button type="button" data-camera-focus ${composer.current()?'':'disabled'}>Focar camada</button><button type="button" data-camera-preview>Prévia</button></div>
-      <h3>${label(index)}</h3><div class="cinematic-form-grid">${number('Centro X (%)','pose.x',point.pose.x*100,0,100)}${number('Centro Y (%)','pose.y',point.pose.y*100,0,100)}${number('Zoom','pose.zoom',point.pose.zoom,1,12)}</div>
+      <h3>${label(index)}</h3><div class="cinematic-form-grid">${number('Centro X (%)','pose.x',point.pose.x*100,0,100)}${number('Centro Y (%)','pose.y',point.pose.y*100,0,100)}${number('Zoom (×)','pose.zoom',point.pose.zoom,1,12)}</div>
       ${point.id!=='from'&&point.id!=='to'?`<div class="cinematic-actions"><button type="button" data-camera-move="-1" ${index===1?'disabled':''}>Antes</button><button type="button" data-camera-move="1" ${index===points.length-2?'disabled':''}>Depois</button><button type="button" data-camera-remove>Excluir enquadramento</button></div>`:''}
-      <h3>Instabilidade da câmera</h3><p class="form-hint">Global; independente do tremor das camadas. Overscan discreto protege as bordas.</p>
+      <h3>Instabilidade da câmera</h3><p class="form-hint">Global; independente do tremor das camadas. Uma margem de segurança protege as bordas.</p>
       ${checkbox('Instabilidade ativada','instability.enabled',camera.instability?.enabled??!!camera.shake)}
       <label class="field">Estilo<select data-instability-preset><option value="">${camera.instability?'Personalizado':camera.shake?'Legado preservado':'Escolher…'}</option>${Object.entries(INSTABILITY_PRESETS).map(([id,text])=>option(id,text)).join('')}</select></label>
       ${number('Intensidade geral (%)','instability.amount',camera.instability?s.amount*100:camera.shake?Math.min(100,camera.shake/.015*100):s.amount*100,0,100,1)}
@@ -45,7 +46,7 @@ export class CinematicCameraEditor{
     for(const b of root.querySelectorAll('[data-camera-move]'))b.onclick=()=>commit(reorderCameraPoint(state.camera,this.selected,Number(b.dataset.cameraMove)));
     for(const node of root.querySelectorAll('[data-camera-field]')){
       const apply=(render=true)=>{
-      if(!node.validity.valid){this.error('Use um valor dentro dos limites indicados antes de salvar ou apresentar.');return;}const path=node.dataset.cameraField.split('.'),value=node.type==='checkbox'?node.checked:node.type==='number'?Number(node.value):node.value;
+      if(!node.validity.valid){this.error('Use um valor dentro dos limites indicados antes de salvar ou apresentar.');return;}const path=node.dataset.cameraField.split('.'),value=node.type==='checkbox'?node.checked:isStudioNumber(node)?readStudioNumber(node):node.value;
       const next=structuredClone(state.camera??defaultCamera());
       try{
         if(path[0]==='enabled'){commit(value?next:null,{render});return;}
@@ -62,7 +63,7 @@ export class CinematicCameraEditor{
         commit(next,{render});
       }catch(error){this.error(error.message);}
       };
-      node.onchange=()=>apply(node.type!=='number');if(node.type==='number')node.oninput=()=>apply(false);
+      node.onchange=()=>apply(node.type!=='number');if(isStudioNumber(node))node.oninput=()=>apply(false);
     }
     composer.onCameraSelect=id=>{this.selected=id;this.mount(root,{state,composer,change,seconds,preview});};
   }

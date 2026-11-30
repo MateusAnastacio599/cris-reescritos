@@ -40,21 +40,21 @@ A definição de prioridades/contratos e a documentação podem prosseguir enqua
 
 | ID | Requisito | Prioridade | Estado auditado | Entrega oficial | Base / principal lacuna |
 | --- | --- | --- | --- | --- | --- |
-| UX-001 | Editor em tela ampla | P1 | Parcial | STUDIO-UX-01 | Diálogo amplo e painéis existem; workspace fora da experiência de popup e fullscreen do editor pendentes |
+| UX-001 | Editor em tela ampla | P1 | Parcial | STUDIO-UX-01 | Workspace dedicado fora de #appDialog; cinco layouts verificados; ergonomia e dispositivos físicos pendentes |
 | UX-002 | CRUD completo das Cinematics | P1 | Parcial | STUDIO-UX-01 | CRUD/ordenação e exclusão com backup/reassociação implementados em STUDIO-UX-01A; recuperação pela UI e homologação final pendentes |
 | UX-003 | Gerenciamento claro dos arquivos | P1 | Parcial | STUDIO-UX-01 | Cartões, nomes conhecidos/legados, substituir/remover e estados implementados em STUDIO-UX-01A; homologação cloud/dispositivos pendente |
-| UX-004 | Campos e propriedades organizados | P1 | Parcial | STUDIO-UX-01 | Propriedades contextuais/CSS existem; consistência e usabilidade integral não homologadas |
-| UX-005 | Valores compreensíveis | P1 | Parcial | STUDIO-UX-01 | Parte dos controles já usa %/graus/segundos; conversões e rótulos ainda não uniformes |
-| UX-006 | Remover demonstrações do fluxo real | P2 | Pendente | STUDIO-UX-01 | Comandos de teatro de demonstração presentes no Fundo vivo |
+| UX-004 | Campos e propriedades organizados | P1 | Parcial | STUDIO-UX-01 | Campos agrupados/alinhados, propriedades contextuais e luzes avançadas recolhíveis; homologação de uso pendente |
+| UX-005 | Valores compreensíveis | P1 | Parcial | STUDIO-UX-01 | Adaptador de unidades, vírgula decimal e precisão sem escrita ao abrir; validação física/ergonomia pendentes |
+| UX-006 | Remover demonstrações do fluxo real | P2 | Parcial | STUDIO-UX-01 | Comandos e handlers de importação demo removidos; assets e upload próprio preservados; revisão final pendente |
 | UX-007 | Erros e estados corretos | P1 | Parcial | STUDIO-UX-01 | Caixa de erro vazia corrigida e estados separados em STUDIO-UX-01A; homologação de falhas backend/dispositivos pendente |
-| UX-008 | Separar edição de apresentação | P1 | Parcial | STUDIO-UX-01 | Cues já existem na main; Studio ainda apresenta; PR #34 propõe separar controles no Director |
+| UX-008 | Separar edição de apresentação | P1 | Parcial | STUDIO-UX-01 | Prévia local em destaque, remoto em diagnóstico técnico e cue validada com rede simulada; sessão física pendente |
 | UX-009 | Manipulação visual das luzes | P2 | Pendente | STUDIO-UX-02 | Modelo e campos de luz existem; seleção/gizmos e arraste de luz não identificados |
 | UX-010 | Transformações intuitivas | P2 | Parcial | STUDIO-UX-02 | Arraste/escala/seleção/histórico existem; rotação e âncora por alças pendentes |
 | UX-011 | Reformular Tempo | P2 | Parcial | STUDIO-UX-02 | Trilhas/janelas e seek existem; edição temporal visual completa pendente |
 | UX-012 | Prévia fiel e útil | P1 | Parcial | STUDIO-UX-02 | Mesmo player, prévia contain e apresentação cover; seletor dos três modos pendente |
 | UX-013 | Corrigir o corte excessivo no celular | P1 | Parcial | MOBILE-FIT-01 | Medição local corrigida e nove viewports comparados no Chromium; homologação Android/PWA e fullscreen permitido pendentes |
 
-A matriz tem **13 requisitos: 11 Parciais, 2 Pendentes, 0 Concluídos**. CRUD, gerenciamento de arquivos, luzes arrastáveis, timeline visual, fullscreen do editor e enquadramento mobile permanecem explicitamente abertos.
+A matriz atual tem **13 requisitos: 12 Parciais, 1 Pendente, 0 Concluídos** (atualizada pela STUDIO-UX-01B). CRUD, gerenciamento de arquivos, luzes arrastáveis, timeline visual, fullscreen do editor e enquadramento mobile permanecem explicitamente abertos.
 
 ## 5. Auditoria de componentes reaproveitáveis
 
@@ -175,7 +175,7 @@ As linhas abaixo se referem à `main` fixada na seção 2; o nome do símbolo é
 
 ### UX-006 · Remover demonstrações do fluxo real
 
-**Prioridade:** P2. **Estado:** Pendente. **Evidência:** A11. **Dependências:** G-34; não depende da implementação de luzes/timeline. **Entrega:** STUDIO-UX-01B, podendo ser PR pequeno isolado após consolidação.
+**Prioridade:** P2. **Estado:** Parcial. **Evidência:** A11. **Dependências:** G-34; não depende da implementação de luzes/timeline. **Entrega:** STUDIO-UX-01B, podendo ser PR pequeno isolado após consolidação.
 
 **Requisitos oficiais:**
 
@@ -371,3 +371,18 @@ Branch: `feature/studio-ux-01a-crud-media-status`. PR: [#36 — STUDIO-UX-01A, e
 Validação automatizada: **641/641 testes**, check e integração aprovados. Base antes das mudanças: 624 testes. UI real do Studio testada em Chrome, conta/armazenamento remoto/rede simulados; não equivale a Supabase real, WebRTC independente ou celular físico. O evento de download do backup não foi obtido na automação. O seletor final de versões de recuperação tem testes de helpers, mas não um novo ensaio completo pela UI.
 
 Os 13 IDs e seus critérios oficiais permanecem preservados: **11 Parciais, 2 Pendentes, 0 Concluídos**. UX-001/004/005/006/008/009/010/011/012/013 continuam abertos. Renderer, Audio Engine, enquadramento mobile e campanhas reais não foram modificados.
+
+## 13. Atualização STUDIO-UX-01B · 30/11/2026
+
+Base `7555bc9`, após #33–#37 integrados. Branch `feature/studio-ux-01b-workspace-properties`; [PR #38, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/38), implementação em `5b4836c8aa7d4ca0062770657f3a01fa29e9ffb6`. [Relatório e capturas](STUDIO-UX-01B.md). Nenhum critério oficial foi removido ou renumerado.
+
+| ID | Implementação e evidência | Aceitação restante |
+| --- | --- | --- |
+| UX-001 | `cinematic-workspace.js` monta seção dedicada, formulário e retorno/foco; #appDialog fechado; captura/medição em cinco layouts; 27,8% mais área de palco no ensaio 1280×950 | **Parcial**: avaliação do mestre, Windows/Android, zoom 125%/200% e acessibilidade |
+| UX-004 | `StudioProperties` reaproveitado; grids de rótulos/controles, unidades ao lado e comportamento de luz progressivo; capturas desktop/notebook/mobile | **Parcial**: ergonomia e combinações de campos em dispositivos reais |
+| UX-005 | `cinematic-studio-units.js`: %/s/°/Hz/×, vírgula/ponto, limites e precisão de valores não editados; 4 regressões Node e 8,5% → 0,085 verificado no modelo em browser | **Parcial**: uso físico e revisão final do mestre; não há migração de dados |
+| UX-006 | Botões e handlers de teatro demo removidos de Fundo vivo; assets, upload próprio e fallback preservados; assert browser de ausência dos comandos | **Parcial**: revisão/aceitação final; não confundir remoção da UI com exclusão de mídia |
+| UX-008 | Salvar/Prévia local principais, envio remoto identificado em diagnóstico secundário; cue existente iniciou mestre/jogador e encerrou pelo Director sem Studio | **Parcial**: sessão física; rede do ensaio é simulada |
+| UX-007 | Caixa vazia continua oculta; zoom inválido → válido limpa erro; cartão local/pendente preservado; manifesto/erros cloud continuam nos testes anteriores | **Parcial**: G-33 e backend/dispositivos reais seguem pendentes |
+
+Validação: **650/650 testes**, check e integração aprovados; **16 grupos de asserções browser PASS** com componentes reais e dados/rede/backend de teste. CRUD/backup/cartões e retorno ao roteiro foram exercitados. Corrigida seleção vazia após excluir cópia quando não havia principal explícita. Renderer, MOBILE-FIT-01, Audio Engine, transporte, autenticação, SQL e campanhas reais não foram alterados. UX-002/003 conservam suas pendências de homologação; UX-009/010/011/012 e homologação física de UX-013 continuam abertos. Total atual: **12 Parciais, 1 Pendente, 0 Concluídos**.
