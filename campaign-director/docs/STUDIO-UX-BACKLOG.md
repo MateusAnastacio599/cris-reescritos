@@ -408,7 +408,7 @@ Após #39 integrado, [PR #40, em rascunho](https://github.com/MateusAnastacio599
 
 ## STUDIO-UX-02 · implementação conjunta A/B · 30/11/2026
 
-Base `eae377a`, branch `feature/studio-ux-02-visual-editing-timeline`. [Auditoria, implementação, testes e homologação](STUDIO-UX-02.md). Esta atualização prevalece para os quatro itens; os snapshots da auditoria inicial permanecem históricos.
+Base `eae377a`, [PR #41, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/41), branch `feature/studio-ux-02-visual-editing-timeline`. Etapas A/B: `c1f4a0b` e `e87dae4`. [Auditoria, implementação, testes e homologação](STUDIO-UX-02.md). Esta atualização prevalece para os quatro itens; os snapshots da auditoria inicial permanecem históricos.
 
 | ID | Evidência nova | Situação e aceitação restante |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # STUDIO-UX-02 · edição visual e tempo
 
+[PR #41, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/41). Commits: Etapa A `c1f4a0b18ebef930fa9cea3572b45347bd522a9e`; Etapa B `e87dae40e10d3fa3f2d499946e8119d01e172888`.
+
 Base auditada: `eae377a` (main após #38–#40). Escopo exclusivo UX-009–012; sem mudanças no modelo persistido, renderer compartilhado, Audio Engine, autenticação ou transporte.
 
 ## Auditoria e reutilização
