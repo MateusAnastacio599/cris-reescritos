@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseStudioDecimal,studioUnit,mountStudioNumbers,readStudioNumber,setStudioNumber,validateStudioNumber} from '../dist/cinematic-studio-units.js';
+const field=(attrs={},name='')=>({name,getAttribute:k=>attrs[k]??null,hasAttribute:k=>k in attrs,closest:()=>null});
+test('Portuguese decimal input accepts comma or point without ambiguous thousands, exponent or empty coercion',()=>{for(const s of ['0,08','0.08',' 0,08 '])assert.equal(parseStudioDecimal(s),.08);assert.equal(parseStudioDecimal('-1,25'),-1.25);for(const s of ['','  ','1.234,5','1,2,3','1e2','Infinity','abc'])assert.ok(Number.isNaN(parseStudioDecimal(s)));});
+test('light/opacity/FX percentages differ from seconds, frequency and multiplier; existing camera percentage is not scaled twice',()=>{
+ for(const key of ['intensity','darkness','vignette','spots.0.x','spots.0.radius','events.1.amount'])assert.deepEqual(studioUnit(field({'data-direction-value':key})),{scale:100,suffix:'%'});
+ assert.equal(studioUnit(field({'data-layer-opacity':''})).scale,100);assert.equal(studioUnit(field({'data-property':'effect.0.from.x'})).scale,100);
+ for(const [attrs,suffix,scale]of [[{'data-camera-field':'pose.x'},'%',1],[{'data-camera-field':'pose.zoom'},'×',1],[{'data-layer-parallax':''},'×',1],[{'data-property':'effect.0.duration'},'s',1],[{'data-direction-value':'spots.0.seconds'},'s',1],[{'data-direction-value':'spots.0.flicker.frequency'},'Hz',1],[{'data-direction-value':'spots.0.rotation'},'°',1],[{'data-property':'effect.0.frequency','data-studio-kind':'multiplier'},'×',1]])assert.deepEqual(studioUnit(field(attrs)),{scale,suffix});
+});
+function numberFixture(t,value=.12345678912345678){
+ const previous=globalThis.MutationObserver;let disconnected=false;globalThis.MutationObserver=class{observe(){}disconnect(){disconnected=true;}};t.after(()=>{if(previous===undefined)delete globalThis.MutationObserver;else globalThis.MutationObserver=previous;});
+ const label={querySelector:()=>({textContent:'Intensidade'}),append(){}},attrs={'data-property':'effect.0.amount'},listeners=new Map();let dispatches=0;
+ const n={...field(attrs),type:'number',value:String(value),min:'0',max:'.35',dataset:{},setCustomValidity(message){this.message=message;},removeAttribute(k){delete attrs[k];},setAttribute(k,v){attrs[k]=v;},closest:()=>label,before(){},dispatchEvent(){dispatches++;}};
+ Object.defineProperty(n,'validity',{get:()=>({valid:!n.message})});n.ownerDocument={createElement:()=>({append(){},setAttribute(){}})};
+ const root={querySelectorAll:()=>n.type==='number'?[n]:[],addEventListener:(k,f)=>listeners.set(k,f),removeEventListener:k=>listeners.delete(k)};const control=mountStudioNumbers(root);return {n,control,listeners,dispatches:()=>dispatches,disconnected:()=>disconnected};
+}
+test('formatting preserves exact old value and emits no changes; precise replacement uses its declared unit',t=>{const f=numberFixture(t),original=.12345678912345678;assert.equal(readStudioNumber(f.n),original);assert.equal(f.dispatches(),0);f.n.value='35';assert.equal(readStudioNumber(f.n),.35);assert.equal(validateStudioNumber(f.n),true);f.n.value='35,1';assert.equal(validateStudioNumber(f.n),false);f.n.value='8,5';assert.equal(validateStudioNumber(f.n),true);assert.equal(readStudioNumber(f.n),.085);setStudioNumber(f.n,original);assert.equal(readStudioNumber(f.n),original);f.control.close();assert.equal(f.disconnected(),true);assert.equal(f.listeners.size,0);});
+test('invalid values cannot silently turn into zero or bypass limits; correction clears validity',t=>{const f=numberFixture(t);for(const value of ['','-1','36','1,2,3']){f.n.value=value;assert.equal(validateStudioNumber(f.n),false);}f.n.value='0';assert.equal(validateStudioNumber(f.n),true);assert.equal(readStudioNumber(f.n),0);f.control.close();});

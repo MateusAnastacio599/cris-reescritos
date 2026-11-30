@@ -1,11 +1,12 @@
-import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux01a';
-import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux01a';
-import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=directorcinematic02';
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01b';
+import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux01b';
+import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux01b';
+import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=studioux01b';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
-import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=directorcinematic02';
+import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=studioux01b';
 import {$,esc,option} from './ui.js';
 import {ANCHORS,changeLayerAnchor,newEffect,EFFECT_TYPES,EASINGS,lightingProfile,LIGHT_PROFILES} from './cinematic-direction-model.js?v=directorcinematic02';
-const input=(label,path,value,min,max,step=.01)=>`<label class="field"><span>${label}</span><input data-property="${path}" type="number" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
+const input=(label,path,value,min,max,step=.01)=>`<label class="field"><span>${label}</span><input data-property="${path}" ${label==='Velocidade'?'data-studio-kind="multiplier"':''} type="number" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
 const toggle=(label,path,value)=>`<label class="check-field"><input data-property="${path}" type="checkbox" ${value?'checked':''}>${label}</label>`;
 export class StudioProperties{
   constructor(root,{composer,read,change}){Object.assign(this,{root,composer,read,change});this.cameraEditor=new CinematicCameraEditor();this.contexts=new Map();}
@@ -23,7 +24,7 @@ export class StudioProperties{
     }
     if(section==='presentation'){body.append(this.presentation);return;}
     if(section==='camera'){
-      this.cameraEditor.mount(body,{state,composer,change:this.change,seconds:Number($('[name=seconds]',this.presentation).value)||12,preview:()=>this.preview?.()});return;
+      this.cameraEditor.mount(body,{state,composer,change:this.change,seconds:readStudioNumber($('[name=seconds]',this.presentation))||12,preview:()=>this.preview?.()});return;
     }
     if(section==='effects'){
       body.innerHTML=layer?`<p class="form-hint">${esc(layer.name)} · Efeitos independentes da câmera.</p><div data-effects>${(layer.effects??[]).map((e,i)=>this.effectHTML(e,i)).join('')}</div><label class="field">+ Efeito<select data-new-effect><option value="">Escolher…</option>${Object.entries(EFFECT_TYPES).map(([id,label])=>option(id,label)).join('')}</select></label><button type="button" data-breath-profile>Perfil: respiração pelos pés</button>`:'Selecione uma camada para configurar efeitos.';
@@ -37,21 +38,21 @@ export class StudioProperties{
     }
     if(section==='media'){renderBackgroundMedia(body,{state,composer,change:this.change});return;}
     if(section==='lighting'){renderLights(body,{state,change:this.change});return;}
-    if(section==='direction'){const seconds=Number($('[name=seconds]',this.presentation).value)||12,hold=Number($('[name=hold]',this.presentation).value)||0;renderWindows(body,{state,composer,change:this.change,span:sceneSpan({...state,seconds,hold}),legacySpan:seconds+hold});return;}
+    if(section==='direction'){const seconds=readStudioNumber($('[name=seconds]',this.presentation))||12,hold=readStudioNumber($('[name=hold]',this.presentation))||0;renderWindows(body,{state,composer,change:this.change,span:sceneSpan({...state,seconds,hold}),legacySpan:seconds+hold});return;}
     for(const node of body.querySelectorAll('[data-property]')){const apply=()=>{
       if(!node.validity.valid){body.dataset.propertiesInvalid='true';composer.onError('Valor fora dos limites. O último valor válido foi preservado.');composer.onChange();return;}
-      const path=node.dataset.property.split('.'),value=node.type==='checkbox'?node.checked:node.type==='number'?Number(node.value):node.value;
+      const path=node.dataset.property.split('.'),value=node.type==='checkbox'?node.checked:isStudioNumber(node)?readStudioNumber(node):node.value;
       if(path[0]==='effect'){
         try{layer.effects[Number(path[1])]=editEffect(layer.effects[Number(path[1])],path.slice(2).join('.'),value);if(!numericInvalid(body))delete body.dataset.propertiesInvalid;this.changedLayer(false);}catch(error){body.dataset.propertiesInvalid='true';composer.onError(error.message);composer.onChange();}return;
       }
       state.lighting??=lightingProfile();let target=state;for(const k of path.slice(0,-1))target=target[k];target[path.at(-1)]=value;
       this.change(state);if(path[1]==='enabled')this.render();
-    };node.onchange=apply;if(node.type==='number')node.oninput=apply;}
+    };node.onchange=apply;if(isStudioNumber(node))node.oninput=apply;}
   }
   effectHTML(e,i){
     const prefix=`effect.${i}.`;
     const attrs={breath:[['amount','Amplitude',0,.12],['vertical','Expansão vertical',0,.12]],sway:[['x','Horizontal',-.1,.1],['y','Vertical',-.1,.1]],shake:[['amount','Amplitude',0,.015],['frequency','Frequência (Hz)',.2,8]],opacity:[['from','De',0,1],['to','Até',0,1]],move:[],flicker:[['amount','Intensidade',0,.35],['frequency','Frequência (Hz)',.1,2],['opacity','Opacidade mínima',.1,1]],pulse:[['amount','Intensidade',0,.12],['opacity','Opacidade mínima',.1,1]],drift:[['amount','Intensidade',0,.12],['frequency','Velocidade',.1,2],['opacity','Opacidade',.1,1]],reveal:[['amount','Opacidade final',0,1],['opacity','Opacidade inicial',.1,1]]}[e.type];
-    return `<details ${i===0||this.expandedEffect===e.id?'open':''} data-studio-detail="${e.id}"><summary>${esc(EFFECT_TYPES[e.type])}</summary>${toggle('Ativo',prefix+'enabled',e.enabled)}${input('Duração / período (s)',prefix+'duration',e.duration,.2,60,.1)}<div class="cinematic-form-grid">${attrs.map(([k,label,min,max])=>input(label,prefix+k,e[k],min,max,.001)).join('')}</div>${e.type==='move'?['from','to'].map(p=>`<p>${p==='from'?'De':'Até'} (posição relativa à imagem)</p>${['x','y','scale'].map(k=>input(k,prefix+p+'.'+k,e[p][k],k==='scale'?.1:-.5,k==='scale'?3:.5)).join('')}`).join(''):''}${toggle('Repetir com continuidade',prefix+'repeat',e.repeat)}<button type="button" data-effect-time="${i}">Intervalo e fades</button><details data-studio-detail="${e.id}-advanced"><summary>Ajustes avançados</summary><label class="field">Âncora do efeito<select data-effect-anchor="${i}">${option('inherit','Herdar da camada',!e.anchor)}${Object.entries(ANCHORS).map(([key,a])=>option(key,({center:'Centro',feet:'Pés',top:'Topo',left:'Esquerda',right:'Direita'})[key],e.anchor?.x===a.x&&e.anchor?.y===a.y)).join('')}</select></label>${input('Atraso (s)',prefix+'start',e.start,0,60)}<label class="field">Suavização<select data-property="${prefix}easing">${EASINGS.map(v=>option(v,v,e.easing===v)).join('')}</select></label></details><button type="button" class="studio-danger" data-remove-effect="${i}">Excluir efeito</button></details>`;
+    return `<details ${i===0||this.expandedEffect===e.id?'open':''} data-studio-detail="${e.id}"><summary>${esc(EFFECT_TYPES[e.type])}</summary>${toggle('Ativo',prefix+'enabled',e.enabled)}${input('Duração / período (s)',prefix+'duration',e.duration,.2,60,.1)}<div class="cinematic-form-grid">${attrs.map(([k,label,min,max])=>input(label,prefix+k,e[k],min,max,.001)).join('')}</div>${e.type==='move'?['from','to'].map(p=>`<p>${p==='from'?'De':'Até'} (posição relativa à imagem)</p>${['x','y','scale'].map(k=>input(({x:'Deslocamento X (% da camada)',y:'Deslocamento Y (% da camada)',scale:'Escala (%)'})[k],prefix+p+'.'+k,e[p][k],k==='scale'?.1:-.5,k==='scale'?3:.5)).join('')}`).join(''):''}${toggle('Repetir com continuidade',prefix+'repeat',e.repeat)}<button type="button" data-effect-time="${i}">Intervalo e fades</button><details data-studio-detail="${e.id}-advanced"><summary>Ajustes avançados</summary><label class="field">Âncora do efeito<select data-effect-anchor="${i}">${option('inherit','Herdar da camada',!e.anchor)}${Object.entries(ANCHORS).map(([key,a])=>option(key,({center:'Centro',feet:'Pés',top:'Topo',left:'Esquerda',right:'Direita'})[key],e.anchor?.x===a.x&&e.anchor?.y===a.y)).join('')}</select></label>${input('Atraso (s)',prefix+'start',e.start,0,60)}<label class="field">Suavização<select data-property="${prefix}easing">${EASINGS.map(v=>option(v,v,e.easing===v)).join('')}</select></label></details><button type="button" class="studio-danger" data-remove-effect="${i}">Excluir efeito</button></details>`;
   }
   anchor(layer,value){const plane=this.composer.composition?.planes.find(p=>p.entry.id===layer.id);const image=plane?.plane.querySelector('img');if(!image)throw Error('Aguarde a imagem carregar.');Object.assign(layer,changeLayerAnchor(layer,value,this.composer.composition.aspect,image.naturalWidth/image.naturalHeight));}
   changedLayer(render=true){this.composer.place();this.composer.onChange();if(render)this.render();}

@@ -3,7 +3,7 @@ import {CinematicSequence} from './cinematic-sequence.js?v=directorux03';
 import {mountSceneCinematic} from './cinematic-scene-ui.js?v=directorux03';
 import {CinematicCues,sceneCinematicCue} from './cinematic-cues.js?v=directorcinematic02';
 import {cinematicImages} from './cinematic-media.js?v=directorcinematic02';
-import {openCinematic} from './cinematic-editor.js?v=mobilefit01';
+import {openCinematic} from './cinematic-editor.js?v=studioux01b';
 import {CinematicLink} from './cinematic-link.js?v=directorux03';
 import {mountScriptDisplay,scriptDisplayHTML} from './script-display.js';
 import {mountSceneSections,setupSessionTools,updateSceneSections} from './session-view.js';
@@ -534,7 +534,7 @@ engine.addEventListener('youtubetrack',e=>{const asset=state.audioAssets.find(a=
 engine.addEventListener('cue',e=>{const button=$(`[data-trigger="${CSS.escape(e.detail.id)}"]`);button?.classList.remove('fired');requestAnimationFrame(()=>{button?.classList.add('fired');setTimeout(()=>button?.classList.remove('fired'),700);});});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('#blockPopover')?.remove();document.body.classList.remove('sidebar-open');}
-  if($('#appDialog').open)return;
+  if($('#appDialog').open||document.querySelector('.cinematic-workspace'))return;
   const target=document.activeElement,typing=target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName);
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!typing){e.preventDefault();openSearch();return;}if(typing)return;
   if(e.code==='Space'&&target?.tagName!=='BUTTON'){e.preventDefault();playSelected();}
@@ -547,7 +547,7 @@ window.addEventListener('error',e=>{console.error('CRIS runtime error:',e.error)
 normalizeSelection();renderApp();
 if(recoveryError)openForm({title:'Recuperar seus dados',body:'<p class="dialog-description">Os dados salvos neste navegador não puderam ser lidos. Eles foram preservados. Você pode baixar o conteúdo para recuperação ou restaurar um backup válido.</p><button type="button" class="btn outline full" id="downloadRecovery">Baixar os dados preservados</button><button type="button" class="btn primary full" id="recoveryImport">Importar um backup</button>',onReady:root=>{$('#downloadRecovery',root).onclick=()=>downloadBlob(new Blob([localStorage.getItem(STORAGE_KEY)||''],{type:'application/json'}),'CRIS-dados-recuperacao.json');$('#recoveryImport',root).onclick=openBackups;}});
 else persist();
-cloudUI=new CloudUI({state:()=>state,persist,blocked:()=>!!recoveryError,canApply:()=>!editing&&!playing()&&!$('#appDialog').open,backups:openBackups,restore:next=>{engine.stop();state=next;editing=false;normalizeSelection();saveState(state);renderApp();}});
+cloudUI=new CloudUI({state:()=>state,persist,blocked:()=>!!recoveryError,canApply:()=>!editing&&!playing()&&!$('#appDialog').open&&!document.querySelector('.cinematic-workspace'),backups:openBackups,restore:next=>{engine.stop();state=next;editing=false;normalizeSelection();saveState(state);renderApp();}});
 cloudUI.account.addEventListener('change',reconcileCinematic);
 cloudUI.sync.addEventListener('change',reconcileCinematic);
 
