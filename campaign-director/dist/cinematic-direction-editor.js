@@ -1,6 +1,6 @@
 import {matchingPreset} from './cinematic-studio-presets.js?v=studioux01c';
-import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
-import {captureContext,restoreContext,numericInvalid} from './cinematic-studio-ui.js?v=studioux01c';
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux02';
+import {captureContext,restoreContext,numericInvalid,temporalTracks} from './cinematic-studio-ui.js?v=studioux02';
 import {$,esc,option} from './ui.js';
 import {sceneSpan,defaultWindow,validWindow,windowRange} from './cinematic-timing.js?v=directorcinematic02';
 import {defaultCamera,lightingProfile,validLighting,LIGHT_PROFILES} from './cinematic-direction-model.js?v=directorcinematic02';
@@ -10,11 +10,7 @@ const check=(label,key,value)=>`<label class="check-field"><input data-direction
 function report(root,change,state,message){root.dataset.directionInvalid='true';$('[data-direction-error]',root).textContent=message;change(state);}
 function accept(root,change,state){delete root.dataset.directionInvalid;$('[data-direction-error]',root).textContent='';change(state);}
 export function renderWindows(root,{state,composer,change,span,legacySpan}){
-  const targets=[];const add=(label,target,camera=false)=>{if(target)targets.push({label,target,camera});};
-  add('Movimento da câmera',state.camera,true);add('Instabilidade global',state.camera?.instability);
-  add('Iluminação ambiente',state.lighting);for(const [i,s] of (state.lighting?.spots??[]).entries())add('Luz '+(i+1),s);
-  add('Fundo vivo (vídeo)',state.backgroundVideo);
-  for(const layer of composer.layers){add('Visibilidade · '+layer.name,layer);for(const fx of layer.effects??[])add(layer.name+' · '+fx.type,fx);if(layer.video)add(layer.name+' · vídeo',layer.video);}
+  const targets=temporalTracks({...state,layers:composer.layers}).map(t=>({label:t.inspectLabel??t.label,target:t.target,camera:t.target===state.camera}));
   const context=captureContext(root),invalidGroups=new Set();
   root.innerHTML=`<h3>Direção temporal</h3><p class="form-hint">Movimento e vida da cena são independentes. O comportamento antigo é mantido até você definir uma janela.</p>${check('Duração de cena independente','independent',state.sceneDuration!==undefined)}${num('Duração total da cena antes da saída (s)','duration',span,3,180)}<p class="form-hint">Sem duração independente: movimento + permanência (${legacySpan} s). Cada janela pode abranger a cena inteira ou um intervalo em segundos. Repetição e velocidade ficam no FX, luz ou vídeo.</p><div class="cinematic-window-list">${targets.map(({label,target,camera},i)=>{const w=target.window,r=windowRange(w,span);return `<details data-window-label="${esc(label)}" ${i<2?'open':''}><summary>${esc(label)} · ${w?w.mode==='scene'?'cena inteira':w.start+'–'+w.end+' s':'legado'}</summary><div class="cinematic-window-bar"><span style="left:${r.start/span*100}%;width:${Math.max(0,r.end-r.start)/span*100}%"></span></div><label><input type="checkbox" data-window-enable="${i}" ${w?'checked':''}>Definir janela</label>${w?`<label class="field">Escopo<select data-window-mode="${i}">${option('scene','Cena inteira',w.mode==='scene')}${option('range','Intervalo',w.mode==='range')}</select></label><div class="cinematic-form-grid">${['start','end',...(camera?[]:['fadeIn','fadeOut'])].map(k=>`<label class="field"><span>${({start:'Início',end:'Fim',fadeIn:'Entrada',fadeOut:'Saída'})[k]} (s)</span><input type="number" required data-window-field="${i}.${k}" value="${w[k]}" min="0" max="180" step="any" ${w.mode==='scene'&&['start','end'].includes(k)?'disabled':''}></label>`).join('')}</div>`:''}${camera?'<p class="form-hint">A câmera mantém o enquadramento final após o trecho. A suavização vem das curvas do caminho.</p>':''}</details>`;}).join('')}</div><p data-direction-error class="form-error" role="status"></p>`;
   restoreContext(root,context);

@@ -10,7 +10,7 @@ export class StudioGestures{
  }
  imageAspect(layer){const img=this.composer.composition?.planes.find(p=>p.entry.id===layer.id)?.plane.querySelector('img');return img?.naturalWidth/img?.naturalHeight||1;}
  begin(event){
-  const c=this.composer;if(event.button!==0||c.space||c.busy||!c.composition||this.active)return;
+  const c=this.composer;if(this.active){event.preventDefault();event.stopImmediatePropagation();return;}if(event.button!==0||c.space||c.busy||!c.composition)return;
   const light=event.target.closest('[data-studio-light]'),layer=event.target.closest('[data-cinematic-layer]');
   if(c.lightEdit&&!light){if(layer){event.preventDefault();event.stopImmediatePropagation();}return;}if(!c.lightEdit&&(!layer||c.cameraEdit))return;
   if(c.beforeSelect?.()===false)return;
@@ -37,6 +37,7 @@ export class StudioGestures{
  }
  key(event){
   if(event.key==='Escape'&&this.active){this.end(null,true);event.preventDefault();event.stopImmediatePropagation();return;}
+  if(this.active&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();event.stopImmediatePropagation();return;}
   const handle=event.target.closest('[data-spatial-action]');if(!handle||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;
   const c=this.composer,light=handle.closest('[data-studio-light]'),target=light?c.lighting?.spots.find(s=>s.id===light.dataset.studioLight):c.current();
   if(!target||!light&&(target.locked||!target.visible))return;
@@ -48,7 +49,7 @@ export class StudioGestures{
    else if(kind==='anchor'){const a=target.anchor??{x:.5,y:.5},x=event.key.includes('Left')?-step:event.key.includes('Right')?step:0,y=event.key.includes('Up')?-step:event.key.includes('Down')?step:0;Object.assign(target,changeLayerAnchor(target,{x:bounded(a.x+x,0,1),y:bounded(a.y+y,0,1)},c.composition.aspect,this.imageAspect(target)));}
    else{const horizontal=['ArrowLeft','ArrowRight'].includes(event.key),key=horizontal?'x':'y';target[key]=bounded(target[key]+(['ArrowLeft','ArrowUp'].includes(event.key)?-step:step),0,1);}
    this.feedback(!!light);if(JSON.stringify(before)!==JSON.stringify(target)){if(light)c.onLightingChange?.(c.lighting);else c.onChange();}
-   this.canvas.querySelector('[data-spatial-action="'+kind+'"]')?.focus({preventScroll:true});
+   this.canvas.querySelector((light?'[data-studio-light="'+target.id+'"] ':'[data-cinematic-layer="'+target.id+'"] ')+'[data-spatial-action="'+kind+'"]')?.focus({preventScroll:true});
   }catch(error){restoreSpatial(target,before);c.onError(error.message);}
  }
  refreshLights(){
@@ -63,7 +64,7 @@ export class StudioGestures{
   const button=(parent,kind,label,text)=>{const n=document.createElement('button');n.style.setProperty('--studio-handle-scale',String(1/(c.view?.zoom??1)));n.type='button';n.dataset.spatialAction=kind;n.className='studio-spatial-'+kind;n.setAttribute('aria-label',label);n.title=label+' · arraste ou use as setas';n.textContent=text;parent.append(n);return n;};
   if(c.lightEdit){
    if(c.showLightGuides===false||!c.lighting?.enabled)return;
-   c.selectedLight??=c.lighting.spots[0]?.id;
+   if(!c.lighting.spots.some(s=>s.id===c.selectedLight))c.selectedLight=c.lighting.spots[0]?.id;
    for(const [i,light]of c.lighting.spots.entries()){
     const n=document.createElement('div');n.className='studio-spatial-overlay studio-light-gizmo';n.dataset.studioLight=light.id;n.dataset.selected=String(light.id===c.selectedLight);n.dataset.kind=light.kind??'spot';
     Object.assign(n.style,{left:light.x*100+'%',top:light.y*100+'%',width:light.radius*200+'%',aspectRatio:'1',transform:`translate(-50%,${light.kind==='beam'?'0':'-50%'}) rotate(${light.rotation??0}deg)`,transformOrigin:light.kind==='beam'?'50% 0':'50% 50%'});

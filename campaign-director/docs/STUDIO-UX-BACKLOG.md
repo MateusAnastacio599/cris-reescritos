@@ -405,3 +405,16 @@ A declaração anterior de “arquivo não recebido” é histórica. **UX-003 e
 Após #39 integrado, [PR #40, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/40), implementação `0a340d64c4b0c14a5e1c99404f52266d808c4b10`, branch `feature/studio-webm-auto-fallback`: upload direto de WebM como camada, PNG automático com dimensões/alpha preservados, outro instante por ação avançada e opção de PNG manual. Modelo, biblioteca, hashes, cache, player e transporte existentes reaproveitados. [Relatório e homologação](STUDIO-WEBM-AUTO-FALLBACK.md).
 
 **UX-003/007 continuam Parciais**. Foram aprovados 684 testes, check e integração; geração via Canvas/decoder nativos e Windows/Android/PWA ainda exigem homologação. Resultado FFmpeg não é prova de funcionamento no navegador. Não houve mudança no renderer, campanhas, banco ou Audio Engine, nem conclusão indevida de outro item do backlog.
+
+## STUDIO-UX-02 · implementação conjunta A/B · 30/11/2026
+
+Base `eae377a`, branch `feature/studio-ux-02-visual-editing-timeline`. [Auditoria, implementação, testes e homologação](STUDIO-UX-02.md). Esta atualização prevalece para os quatro itens; os snapshots da auditoria inicial permanecem históricos.
+
+| ID | Evidência nova | Situação e aceitação restante |
+| --- | --- | --- |
+| UX-009 | Guias de luz, centro/alcance/direção, seleção, sliders e montadores existentes; modelos/eventos DOM | **Parcial**, antes Pendente: paridade visual, feedback e mouse/toque/dispositivos nativos |
+| UX-010 | Escala proporcional, rotação, âncora por `changeLayerAnchor`, zoom/pan, bloqueio/visibilidade, cancelamento e histórico por gesto | **Parcial**: ergonomia, captura e alvos nas bordas em notebook/mobile |
+| UX-011 | Timeline com inventário `temporalTracks` compartilhado com Tempo; playhead, barras/extremidades, seleção e zoom; janelas do mesmo modelo | **Parcial**: demonstração visual, decoder/WAAPI e arraste nativos |
+| UX-012 | Mesmo `CinematicFrame`/`fitComposition`, original/cover/mobile 90°/landscape, continuidade de player/tempo | **Parcial**: capturas no mesmo instante, comparação com quadro e Android físico |
+
+712 testes aprovados, check/integração aprovados e 7 grupos JSDOM PASS com layout/mídia/captura simulados. O ambiente visual não abriu o app: **não foram produzidas capturas novas nem declarada homologação física**. Renderer, apresentação mobile, Audio Engine, autenticação, LiveWire, campanhas e demais critérios/G-33 preservados. Nenhum requisito foi promovido a Concluído.

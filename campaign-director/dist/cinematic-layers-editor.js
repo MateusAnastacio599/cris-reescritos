@@ -1,8 +1,8 @@
 import {StudioGestures} from './cinematic-studio-gestures.js?v=studioux02';
 import {generateVideoFallback} from './cinematic-video-import.js?v=autofallback01';
-import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
+import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux02';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
-import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux01c';
+import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux02';
 import {CINEMATIC_ASSETS,FOG_VIDEO_ASSET} from './cinematic-assets.js?v=directorcinematic02';
 import {newEffect} from './cinematic-direction-model.js?v=directorcinematic02';
 import {defaultWindow} from './cinematic-timing.js?v=directorcinematic02';
@@ -60,7 +60,7 @@ export class CinematicLayersEditor{
     $('[data-view-frame]',root).onclick=()=>{const l=this.current();if(!l)return;const image=this.composition?.planes.find(p=>p.entry.id===l.id)?.plane.querySelector('img'),aspect=image?image.naturalWidth/image.naturalHeight:1;this.view.zoom=bounded(Math.min(.45/l.scale,.65/(l.scale*(this.composition?.aspect??1)/aspect)),1,30);this.view.x=.5-l.x;this.view.y=.5-l.y;this.applyView();};
     canvas.onwheel=e=>{if(!e.ctrlKey)return;e.preventDefault();this.view.zoom=bounded(this.view.zoom*(e.deltaY<0?1.1:1/1.1),.25,40);this.applyView();};
     canvas.onpointerdown=e=>{
-      if(e.button!==0||!this.composition)return;
+      if(e.button!==0||!this.composition||this.drag)return;
       const bounds=this.composition.world.getBoundingClientRect();
       if(this.space){e.preventDefault();this.drag={kind:'view',pointer:e.pointerId,x:e.clientX,y:e.clientY,startX:this.view.x,startY:this.view.y,width:bounds.width,height:bounds.height};}
       else if(this.cameraEdit&&e.target.closest('[data-camera-handle],[data-camera-select]')){e.preventDefault();const key=e.target.closest('[data-camera-select]')?.dataset.cameraSelect;if(key){this.cameraEdit=key;this.onCameraSelect?.(key);}const pose=cameraPoint(this.camera,this.cameraEdit)?.pose;if(!pose)return;this.drag={kind:'camera',pointer:e.pointerId,bounds,x:e.clientX,y:e.clientY,startX:pose.x,startY:pose.y};}
