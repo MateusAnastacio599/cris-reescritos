@@ -374,7 +374,7 @@ Os 13 IDs e seus critérios oficiais permanecem preservados: **11 Parciais, 2 Pe
 
 ## 13. Atualização STUDIO-UX-01B · 30/11/2026
 
-Base `7555bc9`, após #33–#37 integrados. Branch `feature/studio-ux-01b-workspace-properties`; PR será registrado após abertura. [Relatório e capturas](STUDIO-UX-01B.md). Nenhum critério oficial foi removido ou renumerado.
+Base `7555bc9`, após #33–#37 integrados. Branch `feature/studio-ux-01b-workspace-properties`; [PR #38, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/38), implementação em `5b4836c8aa7d4ca0062770657f3a01fa29e9ffb6`. [Relatório e capturas](STUDIO-UX-01B.md). Nenhum critério oficial foi removido ou renumerado.
 
 | ID | Implementação e evidência | Aceitação restante |
 | --- | --- | --- |

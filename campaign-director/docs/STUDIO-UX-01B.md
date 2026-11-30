@@ -1,6 +1,6 @@
 # STUDIO-UX-01B · Workspace, propriedades e edição independente
 
-Base `7555bc9` (main com #33–#37 integrados), branch `feature/studio-ux-01b-workspace-properties`, 30/11/2026. Implementação para revisão, sem merge, implantação, SQL ou alteração de campanhas reais. Escopo: UX-001, UX-004, UX-005, UX-006 e UX-008; revalidação UX-007. PR será referenciado após abertura. Os requisitos permanecem **Parciais**, aguardando revisão/homologação de uso.
+Base `7555bc9` (main com #33–#37 integrados), branch `feature/studio-ux-01b-workspace-properties`, 30/11/2026. Implementação para revisão, sem merge, implantação, SQL ou alteração de campanhas reais. Escopo: UX-001, UX-004, UX-005, UX-006 e UX-008; revalidação UX-007. [PR #38, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/38); implementação em `5b4836c8aa7d4ca0062770657f3a01fa29e9ffb6`. Os requisitos permanecem **Parciais**, aguardando revisão/homologação de uso.
 
 ## Diagnóstico e arquitetura
 
