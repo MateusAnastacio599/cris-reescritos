@@ -1,8 +1,8 @@
-import {CinematicFrame,CINEMATIC_FRAME_BUILD} from '../../cinematic-frame.js?v=mobilefit01';
+import {CinematicFrame,CINEMATIC_FRAME_BUILD} from '../../cinematic-frame.js?v=mobilefit01-webm01';
 import {CINEMATIC_PROTOCOL_BUILD,CINEMATIC_CHANNEL,CinematicReceiver,validBoard} from '../../cinematic-protocol.js?v=directorcinematic02';
 import {CinematicPresentation,CINEMATIC_PRESENTATION_BUILD} from '../../cinematic-presentation.js?v=directorcinematic02';
-import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../../cinematic-remote.js?v=directorcinematic02';
-import {RemoteCinematicCache} from '../../cinematic-media-cache.js?v=directorcinematic02';
+import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../../cinematic-remote.js?v=directorcinematic02-webm01';
+import {RemoteCinematicCache} from '../../cinematic-media-cache.js?v=directorcinematic02-webm01';
 
 export function mountBoardCinematic({userId,boardCampaignId,isMaster,archiveId,ready}){
  if([CINEMATIC_PROTOCOL_BUILD,CINEMATIC_FRAME_BUILD,CINEMATIC_PRESENTATION_BUILD,CINEMATIC_REMOTE_BUILD,window.CRIS_BOARD_LIVE?.LIVE_BUILD].some(build=>build!=='directorcinematic02'))throw Error('Cinematic modules need an update');

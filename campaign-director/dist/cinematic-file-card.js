@@ -1,4 +1,4 @@
-import {cinematicImages,imageKey} from './cinematic-media.js?v=directorcinematic02';
+import {cinematicImages,imageKey} from './cinematic-media.js?v=directorcinematic02-webm01';
 export const mediaFileName=blob=>typeof blob?.name==='string'?blob.name.split(/[\\/]/).at(-1).replace(/[\x00-\x1f]/g,'').slice(0,200):'';
 export function cinematicFileStatus(id,blob,{local=false,cloud={}}={}){
  const file=cloud.binding?.media?.cinematics?.[id],owner=cloud.owner&&cloud.owner===cloud.binding?.ownerId;

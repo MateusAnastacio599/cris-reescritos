@@ -1,7 +1,7 @@
 import {mountDirectorLights} from './cinematic-light-player.js?v=directorcinematic02';
-import {CinematicVideoLayer} from './cinematic-video.js?v=directorcinematic02';
+import {CinematicVideoLayer} from './cinematic-video.js?v=directorcinematic02-webm01';
 import {mountLighting} from './cinematic-direction-player.js?v=directorcinematic02';
-import {validateCompositionMedia,matchesCinematicDimensions} from './cinematic-media.js?v=directorcinematic02';
+import {validateCompositionMedia,matchesCinematicDimensions} from './cinematic-media.js?v=directorcinematic02-webm01';
 
 export function compositionSize(width,height,aspect){
   const w=Math.max(width,height*aspect);

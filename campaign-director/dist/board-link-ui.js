@@ -1,5 +1,5 @@
 import {$,$$,esc,openForm,field,toast} from './ui.js';
-import {uid} from './storage.js';
+import {uid} from './storage.js?v=webm01';
 import {crisHome} from './hub-links.js';
 export {attachClue} from './clue-blocks.js';
 import {attachClue} from './clue-blocks.js';

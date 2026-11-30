@@ -1,7 +1,7 @@
-import {mediaFileName} from './cinematic-file-card.js?v=studioux01c';
+import {mediaFileName} from './cinematic-file-card.js?v=studioux01c-webm01';
 import {cinematicReferences} from './cinematic-model.js?v=directorcinematic02';
-import {cinematicImages,imageKey,cinematicDimensions,validateWorkspaceCompositions} from './cinematic-media.js?v=cloudreliability01';
-import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02';
+import {cinematicImages,imageKey,cinematicDimensions,validateWorkspaceCompositions} from './cinematic-media.js?v=cloudreliability01-webm01';
+import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02-webm01';
 import {uploadCloudMedia} from './cloud-media-upload.js?v=cloudreliability01';
 const hashPattern=/^(image|video)-([a-f0-9]{64})$/;
 export class CloudCinematicMedia{

@@ -1,5 +1,5 @@
 import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
-import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a';
+import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
 import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux01c';
 import {CINEMATIC_ASSETS,FOG_VIDEO_ASSET} from './cinematic-assets.js?v=directorcinematic02';
 import {newEffect} from './cinematic-direction-model.js?v=directorcinematic02';
@@ -7,10 +7,10 @@ import {defaultWindow} from './cinematic-timing.js?v=directorcinematic02';
 import {duplicateCinematicLayer} from './cinematic-layer-operations.js?v=directorcinematic02';
 import {cameraPoints,cameraPoint} from './cinematic-camera-model.js?v=directorcinematic02';
 import {CINEMATIC_MAX_LAYERS,checkCinematicUpload} from './cinematic-model.js?v=directorcinematic02';
-import {cinematicImages,imageKey,cinematicDimensions,loadCinematicMedia} from './cinematic-media.js?v=directorcinematic02';
-import {loadComposition,fitComposition,positionCinematicLayer} from './cinematic-composition.js?v=mobilefit01';
+import {cinematicImages,imageKey,cinematicDimensions,loadCinematicMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
+import {loadComposition,fitComposition,positionCinematicLayer} from './cinematic-composition.js?v=mobilefit01-webm01';
 import {ANCHORS,bounded,safeCameraPose} from './cinematic-direction-model.js?v=directorcinematic02';
-import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02';
+import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02-webm01';
 import {$,esc} from './ui.js';
 
 export class CinematicLayersEditor{

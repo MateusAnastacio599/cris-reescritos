@@ -1,6 +1,6 @@
-import {exportWorkspace,getMedia,putMedia} from './storage.js?v=directorcinematic02';
-import {sha256} from './cloud-workspace.js?v=studioux01a';
-import {cinematicImages} from './cinematic-media.js?v=directorcinematic02';
+import {exportWorkspace,getMedia,putMedia} from './storage.js?v=directorcinematic02-webm01';
+import {sha256} from './cloud-workspace.js?v=studioux01a-webm01';
+import {cinematicImages} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {cinematicItems,validateSceneCinematics} from './cinematic-model.js?v=directorcinematic02';
 // Commands are scene-scoped, like CinematicCues. Never remove blobs or rewrite prose.
 export function cinematicUsage(scene,id){

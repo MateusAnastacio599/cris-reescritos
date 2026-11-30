@@ -1,18 +1,18 @@
 import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux01c';
 import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=studioux01c';
-import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01c';
-import {cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=studioux01a';
-import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a';
+import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01c-webm01';
+import {cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=studioux01a-webm01';
+import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
 import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,renderTemporalDock,confirmStudio} from './cinematic-studio-ui.js?v=studioux01c';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 const DIRECTION_KEYS=['camera','lighting','sceneDuration','backgroundVideo'];
-import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01c';
+import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01c-webm01';
 import {StudioHistory} from './cinematic-studio-history.js?v=directorcinematic02';
-import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01c';
+import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01c-webm01';
 import {cinematicItems,CINEMATIC_MAX_ITEMS,CINEMATIC_MOTIONS,CINEMATIC_TYPES,CINEMATIC_DEFAULTS,canLoopCinematic,cinematicEnding,cinematicFades,cinematicTotal,checkCinematicImage,checkCinematicUpload,withCinematic,duplicateCinematic} from './cinematic-model.js?v=directorcinematic02';
-import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02';
+import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
-import {CinematicFrame} from './cinematic-frame.js?v=mobilefit01';
+import {CinematicFrame} from './cinematic-frame.js?v=mobilefit01-webm01';
 import {$,esc,field,option} from './ui.js';
 
 export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),backup=async()=>{throw Error('Backup indisponível.');},recoverBackup=()=>{},recoveryList=()=>[],onDeleted=()=>{},onClose=()=>{}}){

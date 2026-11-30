@@ -1,5 +1,5 @@
 import {PlaylistOrder} from './playlist-order.js';
-import {resolveAsset} from './storage.js';
+import {resolveAsset} from './storage.js?v=webm01';
 
 /** Playlists locais têm uma fila por camada; não ocupam o canal musical da mesa. */
 export function ambientPlaylistSource(engine,layer){

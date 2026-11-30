@@ -1,6 +1,6 @@
 import {cinematicItems} from './cinematic-model.js?v=directorcinematic02';
-import {validateCinematicCue} from './cinematic-cues.js?v=directorcinematic02';
-import {uid} from './storage.js';
+import {validateCinematicCue} from './cinematic-cues.js?v=directorcinematic02-webm01';
+import {uid} from './storage.js?v=webm01';
 import {icon} from './icons.js';
 import {$,$$,esc,openForm,option} from './ui.js';
 
