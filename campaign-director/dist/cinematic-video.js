@@ -15,11 +15,11 @@ export async function checkCinematicVideo(blob,{extension=false,allowOpaque=fals
   if(extension&&typeof blob.name==='string'&&!/\.webm$/i.test(blob.name))throw Error('O arquivo de vídeo deve ter extensão .webm.');
   const bytes=new Uint8Array(await blob.arrayBuffer()),view=new DataView(bytes.buffer);
   if(bytes[0]!==0x1a||bytes[1]!==0x45||bytes[2]!==0xdf||bytes[3]!==0xa3)throw Error('O conteúdo não é WebM.');
-  const data={timecode:1000000,tracks:[]};
+  const data={timecode:1000000,tracks:[],blocks:[]};
   const text=(a,b)=>new TextDecoder().decode(bytes.subarray(a,b));
   const uint=(a,b)=>{let v=0;for(let i=a;i<b;i++)v=v*256+bytes[i];return v;};
   let elements=0;
-  function scan(start,end,target=data,depth=0){
+  function scan(start,end,target=data,depth=0,cluster=null){
     if(depth>6)throw Error('Estrutura WebM inválida.');
     for(let at=start;at<end;){
       if(++elements>10000)throw Error('WebM excessivamente complexo.');
@@ -30,22 +30,44 @@ export async function checkCinematicVideo(blob,{extension=false,allowOpaque=fals
       if(id===0x4282)data.doc=text(at,stop);
       if(id===0x2ad7b1)data.timecode=uint(at,stop);
       if(id===0x4489){if(stop-at!==4&&stop-at!==8)throw Error('Duração WebM inválida.');data.duration=stop-at===4?view.getFloat32(at):view.getFloat64(at);}
+      if(id===0xd7)target.number=uint(at,stop);
+      if(id===0x23314f)target.scaled=true;
+      if(id===0x56aa)target.delayed=uint(at,stop)!==0;
+      if(id===0xe7&&cluster)cluster.timestamp=uint(at,stop);
+      if((id===0xa3||id===0xa1)&&cluster){
+        const track=vint(bytes,at),header=at+track.length;
+        if(track.unknown||!track.value||header+3>=stop)throw Error('Bloco WebM incompleto.');
+        data.blocks.push({track:track.value,cluster,relative:view.getInt16(header),laced:!!(bytes[header+2]&6)});
+        if(data.blocks.length>1024)throw Error('WebM com excesso de quadros.');
+      }
       if(id===0x83)target.type=uint(at,stop);
       if(id===0x86)target.codec=text(at,stop);
       if(id===0xb0)target.width=uint(at,stop);
       if(id===0xba)target.height=uint(at,stop);
       if(id===0x53c0)target.alpha=uint(at,stop);
       if(id===0x23e383)target.frame=uint(at,stop);
-      if(id===0xae){const track={};data.tracks.push(track);scan(at,stop,track,depth+1);}
-      else if(id===0x1a45dfa3||containers.has(id))scan(at,stop,target,depth+1);
+      if(id===0xae){const track={};data.tracks.push(track);scan(at,stop,track,depth+1,cluster);}
+      else if(id===0x1f43b675)scan(at,stop,target,depth+1,{});
+      else if(id===0xa0||id===0x1a45dfa3||containers.has(id))scan(at,stop,target,depth+1,cluster);
       at=stop;
     }
   }
   scan(0,bytes.length);
   const video=data.tracks.find(t=>t.type===1),seconds=data.duration*data.timecode/1e9;
   if(data.doc!=='webm'||data.tracks.length!==1||!video||video.codec!=='V_VP9'||(!allowOpaque&&video.alpha!==1))throw Error('Use uma única faixa VP9 com transparência (AlphaMode), sem áudio.');
-  if(!Number.isFinite(seconds)||seconds<=0||seconds>VIDEO_LIMITS.seconds||!video.width||!video.height||video.width>VIDEO_LIMITS.side||video.height>VIDEO_LIMITS.side||video.width*video.height>VIDEO_LIMITS.pixels||!video.frame||1e9/video.frame>VIDEO_LIMITS.fps+.01)throw Error('Vídeo fora dos limites: até 12 s, 30 fps e 921.600 pixels, com no máximo 1280 px por lado.');
-  return {width:video.width,height:video.height,pixels:video.width*video.height,seconds,fps:1e9/video.frame,alpha:video.alpha===1};
+  if(!Number.isFinite(seconds)||seconds<=0||seconds>VIDEO_LIMITS.seconds||!video.width||!video.height||video.width>VIDEO_LIMITS.side||video.height>VIDEO_LIMITS.side||video.width*video.height>VIDEO_LIMITS.pixels||(video.frame!==undefined&&(!Number.isFinite(video.frame)||video.frame<=0||1e9/video.frame>VIDEO_LIMITS.fps+.01)))throw Error('Vídeo fora dos limites: até 12 s, 30 fps e 921.600 pixels, com no máximo 1280 px por lado.');
+  let fps=1e9/video.frame;
+  if(video.frame===undefined){
+    // DefaultDuration is optional. Read Block/SimpleBlock timestamps instead;
+    // do not trust a missing rate, a decoder guess or the declared duration alone.
+    const blocks=data.blocks;
+    if(!Number.isSafeInteger(data.timecode)||data.timecode<=0||data.timecode>1e6||video.scaled||video.delayed||blocks.length<2||blocks.length>Math.ceil(seconds*VIDEO_LIMITS.fps)+1||blocks.some(b=>b.track!==video.number||b.laced||!Number.isSafeInteger(b.cluster.timestamp)))throw Error('Não foi possível verificar a taxa do WebM pelos timestamps. Exporte com taxa constante de até 30 fps.');
+    const times=blocks.map(b=>(b.cluster.timestamp+b.relative)*data.timecode).sort((a,b)=>a-b),tick=data.timecode;
+    const gaps=times.slice(1).map((time,i)=>time-times[i]),span=times.at(-1)-times[0];
+    if(times[0]<0||times.at(-1)>seconds*1e9+tick||gaps.some(g=>g<=0||g+tick<1e9/VIDEO_LIMITS.fps)||(times.length-1)*1e9/(span+tick)>VIDEO_LIMITS.fps+.01)throw Error('Vídeo fora dos limites: timestamps inválidos ou taxa acima de 30 fps.');
+    fps=Math.min(VIDEO_LIMITS.fps,(times.length-1)*1e9/span);
+  }
+  return {width:video.width,height:video.height,pixels:video.width*video.height,seconds,fps,alpha:video.alpha===1};
 }
 function onceMedia(video,event,action,timeout=3500,signal){
   return new Promise((resolve,reject)=>{

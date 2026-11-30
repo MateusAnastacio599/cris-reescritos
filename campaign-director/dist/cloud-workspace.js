@@ -1,8 +1,8 @@
-import {exportWorkspace} from './storage.js?v=directorcinematic02';
+import {exportWorkspace} from './storage.js?v=directorcinematic02-webm01';
 import {cinematicReferences} from './cinematic-model.js?v=directorcinematic02';
-import {CloudCinematicMedia} from './cloud-cinematic-media.js?v=studioux01a';
+import {CloudCinematicMedia} from './cloud-cinematic-media.js?v=studioux01a-webm01';
 import {getCloudClient} from './cloud-account.js';
-import {validateState,getMedia,putMedia,releaseAsset,STORAGE_KEY} from './storage.js?v=directorcinematic02';
+import {validateState,getMedia,putMedia,releaseAsset,STORAGE_KEY} from './storage.js?v=directorcinematic02-webm01';
 export const sha256=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');
 export class CloudWorkspace{
  constructor({client=getCloudClient,readMedia=getMedia,writeMedia=putMedia,release=releaseAsset,cinematics=new CloudCinematicMedia(),backupStorage=globalThis.localStorage,exportBackup=exportWorkspace}={}){Object.assign(this,{client,readMedia,writeMedia,release,cinematics,backupStorage,exportBackup});this.binding=null;this.busy=false;}

@@ -1,4 +1,4 @@
-import {uid,clone} from './storage.js';
+import {uid,clone} from './storage.js?v=webm01';
 import {icon} from './icons.js';
 import {fadeFields,readFades} from './fade-ui.js';
 import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js';

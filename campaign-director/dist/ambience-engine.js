@@ -1,4 +1,4 @@
-import {AmbientPlaylist,ambientPlaylistSource,nextAmbientAsset} from './ambient-playlist.js';
+import {AmbientPlaylist,ambientPlaylistSource,nextAmbientAsset} from './ambient-playlist.js?v=webm01';
 import {fadeSeconds} from './audio-fades.js';
 
 /** SoundPad independente: cada playlist tem a própria fila, ganho e transição. */

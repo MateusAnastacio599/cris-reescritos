@@ -1,4 +1,4 @@
-import {cinematicMediaDatabase,imageKey} from './cinematic-media.js?v=directorcinematic02';
+import {cinematicMediaDatabase,imageKey} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {CINEMATIC_COMPOSITION_BYTES} from './cinematic-model.js?v=directorcinematic02';
 export const REMOTE_CACHE_TTL=15*60*1000;
 // Reentry cache in the existing cinematic media database. Account/campaign scoped,

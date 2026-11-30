@@ -1,9 +1,9 @@
-import {CinematicPrewarm} from './cinematic-prewarm.js?v=directorcinematic02';
+import {CinematicPrewarm} from './cinematic-prewarm.js?v=directorcinematic02-webm01';
 import {CINEMATIC_BUILD,cinematicEnvironment,safeEnvironment,safeBuild,cinematicFailure,safeErrorType} from './cinematic-compat.js?v=directorcinematic02';
 export const CINEMATIC_REMOTE_BUILD='directorcinematic02';
 import {isCinematic,cinematicMediaIds,CINEMATIC_COMPOSITION_BYTES,cinematicTotal} from './cinematic-model.js?v=directorcinematic02';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
-import {imageKey,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02';
+import {imageKey,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 const key=v=>typeof v==='string'&&/^[\w-]{1,128}$/.test(v);
 const statuses=new Set(['preparando','aguardando','pronto','fullscreen','lento','bloqueado','conectado','recebendo','carregando','apresentando','falhou','encerrando','encerrado']);
 const mime=new Set(['image/png','image/jpeg','image/webp','video/webm']);

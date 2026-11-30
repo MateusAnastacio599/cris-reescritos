@@ -12,7 +12,7 @@ test('legacy blobs have no invented filename; known filenames are sanitized',()=
 test('named file metadata roundtrips through the existing cloud manifest and isolated cache',async()=>{const file=new File([blob],'Teatro.png',{type:blob.type}),state={campaigns:[{pages:[{scenes:[{cinematic:{items:[a.item]}}]}]}]},binding={campaignId:'campaign',ownerId:'owner',media:{}},objects=new Map(),images={get:async()=>file},c={storage:{from:()=>({download:async path=>objects.has(path)?{data:objects.get(path)}:{error:{statusCode:404}},upload:async(path,b)=>{objects.set(path,b);return {};}})}};const service=new CloudCinematicMedia({images}),manifest=await service.save(c,state,binding,()=>{});assert.equal(manifest[id].name,'Teatro.png');const loaded=await new CloudCinematicMedia({images:{get:async()=>null}}).load(c,state,{campaign_id:'campaign',owner_id:'owner',media:{cinematics:manifest}},()=>{});assert.equal(loaded[0][1].name,'Teatro.png');assert.equal(loaded[0][0],id);});
 test('empty association never probes IndexedDB with an absent key, even with a stale pooled blob',async()=>{
  const {StudioMediaCards}=await import('../dist/cinematic-file-card.js');let reads=0,error;
- const card={version:0,resolve:async()=>({id:null,blob}),input:{},view:{replaceChildren(){},textContent:''}};
+ const card={version:0,context:()=>null,resolve:async()=>({id:null,blob}),input:{},view:{replaceChildren(){},textContent:''}};
  await StudioMediaCards.prototype.draw.call({images:{get:async()=>{reads++;throw Error('undefined key');}},cloud:()=>({}),report:e=>error=e},card);
  assert.equal(reads,0);assert.equal(error,undefined);assert.equal(card.input.hidden,false);assert.equal(card.view.textContent,'Nenhum arquivo associado.');
 });

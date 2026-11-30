@@ -1,6 +1,6 @@
 import {SPOTIFY_HOME,parseSpotify} from './spotify-auth.js';
 import {$,$$,esc,openForm,field,confirmAction,toast} from './ui.js';
-import {uid} from './storage.js';
+import {uid} from './storage.js?v=webm01';
 import {lookupSpotifyItem,playlistEmbedURL,playlistReference,playlistReadError} from './spotify-playlists.js';
 import {icon} from './icons.js';
 const spotifyURL=uri=>{try{return parseSpotify(uri).url;}catch{return 'https://open.spotify.com/';}};

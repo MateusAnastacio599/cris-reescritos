@@ -1,10 +1,10 @@
 import {standaloneClueAction} from './clue-blocks.js';
-import {uid} from './storage.js';
+import {uid} from './storage.js?v=webm01';
 import {icon} from './icons.js';
 import {fadeFields,readFades} from './fade-ui.js';
 import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js';
-import {formatTime} from './audio-engine.js';
-import {editCue} from './cue-editor.js?v=directorcinematic02';
+import {formatTime} from './audio-engine.js?v=webm01';
+import {editCue} from './cue-editor.js?v=directorcinematic02-webm01';
 import {openSceneMusic,musicSummary} from './music-ui.js';
 
 /** CRUD de direção sonora, sem acoplar o editor ou a navegação ao AudioEngine. */

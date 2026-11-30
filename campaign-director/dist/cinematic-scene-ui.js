@@ -1,9 +1,10 @@
 import {cinematicItems,cinematicPrimary,remotePrewarmAllowed} from './cinematic-model.js?v=directorcinematic02';
+const expandedScenes=new WeakMap();
 // Preparation belongs to Direction; the existing inline cue owns presentation.
 export function mountSceneCinematic(root,{scene,save,sequence,stop=()=>{},presentation=()=>({})}){
  const items=cinematicItems(scene);if(!items.length)return;
- const row=document.createElement('section');row.className='director-section scene-cinematic';row.setAttribute('aria-label','Cinematic da cena');
- const heading=document.createElement('h3');heading.textContent='Cinematic';
+ const row=document.createElement('details');row.className='director-section scene-cinematic';row.setAttribute('aria-label','Cinematic da cena');
+ const heading=document.createElement('summary');heading.textContent='Cinematic';row.open=expandedScenes.get(scene)??false;row.addEventListener('toggle',()=>expandedScenes.set(scene,row.open));const content=document.createElement('div');content.className='scene-cinematic-content';
  const name=document.createElement(items.length>1?'select':'span');name.className='scene-cinematic-choice';
  if(items.length>1){name.setAttribute('aria-label','Cinematic principal da cena');const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Escolha a principal';name.append(placeholder);for(const item of items){const option=document.createElement('option');option.value=item.id;option.textContent=item.name;name.append(option);}name.value=cinematicPrimary(scene)?.id||'';name.onchange=()=>{const prior=scene.cinematic.primaryId;if(name.value)scene.cinematic.primaryId=name.value;else delete scene.cinematic.primaryId;if(save()===false){if(prior===undefined)delete scene.cinematic.primaryId;else scene.cinematic.primaryId=prior;}refresh();};}
  else name.textContent=items[0].name;
@@ -15,5 +16,5 @@ export function mountSceneCinematic(root,{scene,save,sequence,stop=()=>{},presen
  const participants=document.createElement('ul');participants.className='scene-cinematic-participants';permission.append(participants);
  check.onchange=()=>{const item=cinematicPrimary(scene);if(!item)return;const prior=scene.cinematic.remotePrewarmIds;scene.cinematic.remotePrewarmIds=(scene.cinematic.remotePrewarmIds||[]).filter(id=>id!==item.id);if(check.checked)scene.cinematic.remotePrewarmIds.push(item.id);if(save()===false)scene.cinematic.remotePrewarmIds=prior;refresh();};
  function refresh(){const item=cinematicPrimary(scene),view=sequence.view(),live=presentation();check.disabled=!item;check.checked=remotePrewarmAllowed(scene,item);if(items.length>1)name.value=item?.id||'';status.textContent=item?view.status+(view.next?' · Próxima: '+view.next+' · '+view.nextStatus:''):'Escolha a principal para preparar.';status.title=view.error||'';end.hidden=!live.running;participants.replaceChildren();for(const peer of view.remote||[]){const li=document.createElement('li');li.textContent=peer.name+' · '+({ready:'Pronta',preparing:'Preparando',waiting:'Aguardando',failed:'Falha',unsupported:'Atualize o CRIS'}[peer.status]||'Aguardando');participants.append(li);}if(live.running&&live.message)status.title=live.message;}
- row.append(heading,name,status,hint,end,permission);root.append(row);refresh();return {update:refresh};
+ content.append(name,status,hint,end,permission);row.append(heading,content);root.append(row);refresh();return {update:refresh};
 }

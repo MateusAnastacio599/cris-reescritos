@@ -1,5 +1,5 @@
 import {cinematicMediaIds,CINEMATIC_COMPOSITION_BYTES} from './cinematic-model.js?v=directorcinematic02';
-import {validateCompositionMedia,imageKey} from './cinematic-media.js?v=directorcinematic02';
+import {validateCompositionMedia,imageKey} from './cinematic-media.js?v=directorcinematic02-webm01';
 const key=v=>typeof v==='string'&&/^[\w-]{1,128}$/.test(v);
 const bytes64=bytes=>btoa(String.fromCharCode(...bytes));
 const blob64=(text,type)=>new Blob([Uint8Array.from(atob(text),c=>c.charCodeAt(0))],{type});

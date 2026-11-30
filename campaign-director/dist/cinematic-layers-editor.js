@@ -1,16 +1,16 @@
-import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux01b';
-import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a';
-import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux01b';
+import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
+import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
+import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux01c';
 import {CINEMATIC_ASSETS,FOG_VIDEO_ASSET} from './cinematic-assets.js?v=directorcinematic02';
 import {newEffect} from './cinematic-direction-model.js?v=directorcinematic02';
 import {defaultWindow} from './cinematic-timing.js?v=directorcinematic02';
 import {duplicateCinematicLayer} from './cinematic-layer-operations.js?v=directorcinematic02';
 import {cameraPoints,cameraPoint} from './cinematic-camera-model.js?v=directorcinematic02';
 import {CINEMATIC_MAX_LAYERS,checkCinematicUpload} from './cinematic-model.js?v=directorcinematic02';
-import {cinematicImages,imageKey,cinematicDimensions,loadCinematicMedia} from './cinematic-media.js?v=directorcinematic02';
-import {loadComposition,fitComposition,positionCinematicLayer} from './cinematic-composition.js?v=mobilefit01';
+import {cinematicImages,imageKey,cinematicDimensions,loadCinematicMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
+import {loadComposition,fitComposition,positionCinematicLayer} from './cinematic-composition.js?v=mobilefit01-webm01';
 import {ANCHORS,bounded,safeCameraPose} from './cinematic-direction-model.js?v=directorcinematic02';
-import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02';
+import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02-webm01';
 import {$,esc} from './ui.js';
 
 export class CinematicLayersEditor{
@@ -92,7 +92,7 @@ export class CinematicLayersEditor{
   mountMediaCards(){
     const input=this.transformFields.querySelector('[data-layer-replace]');input.onchange=()=>this.replaceImage();
     this.mediaCards.mount(input,{resolve:async()=>({id:this.current()?.imageId,blob:this.files.get(this.current()?.imageId)}),remove:()=>{const layer=this.current();if(!layer)return;confirmStudio(this.root.closest('.cinematic-studio'),'Remover a imagem desta camada do rascunho? Seu WebM também será desassociado. Os arquivos físicos serão preservados.',()=>{layer.imageId=null;delete layer.video;this.disposeView();this.onMediaRemoved?.();this.updateControls();this.onChange();this.mediaCards.invalidate();});}});
-    this.mediaCards.mount(this.transformFields.querySelector('[data-video-file]'),{resolve:async()=>({id:this.current()?.video?.mediaId,blob:this.files.get(this.current()?.video?.mediaId)}),remove:()=>{if(this.current())delete this.current().video;this.updateControls();this.onChange();this.mediaCards.invalidate();}});
+    this.mediaCards.mount(this.transformFields.querySelector('[data-video-file]'),{context:()=>this.current()?.id,resolve:async()=>({id:this.current()?.video?.mediaId,blob:this.files.get(this.current()?.video?.mediaId)}),remove:()=>{if(this.current())delete this.current().video;this.updateControls();this.onChange();this.mediaCards.invalidate();}});
     this.transformFields.querySelector('[data-video-remove]').hidden=true;
   }
   async replaceImage(){
@@ -158,9 +158,9 @@ export class CinematicLayersEditor{
     catch(error){this.onError(error.message);}finally{if(revision===this.revision){this.busy=false;this.list();$('[data-cinematic-asset]',this.root).value='';this.onChange();}}
   }
   async addVideo(){
-    const file=$('[data-video-file]',this.transformFields).files[0],layer=this.current();if(!file||!layer||this.busy)return;const revision=this.revision;this.busy=true;this.onChange();
+    const file=$('[data-video-file]',this.transformFields).files[0],layer=this.current();if(!file)return;if(!layer)return {error:'Selecione uma camada PNG antes de anexar o WebM.'};if(this.busy)return {error:'Aguarde o carregamento atual e selecione o WebM novamente.'};const revision=this.revision;this.busy=true;this.onChange();
     try{if(!layer.video&&this.layers.filter(l=>l.video).length+Number(!!this.backgroundVideo)>=2)throw Error('Use no máximo duas camadas de vídeo.');await checkCinematicVideo(file,{extension:true});const fallback=this.files.get(layer.imageId)??await cinematicImages.get(layer.imageId);if(fallback?.type!=='image/png')throw Error('Selecione uma camada PNG para ser o fallback.');const id=await imageKey(file);if(revision!==this.revision)return;this.pool(id,file);const prior=layer.video;layer.video={mediaId:id,enabled:true,loop:true,rate:1,delay:0,end:'freeze'};try{await this.render(true);}catch(error){if(prior)layer.video=prior;else delete layer.video;throw error;}if(revision!==this.revision)return;this.list();this.updateControls();this.onChange();}
-    catch(e){if(revision===this.revision)this.onError(e.message);}finally{if(revision===this.revision){this.busy=false;$('[data-video-file]',this.transformFields).value='';this.onChange();}}
+    catch(e){if(revision===this.revision){this.onError(e.message);return {error:e.message};}}finally{if(revision===this.revision){this.busy=false;$('[data-video-file]',this.transformFields).value='';this.onChange();}}
   }
   assets(item,background){return loadCinematicMedia(item,cinematicImages,{background,files:this.files});}
   async render(throwErrors=false){

@@ -386,3 +386,16 @@ Base `7555bc9`, após #33–#37 integrados. Branch `feature/studio-ux-01b-worksp
 | UX-007 | Caixa vazia continua oculta; zoom inválido → válido limpa erro; cartão local/pendente preservado; manifesto/erros cloud continuam nos testes anteriores | **Parcial**: G-33 e backend/dispositivos reais seguem pendentes |
 
 Validação: **650/650 testes**, check e integração aprovados; **16 grupos de asserções browser PASS** com componentes reais e dados/rede/backend de teste. CRUD/backup/cartões e retorno ao roteiro foram exercitados. Corrigida seleção vazia após excluir cópia quando não havia principal explícita. Renderer, MOBILE-FIT-01, Audio Engine, transporte, autenticação, SQL e campanhas reais não foram alterados. UX-002/003 conservam suas pendências de homologação; UX-009/010/011/012 e homologação física de UX-013 continuam abertos. Total atual: **12 Parciais, 1 Pendente, 0 Concluídos**.
+
+## 14. Seguimento de controles · 30/11/2026
+
+Após o merge de #38 (`0ffc562`), [PR #39, em rascunho](https://github.com/MateusAnastacio599/cris-reescritos/pull/39), implementação `39ff53e85f44add705700a0a04a8381154f72a4d`, branch `fix/studio-controls-media-followup`: correção da seleção dos presets por correspondência de valores; retorno persistente de erros no seletor WebM; ações espaçadas/ícones acessíveis, números compactos e seção Cinematic recolhível na direção. [Diagnóstico, testes e homologação](STUDIO-CONTROLS-FOLLOWUP.md).
+
+**UX-003/004/005/007/008 continuam Parciais.** O WebM original do usuário não foi recebido: primeira anexação da fixture passa em teste automatizado, mas a causa específica e o seletor nativo no dispositivo permanecem abertos. São **661 testes aprovados**, check e integração aprovados; sem novas capturas ou homologação browser/física nesta execução por bloqueio do ambiente. G-33 e demais critérios anteriores continuam abertos. Nenhum requisito foi promovido a Concluído; renderer e campanhas preservados.
+
+
+### Complemento ao PR #39 — WebM original recebido
+
+A pendência de identificar a recusa do arquivo original foi resolvida tecnicamente: `Teste.webm` foi recusado porque não traz `DefaultDuration`, campo exigido indevidamente como única fonte de FPS. O validador agora verifica os timestamps dos blocos quando o campo estiver ausente, preservando os limites existentes. Arquivo original aceito na validação da composição/anexação com DOM de teste, e decodificado integralmente via FFmpeg; arquivo não enviado ao GitHub. **670 testes aprovados**, check e integração aprovados. [Evidência e limites](STUDIO-CONTROLS-FOLLOWUP.md#correção-confirmada-com-o-arquivo-original--atualização-no-pr-39).
+
+A declaração anterior de “arquivo não recebido” é histórica. **UX-003 e UX-007 continuam Parciais** pelas homologações reais de interface, dispositivos e nuvem ainda abertas; não se declara concluído o fluxo completo apenas com teste de validador. Sem merge/publicação.

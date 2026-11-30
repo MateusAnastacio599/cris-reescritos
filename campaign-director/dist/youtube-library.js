@@ -1,4 +1,4 @@
-import {uid} from './storage.js';
+import {uid} from './storage.js?v=webm01';
 import {icon} from './icons.js';
 import {$,$$,esc,openForm,field,toast} from './ui.js';
 

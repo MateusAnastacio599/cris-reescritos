@@ -1,5 +1,5 @@
 import {cinematicItems,cinematicPrimary,remotePrewarmAllowed} from './cinematic-model.js?v=directorcinematic02';
-import {loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02';
+import {loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {validBoard,sameCinematicScene} from './cinematic-protocol.js?v=directorcinematic02';
 // Same grouping order used by quick-page navigation and the sidebar. No sorting
 // by title/ID and no traversal of audio alternates or arbitrary cinematic items.

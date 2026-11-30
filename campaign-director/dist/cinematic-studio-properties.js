@@ -1,9 +1,9 @@
-import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01b';
-import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux01b';
-import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux01b';
-import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=studioux01b';
+import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux01c';
+import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=studioux01c';
+import {renderBackgroundMedia} from './cinematic-background-editor.js?v=studioux01c-webm01';
+import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=studioux01c';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
-import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=studioux01b';
+import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=studioux01c';
 import {$,esc,option} from './ui.js';
 import {ANCHORS,changeLayerAnchor,newEffect,EFFECT_TYPES,EASINGS,lightingProfile,LIGHT_PROFILES} from './cinematic-direction-model.js?v=directorcinematic02';
 const input=(label,path,value,min,max,step=.01)=>`<label class="field"><span>${label}</span><input data-property="${path}" ${label==='Velocidade'?'data-studio-kind="multiplier"':''} type="number" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;

@@ -1,4 +1,4 @@
-import {resolveAsset} from './storage.js';
+import {resolveAsset} from './storage.js?v=webm01';
 import {PlaylistOrder} from './playlist-order.js';
 const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,Number(n)||0));
 

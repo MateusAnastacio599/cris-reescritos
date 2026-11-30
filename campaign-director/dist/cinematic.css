@@ -1,4 +1,4 @@
-@import url('./cinematic-studio.css?v=studioux01b');
+@import url('./cinematic-studio.css?v=studioux01c');
 .cinematic-frame{position:relative;overflow:hidden;isolation:isolate;background:#100e14;color:#e8dfef;opacity:0;transition:opacity var(--cinematic-fade,300ms) ease-out!important}
 .cinematic-frame.cinematic-visible{opacity:1}
 .cinematic-frame[hidden]{display:none}
@@ -115,7 +115,10 @@ body.cris-cinematic-preparing .cris-cinematic-controls{display:none}
 .cinematic-preroll[data-reduced-motion=true] .cinematic-mobile-gate::before,.cinematic-preroll[data-reduced-motion=true] [data-rotation=true] svg{animation:none}
 
 /* Compact preparation in Direction; the reading header keeps its original size. */
-.scene-cinematic{display:grid;gap:8px;min-width:0}
+.scene-cinematic{display:block;min-width:0}
+.scene-cinematic>summary{cursor:pointer;font:600 12px/1.5 var(--sans,system-ui);padding:4px 0;list-style:revert}
+.scene-cinematic-content{display:grid;gap:8px;padding-top:10px}
+.scene-cinematic-content>small{font:11px/1.6 var(--sans,system-ui);color:var(--muted,#b8a896)}
 .scene-cinematic h3{margin:0;font:600 11px/1.4 var(--sans,system-ui);color:var(--muted,#b8a896);text-transform:uppercase;letter-spacing:.1em}
 .scene-cinematic-choice{font:12px/1.5 var(--sans,system-ui);width:100%;min-width:0;box-sizing:border-box;color:var(--text,#eee)}
 .scene-cinematic select{padding:8px;background:var(--panel,#221d18);border:1px solid var(--line,#5b4c37);border-radius:5px}
