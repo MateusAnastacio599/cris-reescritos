@@ -1,6 +1,8 @@
 # CRIS · HUB-UX-01
 
+PR em rascunho: [#42](https://github.com/MateusAnastacio599/cris-reescritos/pull/42).
 Branch: `feature/cris-hub-ux-notifications-board-loading`. Base auditada: `6ff2294`.
+Commit principal de implementação: `bb12d341c8f95012da300d9c16211fc2724ce6b7`.
 Status: implementação em revisão; nenhum SQL, deploy ou acesso a campanhas reais executado.
 
 ## Causas comprovadas no código anterior
@@ -21,7 +23,7 @@ Essas causas são verificáveis no diff e nas regressões. Não há telemetria d
 - Permissão negada, browser incompatível ou backend desconhecido não geram convite automático repetitivo. O sino → **Este aparelho** mantém orientação e ativação explícita. Nunca se chama `requestPermission()` durante carregamento.
 - Há ação de voltar a permitir lembretes. Preferência indisponível não é falsamente marcada como salva: a oferta automática é omitida e o gerenciamento continua acessível.
 - No logout, espera-se eventual ativação em andamento, retira-se o vínculo de entrega **da conta autenticada** e preserva-se a assinatura nativa reutilizável. Se a retirada falhar, cancela-se nativamente; se ambas falharem, a saída é interrompida para não deixar entrega privada habilitada. O retorno requer ativação explícita para vincular novamente. Isso é intencional em dispositivos compartilhados.
-- Chamadas verificam se a sessão do cliente ainda corresponde à identidade montada. Não se reassocia um aparelho automaticamente à próxima conta. Avisos já entregues pelo sistema operacional antes do logout continuam sujeitos ao histórico de notificações do aparelho.
+- Chamadas verificam se a sessão do cliente ainda corresponde à identidade montada. Uma aba antiga não cancela nativamente a inscrição que outra conta passou a utilizar; essa saída é interrompida em caso de troca de identidade. Não se reassocia um aparelho automaticamente à próxima conta. Avisos já entregues pelo sistema operacional antes do logout continuam sujeitos ao histórico de notificações do aparelho.
 - Nenhuma leitura direta da tabela privada de assinaturas foi concedida. Sem service-role no navegador.
 
 ### SQL revisável e ordem para homologação
@@ -73,7 +75,7 @@ Testes: `hub-reliability.test.js`, `hub-loading.test.js`, `hub-onboarding-dom.te
 
 ## Validação executada e limitações
 
-- `npm test`: **726/726 aprovados**, incluindo 14 novas regressões.
+- `npm test`: **727/727 aprovados**, incluindo 15 novas regressões.
 - `npm run check`: aprovado.
 - `node scripts/check-integration.mjs`: aprovado.
 - Sintaxe dos módulos frontend/backend e `git diff --check`: aprovados.

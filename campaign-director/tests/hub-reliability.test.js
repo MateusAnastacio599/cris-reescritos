@@ -54,3 +54,7 @@ test('direct hub menu preserves legacy anchor and mirrors; preference RLS grants
  for(const file of ['cris.js','notifications.js','push-device.js','push-onboarding.js'])assert.equal(readFileSync(new URL('../integration-main/'+file,import.meta.url),'utf8'),readFileSync(new URL('../dist/cris/'+file,import.meta.url),'utf8'));
  const sql=readFileSync(new URL('../schema/push-preferences.sql',import.meta.url),'utf8');assert.match(sql,/enable row level security/);assert.match(sql,/user_id=\(select auth.uid\(\)\)/);assert.ok(!/grant.*(?:insert|update|delete).*authenticated/i.test(sql));
 });
+test('a stale account tab cannot cancel the native subscription now used by another account',async()=>{
+ const env=environment();let revoked=false;const sub=await(await env.navigator.serviceWorker.getRegistration()).pushManager.getSubscription();sub.unsubscribe=async()=>{revoked=true;return true;};
+ await assert.rejects(detachPushDevice({root,environment:env,call:async()=>{throw Object.assign(Error('Account changed'),{code:'PUSH_ACCOUNT_CHANGED'});}}),/Account changed/);assert.equal(revoked,false);
+});

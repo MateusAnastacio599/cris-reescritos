@@ -27,6 +27,6 @@ export async function detachPushDevice({root,call,environment=globalThis,removeN
  const subscription=await registration?.pushManager.getSubscription();
  if(!subscription)return;
  try{await call('unsubscribe',{endpoint:subscription.endpoint});}
- catch(error){if(!await subscription.unsubscribe())throw error;return;}
+ catch(error){if(error.code==='PUSH_ACCOUNT_CHANGED')throw error;if(!await subscription.unsubscribe())throw error;return;}
  if(removeNative&&!await subscription.unsubscribe())throw Error('Não foi possível desativar este aparelho. Tente novamente.');
 }
