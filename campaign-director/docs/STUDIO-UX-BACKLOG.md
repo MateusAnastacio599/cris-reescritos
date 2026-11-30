@@ -399,3 +399,9 @@ Após o merge de #38 (`0ffc562`), [PR #39, em rascunho](https://github.com/Mateu
 A pendência de identificar a recusa do arquivo original foi resolvida tecnicamente: `Teste.webm` foi recusado porque não traz `DefaultDuration`, campo exigido indevidamente como única fonte de FPS. O validador agora verifica os timestamps dos blocos quando o campo estiver ausente, preservando os limites existentes. Arquivo original aceito na validação da composição/anexação com DOM de teste, e decodificado integralmente via FFmpeg; arquivo não enviado ao GitHub. **670 testes aprovados**, check e integração aprovados. [Evidência e limites](STUDIO-CONTROLS-FOLLOWUP.md#correção-confirmada-com-o-arquivo-original--atualização-no-pr-39).
 
 A declaração anterior de “arquivo não recebido” é histórica. **UX-003 e UX-007 continuam Parciais** pelas homologações reais de interface, dispositivos e nuvem ainda abertas; não se declara concluído o fluxo completo apenas com teste de validador. Sem merge/publicação.
+
+### WebM direto e fallback automático · 30/11/2026
+
+Após #39 integrado, branch `feature/studio-webm-auto-fallback`: upload direto de WebM como camada, PNG automático com dimensões/alpha preservados, outro instante por ação avançada e opção de PNG manual. Modelo, biblioteca, hashes, cache, player e transporte existentes reaproveitados. [Relatório e homologação](STUDIO-WEBM-AUTO-FALLBACK.md).
+
+**UX-003/007 continuam Parciais**. Foram aprovados 684 testes, check e integração; geração via Canvas/decoder nativos e Windows/Android/PWA ainda exigem homologação. Resultado FFmpeg não é prova de funcionamento no navegador. Não houve mudança no renderer, campanhas, banco ou Audio Engine, nem conclusão indevida de outro item do backlog.

@@ -8,7 +8,7 @@ import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 const DIRECTION_KEYS=['camera','lighting','sceneDuration','backgroundVideo'];
 import {StudioProperties} from './cinematic-studio-properties.js?v=studioux01c-webm01';
 import {StudioHistory} from './cinematic-studio-history.js?v=directorcinematic02';
-import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01c-webm01';
+import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=studioux01c-webm01-autofallback01';
 import {cinematicItems,CINEMATIC_MAX_ITEMS,CINEMATIC_MOTIONS,CINEMATIC_TYPES,CINEMATIC_DEFAULTS,canLoopCinematic,cinematicEnding,cinematicFades,cinematicTotal,checkCinematicImage,checkCinematicUpload,withCinematic,duplicateCinematic} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
@@ -93,7 +93,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   const snapshot=()=>({draft:values(),backgroundId:backgroundRemoved?null:backgroundId??item()?.imageId??null,backgroundRemoved});
   const refreshTracks=()=>{if(!root.querySelector('[data-studio-tracks]'))return;const draft=values();$('[data-track-duration]',root).textContent=sceneSpan(draft)+' s';renderTemporalDock($('[data-studio-tracks]',root),draft,{seek:async time=>{if(!frame.item)await $('[data-preview]',root).onclick();frame.pause();frame.seek(time);},inspect:label=>{properties.section='direction';properties.render();for(const details of root.querySelectorAll('.cinematic-window-list>details'))if(details.querySelector('summary').textContent.startsWith(label)){details.open=true;details.scrollIntoView({block:'nearest'});break;}}});};
   let previewRefresh;
-  const record=()=>{if(closed||!owns())return;selectionVersion++;if(!restoring)history.record(snapshot());syncDraft();refreshTracks();mediaCards?.refresh();if(frame?.item&&!numericInvalid(root)){clearTimeout(previewRefresh);previewRefresh=setTimeout(async()=>{if(!closed&&owns()&&frame.item)await $('[data-preview]',root).onclick({refresh:true});},450);}};
+  const record=()=>{if(closed||!owns())return;selectionVersion++;if(!restoring)history.record(snapshot());syncDraft();refreshTracks();mediaCards?.refresh();if(frame?.item&&!composer.busy&&!numericInvalid(root)){clearTimeout(previewRefresh);previewRefresh=setTimeout(async()=>{if(!closed&&owns()&&frame.item)await $('[data-preview]',root).onclick({refresh:true});},450);}};
   const restore=state=>{
     if(!state)return;const context=captureContext(properties.root);restoring=true;direction={};for(const k of DIRECTION_KEYS)if(state.draft[k])direction[k]=structuredClone(state.draft[k]);
     backgroundId=state.backgroundId;backgroundRemoved=!!state.backgroundRemoved;draftId=state.draft.id;for(const k of ['title','motion','seconds','intensity','ending','hold','fadeIn','fadeOut'])setStudioNumber($('[name='+k+']',root),state.draft[k==='title'?'name':k]);
