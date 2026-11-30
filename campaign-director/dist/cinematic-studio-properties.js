@@ -18,6 +18,7 @@ export class StudioProperties{
     const parking=$('[data-property-parking]',root);parking.append(composer.transformFields);if(presentation)parking.append(presentation);
     for(const btn of root.querySelectorAll('[data-section]')){btn.setAttribute('aria-pressed',String((this.section??'transform')===btn.dataset.section));btn.onclick=()=>{if(!composer.beforeSelect?.()&&composer.beforeSelect)return;this.section=btn.dataset.section;this.render();};}
     const body=$('[data-property-body]',root),section=this.section??'transform';
+    composer.lightEdit=section==='lighting';composer.gestures?.draw();
     if(section!=='camera'){composer.cameraEdit=null;composer.drawCamera();}
     if(section==='transform'){
       body.append(composer.transformFields);composer.updateControls();return;
@@ -37,7 +38,7 @@ export class StudioProperties{
       }
     }
     if(section==='media'){renderBackgroundMedia(body,{state,composer,change:this.change});return;}
-    if(section==='lighting'){renderLights(body,{state,change:this.change});return;}
+    if(section==='lighting'){renderLights(body,{state,change:this.change,composer});return;}
     if(section==='direction'){const seconds=readStudioNumber($('[name=seconds]',this.presentation))||12,hold=readStudioNumber($('[name=hold]',this.presentation))||0;renderWindows(body,{state,composer,change:this.change,span:sceneSpan({...state,seconds,hold}),legacySpan:seconds+hold});return;}
     for(const node of body.querySelectorAll('[data-property]')){const apply=()=>{
       if(!node.validity.valid){body.dataset.propertiesInvalid='true';composer.onError('Valor fora dos limites. O último valor válido foi preservado.');composer.onChange();return;}
