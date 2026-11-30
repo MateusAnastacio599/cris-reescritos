@@ -41,6 +41,6 @@ export async function activatePushDevice({root,userId,call,storage=globalThis.lo
   update('push');let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   update('save');await call('subscribe',{subscription:subscription.toJSON(),appBase:root.href});
-  storage.setItem('cris:push-owner:'+root.href,userId);return 'Notificações ativadas neste aparelho.';
+  try{storage.setItem('cris:push-owner:'+root.href,userId);}catch{}return 'Notificações ativadas neste aparelho.';
  }catch(error){const failure=Error(pushFailure(error,stage));failure.stage=stage;throw failure;}
 }

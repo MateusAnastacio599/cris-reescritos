@@ -1,3 +1,4 @@
+import {pushSettings} from '../backend/cris-notifications/push-settings.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {normalizeNotice,targetLink,resolveNoticeTarget} from '../integration-main/notice-contract.js';
@@ -23,7 +24,7 @@ test('actual publisher keeps private previews private, validates target and reus
  let handler;const Deno={env:{get:()=>''},serve:fn=>handler=fn};
  const {UUID,payloadForAudience,allowedAppBase,validPushSubscription,noticeLink}=await import('../integration-main/notice-contract.js');
  const source=readFileSync(new URL('../backend/cris-notifications/index.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
- new Function('Deno','createClient','webpush','UUID','payloadForAudience','allowedAppBase','validPushSubscription','noticeLink','resolveNoticeTarget',source)(Deno,()=>admin,{},UUID,payloadForAudience,allowedAppBase,validPushSubscription,noticeLink,resolveNoticeTarget);
+ new Function('Deno','createClient','webpush','UUID','payloadForAudience','allowedAppBase','validPushSubscription','noticeLink','resolveNoticeTarget','pushSettings',source)(Deno,()=>admin,{},UUID,payloadForAudience,allowedAppBase,validPushSubscription,noticeLink,resolveNoticeTarget,pushSettings);
  const send=async(body)=>{const response=await handler(new Request('https://example.test',{method:'POST',headers:{Authorization:'Bearer test'},body:JSON.stringify({action:'publish',campaignId,...body})}));return {status:response.status,result:await response.json()};};
  const privateId='44444444-4444-4444-8444-444444444444';
  assert.equal((await send({noticeId:privateId,audience:'self',testKind:'draft',payload})).status,200);
