@@ -11,8 +11,8 @@ export class CloudCinematicMedia{
  async save(c,state,binding,onProgress){
   const entries=await this.collect(state),manifest={};let completed=0;const total=[...entries.values()].reduce((n,b)=>n+b.size,0);
   for(const [id,blob]of entries){const file=this.descriptor(id,blob,binding),bucket=c.storage.from(file.bucket);onProgress(`Conferindo Cinematics · ${completed}/${total} bytes`);
-   const old=binding.media?.cinematics?.[id];
-   if(old&&JSON.stringify(this.descriptor(id,blob,binding))===JSON.stringify(Object.fromEntries(Object.keys(file).map(k=>[k,old[k]])))&&bucket.info){const info=await bucket.info(file.path);if(!info.error&&info.data.size===file.bytes&&info.data.contentType===file.type){manifest[id]={...old,...(mediaFileName(blob)?{name:mediaFileName(blob)}:{})};completed+=blob.size;onProgress(`Salvo na nuvem · Cinematics ${completed}/${total} bytes confirmados`);continue;}}
+   // Metadata/size alone cannot confirm bytes or immutable policies on a deployment.
+   // Revalidate the stored content before publishing a new workspace revision.
    let check=await bucket.download(file.path);
    if(check.error){const status=Number(check.error.statusCode||check.error.status);if(status!==404&&!(status===400&&/not.found|not_found|missing/i.test(check.error.message||check.error.error||'')))throw check.error;
     await uploadCloudMedia(c,file,blob,onProgress);check=await bucket.download(file.path);

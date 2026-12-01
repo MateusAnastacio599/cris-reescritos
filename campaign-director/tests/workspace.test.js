@@ -46,3 +46,13 @@ test('quadro conserva o motor ativo e filtra os binários de itens ocultos no en
  const s=readFileSync(new URL('../integration-main/quadro/quadro-cris-v7.js',import.meta.url),'utf8');assert.match(s,/u.items.filter\(i=>!i.gm&&!i.hand&&i.kind!=="ativador"\).forEach/);assert.match(s,/window.CRIS_IDENTITY.isMaster/);assert.match(s,/await session.choose\(localSaved,cloudSaved\)/);
  const html=readFileSync(new URL('../integration-main/quadro/index.html',import.meta.url),'utf8');assert.match(html,/quadro-cris-v7.js/);assert.match(html,/mountBoardSession/);assert.match(readFileSync(new URL('../integration-main/quadro/board-session.js',import.meta.url),'utf8'),/Minha ficha/);assert.match(html,/requireIdentity/);
 });
+test('previously confirmed audio is rechecked; missing remote audio is repaired before revision publication',async()=>{
+ const f=await fixture();await f.workspace.load('workspace');f.workspace.readMedia=async()=>f.blob;let present=false,uploads=0;
+ f.c.storage.from=()=>({download:async()=>present?{data:f.blob}:{error:{statusCode:404}},upload:async(path,blob,options)=>{assert.equal(options.upsert,false);present=true;uploads++;return {};}});
+ await f.workspace.save(f.state);assert.equal(uploads,1);assert.equal(f.rpcCalls.length,1);
+});
+test('corrupted or inaccessible previously confirmed audio never publishes a successful new revision',async()=>{
+ const f=await fixture();await f.workspace.load('workspace');f.workspace.readMedia=async()=>f.blob;
+ f.c.storage.from=()=>({download:async()=>({data:new Blob([new Uint8Array(f.blob.size)],{type:f.blob.type})})});await assert.rejects(f.workspace.save(f.state),/verificação/);assert.equal(f.rpcCalls.length,0);
+ f.c.storage.from=()=>({download:async()=>({error:{statusCode:403,message:'forbidden'}}),upload:()=>{throw Error('must not overwrite');}});await assert.rejects(f.workspace.save(f.state));assert.equal(f.rpcCalls.length,0);
+});
