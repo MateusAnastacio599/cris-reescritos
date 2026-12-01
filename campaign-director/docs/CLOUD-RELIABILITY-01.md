@@ -1,5 +1,7 @@
 # CLOUD-RELIABILITY-01 — revisão de implementação
 
+> Atualização SESSION-RELIABILITY-01: a confirmação por `info` descrita abaixo foi substituída por leitura e hash antes de publicar outra revisão. Áudios previamente catalogados também são reconferidos. O histórico de testes desta entrega não comprova homologação atual; consultar `SESSION-READINESS.md`.
+
 Base: main `88f2db0` (DIRECTOR-CINEMATIC-02 integrado). Não houve publicação, merge, aplicação de SQL nem gravação em campanhas reais.
 
 ## Inventário e lacuna confirmada

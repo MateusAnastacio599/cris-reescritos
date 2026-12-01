@@ -129,3 +129,6 @@ body.cris-cinematic-preparing .cris-cinematic-controls{display:none}
 .scene-cinematic-permission small{display:block;line-height:1.6}
 .scene-cinematic-participants{padding-left:16px;margin:8px 0 0;overflow-wrap:anywhere}
 .scene-cinematic-participants:empty{display:none}
+
+/* Explicit participant acknowledgement only for an authorized session test. */
+.cinematic-test-confirm{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:8;padding:10px 16px;border:1px solid #d8b35b;border-radius:6px;background:#18130ee6;color:#f2e5c6;font:14px system-ui;cursor:pointer}.cinematic-test-confirm:disabled{opacity:.75;cursor:default}

@@ -39,6 +39,11 @@ export class CinematicPresentation{
   }
  }
  emit(record,phase){if(this.current===record)this.status(phase);}
+ confirmTest(confirmed){
+  const record=this.current;if(!record||record.confirmButton)return;
+  const button=this.document.createElement('button');button.type='button';button.className='cinematic-test-confirm';button.textContent='Consigo ver a imagem';
+  button.onclick=()=>{if(this.current!==record)return;button.disabled=true;button.textContent='Visualização confirmada';confirmed();};record.confirmButton=button;record.root.append(button);
+ }
  async requestMode(record){
   const {root}=record,d=this.document;if(d.fullscreenElement)return;
   this.emit(record,'requesting-fullscreen');

@@ -1,0 +1,112 @@
+{
+  "method": "single Node process; independent logical peers/caches; actual LiveWire fragmentation/SHA/ACK; simulated 5/20ms one-way network and 25ms decoder; no browser, physical display or Supabase",
+  "source": {
+    "userProvided": true,
+    "type": "image/webp",
+    "bytes": 305188,
+    "width": 1672,
+    "height": 941,
+    "originalUnchanged": true
+  },
+  "results": [
+    {
+      "mode": "none",
+      "prewarmMs": 0,
+      "prewarmBytes": 0,
+      "plannedPrerollMs": 1800,
+      "participants": [
+        {
+          "clickToSimulatedPlayMs": 2342,
+          "transferMs": 158,
+          "receiveMs": 170,
+          "prepareMs": 25,
+          "reusedBytes": 0,
+          "foregroundBytes": 305188,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        },
+        {
+          "clickToSimulatedPlayMs": 2342,
+          "transferMs": 399,
+          "receiveMs": 439,
+          "prepareMs": 26,
+          "reusedBytes": 0,
+          "foregroundBytes": 305188,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        }
+      ],
+      "spreadOfSimulatedStartCallsMs": 0,
+      "preloadDuringPlaybackMs": 2015,
+      "activeStartCallsUnaffected": true,
+      "fps": "not measured",
+      "cacheBudgetBytes": 25165824
+    },
+    {
+      "mode": "partial",
+      "prewarmMs": 525,
+      "prewarmBytes": 305188,
+      "plannedPrerollMs": 1800,
+      "participants": [
+        {
+          "clickToSimulatedPlayMs": 2309,
+          "transferMs": 0,
+          "receiveMs": 10,
+          "prepareMs": 26,
+          "reusedBytes": 305188,
+          "foregroundBytes": 0,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        },
+        {
+          "clickToSimulatedPlayMs": 2309,
+          "transferMs": 400,
+          "receiveMs": 441,
+          "prepareMs": 25,
+          "reusedBytes": 0,
+          "foregroundBytes": 305188,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        }
+      ],
+      "spreadOfSimulatedStartCallsMs": 0,
+      "preloadDuringPlaybackMs": 2013,
+      "activeStartCallsUnaffected": true,
+      "fps": "not measured",
+      "cacheBudgetBytes": 25165824
+    },
+    {
+      "mode": "complete",
+      "prewarmMs": 2036,
+      "prewarmBytes": 610376,
+      "plannedPrerollMs": 1800,
+      "participants": [
+        {
+          "clickToSimulatedPlayMs": 1908,
+          "transferMs": 0,
+          "receiveMs": 10,
+          "prepareMs": 25,
+          "reusedBytes": 305188,
+          "foregroundBytes": 0,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        },
+        {
+          "clickToSimulatedPlayMs": 1908,
+          "transferMs": 0,
+          "receiveMs": 40,
+          "prepareMs": 26,
+          "reusedBytes": 305188,
+          "foregroundBytes": 0,
+          "cacheBytes": 305188,
+          "firstFrame": "unmeasured (stub decoder/player)"
+        }
+      ],
+      "spreadOfSimulatedStartCallsMs": 0,
+      "preloadDuringPlaybackMs": 2009,
+      "activeStartCallsUnaffected": true,
+      "fps": "not measured",
+      "cacheBudgetBytes": 25165824
+    }
+  ]
+}
