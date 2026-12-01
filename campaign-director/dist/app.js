@@ -23,7 +23,7 @@ import {LibraryUI} from './library-ui.js?v=webm01';
 import {AmbienceUI} from './ambience-ui.js?v=webm01';
 import {musicSummary,openSceneMusic} from './music-ui.js';
 import {openSceneConfig} from './scene-config.js?v=directorcinematic02-webm01';
-import {CloudUI} from './cloud-ui.js?v=studioux01a-webm01';
+import {CloudUI} from './cloud-ui.js?v=sessionreliability01';
 import {icon} from './icons.js';
 import {$,$$,esc,openForm,confirmAction,field,option,toast,downloadBlob,configureAudioPickers} from './ui.js';
 

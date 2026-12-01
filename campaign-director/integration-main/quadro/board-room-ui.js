@@ -12,7 +12,7 @@ export const connectionView=({role='client',links=[],pending=0,peerOpen=false,er
 const $=s=>document.querySelector(s);
 const element=(tag,text,className)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(className)e.className=className;return e;};
 export function mountRoomUI({role,entry,name,room,title,callbacks={}}){
- let panel,join,status,detail,participants,lastView,notice='',remote=[];
+ let panel,join,status,detail,participants,lastView,notice='',remote=[],testFile;
  const menu=$('#crisBoardMenu');
  const copy=async(value,label)=>{if(!value)return;try{await navigator.clipboard.writeText(value);callbacks.toast?.(label+' copiado');}catch{const field=element('input');field.value=value;panel.append(field);field.select();document.execCommand('copy');field.remove();callbacks.toast?.(label+' copiado');}};
  const button=(id,text,fn)=>{const b=element('button',text,'b');b.type='button';b.id=id;b.onclick=fn;return b;};
@@ -33,7 +33,15 @@ export function mountRoomUI({role,entry,name,room,title,callbacks={}}){
   const row=element('div',null,'cris-room-code-row'),codeButton=button('shCodeCp','Copiar código',()=>copy(callbacks.room?.(),'Código'));
   const codeText=element('output','—');codeText.id='shCodeB';row.append(codeText,codeButton);invite.append(row,button('shCopy','Copiar convite',()=>copy(callbacks.invite?.(),'Convite')));panel.append(invite);
   participants=element('div',null,'cris-room-participants');participants.id='shN';participants.setAttribute('aria-label','Participantes');panel.append(participants);
-  panel.append(button('shCam','Chamar todos para minha visão',()=>callbacks.call?.()));
+  const test=element('details',null,'cris-session-test');test.append(element('summary','Teste pré-sessão'));
+  const hint=element('p','Escolha uma imagem sem spoilers. O teste é temporário e não altera a campanha.');
+  const file=element('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.setAttribute('aria-label','Imagem temporária para testar os aparelhos');
+  const note=element('p','Nenhuma imagem selecionada.');note.setAttribute('role','status');
+  const run=async(button,action)=>{button.disabled=true;try{if(!testFile)throw Error('Escolha uma imagem para o teste.');const live=window.CRIS_REMOTE_CINEMATICS;if(!live)throw Error('Aguarde o módulo de apresentação.');await action(live,testFile);note.textContent='Teste solicitado. Confira o estado individual dos jogadores.';}catch(error){note.textContent=error.message;}finally{button.disabled=false;}};
+  const warm=button('','Pré-carregar teste',()=>run(warm,(live,blob)=>live.prewarmSessionTest(blob))),play=button('','Apresentar teste',()=>run(play,(live,blob)=>live.startSessionTest(blob))),end=button('','Encerrar teste',()=>{if(window.CRIS_REMOTE_CINEMATICS?.stopSessionTest())note.textContent='Encerramento solicitado. Aguarde a confirmação dos jogadores.';});
+  file.onchange=()=>{testFile=file.files?.[0]||null;note.textContent=testFile?testFile.name+' · original temporário, sem envio automático.':'Nenhuma imagem selecionada.';};
+  test.append(hint,file,note,warm,play,end);panel.append(test);
+  panel.append(button('shCam' ,'Chamar todos para minha visão',()=>callbacks.call?.()));
   const actions=element('div',null,'cris-room-actions');actions.append(button('shOpen','Abrir mesa',()=>callbacks.open?.()),button('shStop','Encerrar mesa',()=>callbacks.stop?.()));panel.append(actions);
   const advanced=element('details',null,'cris-room-advanced');advanced.append(element('summary','Configurações da mesa'));
   const limit=element('label','Limite de jogadores'),select=element('select');select.id='shMax';for(const n of [0,1,2,3,4,5,6,8,10,12]){const option=element('option',n?String(n):'Sem limite');option.value=n;select.append(option);}select.value=String(callbacks.limit?.()||0);select.onchange=()=>callbacks.setLimit?.(+select.value);limit.append(select);advanced.append(limit);
@@ -41,12 +49,19 @@ export function mountRoomUI({role,entry,name,room,title,callbacks={}}){
   const diagnostics=element('details');diagnostics.append(element('summary','Diagnóstico avançado'));const pre=element('pre');pre.id='shDiagnostics';diagnostics.append(pre);diagnostics.ontoggle=()=>{if(diagnostics.open)pre.textContent=JSON.stringify(callbacks.diagnostics?.(),null,2);};advanced.append(diagnostics);panel.append(advanced);document.body.append(panel);
  }
  function renderParticipants(){
-  if(!participants)return;participants.replaceChildren(element('h3','Participantes'));
+  if(!participants)return;const openDetails=new Set([...participants.querySelectorAll('[data-cinematic-details][open]')].map(d=>d.dataset.cinematicDetails));participants.replaceChildren(element('h3','Participantes'));
   const peers=callbacks.participants?.()||[];
   if(!peers.length)participants.append(element('p','Nenhum jogador na mesa','cris-room-empty'));
   peers.forEach(p=>{
    const row=element('div',null,'cris-room-person'),info=element('div');info.append(element('strong',p.name||'Jogador'),element('small',p.legacy?'Conectado · cliente antigo':p.online?'Sincronizado':p.reconnecting?'Reconectando':'Carregando quadro'));
    const presentation=remote.find(r=>r.id===p.id);if(presentation&&presentation.status!=='conectado')info.append(element('small',presentation.label||presentation.status),...(presentation.error?[element('small',presentation.error,'cris-room-error')]:[]));
+   if(presentation?.details){
+    const more=element('details',null,'cris-cinematic-details');more.dataset.cinematicDetails=p.id;more.open=openDetails.has(p.id);more.append(element('summary','Cinematic · detalhes'));
+    const d=presentation.details,dl=element('dl');
+    const fields=[['Fase',d.phase],['Recepção e validação',d.receipt],['Envio (inclui confirmações)',d.transfer],['Preparo do player',d.preparation],['Mídia decodificada',d.decoded],['Início do player',d.playerStart],['Primeiro frame de vídeo observado',d.videoFrame],['Evidência visual',d.frameEvidence],['Confirmação humana',d.visualConfirmation],['Atraso do player',d.startSkew],['Cache reutilizado',Math.round(d.reusedBytes/1024)+' KiB'],['Buffering identificado',d.bufferingEvents+' evento(s) · '+d.bufferingMs],['Erros observados no vídeo',d.videoErrors],['Reconexões',d.reconnections],['Recuperações manuais',d.retries],...(d.code?[['Código',d.code]]:[])];
+    for(const [label,value]of fields){dl.append(element('dt',label),element('dd',String(value??'Não medido')));}more.append(dl);info.append(more);
+   }
+   if(presentation?.canRetry){const retry=button('',presentation.sessionTest?'Repetir teste só aqui':'Tentar só neste jogador',()=>{retry.disabled=true;const accepted=window.CRIS_REMOTE_CINEMATICS?.retryParticipant(p.id);if(!accepted)callbacks.toast?.('A sessão mudou. Confira a conexão ou inicie outra apresentação.');});info.append(retry);}
    if(presentation?.prewarm)info.append(element('small','Pré-carregamento · '+({ready:'Mídia pronta',preparing:'Recebendo mídia',failed:'Falha recuperável',unsupported:'Atualize o cliente',waiting:'Aguardando'})[presentation.prewarm]));
    row.append(info,button('', 'Remover',()=>callbacks.kick?.(p.id)));row.lastChild.setAttribute('aria-label','Remover '+(p.name||'jogador'));participants.append(row);
   });

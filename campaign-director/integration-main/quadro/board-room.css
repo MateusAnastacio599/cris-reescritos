@@ -70,3 +70,7 @@ body.cris-cinematic-controls-open #sharePanel,body.cris-cinematic-controls-open 
 .cris-loading-stamp{position:absolute;pointer-events:none;translate:-50% -50%;border:2px solid #b49a6670;padding:9px 12px;color:#c5aa7988;font:700 13px monospace;letter-spacing:2px;white-space:nowrap;animation:cris-stamp .18s ease-out both}
 @keyframes cris-stamp{from{scale:1.35;opacity:0}to{scale:1;opacity:1}}
 @media(prefers-reduced-motion:reduce){.cris-loading-stamp{animation:none}}
+
+/* Session diagnostics stay inside the existing participant row. */
+.cris-cinematic-details{font-size:12px;margin:6px 0}.cris-cinematic-details summary{cursor:pointer}.cris-cinematic-details dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;margin:8px 0}.cris-cinematic-details dt,.cris-cinematic-details dd{margin:0;overflow-wrap:anywhere}.cris-cinematic-details dd{opacity:.8}
+.cris-session-test{margin:10px 0;font-size:12px}.cris-session-test input{max-width:100%;box-sizing:border-box}.cris-session-test button{margin:5px 5px 0 0}.cris-session-test p{overflow-wrap:anywhere}

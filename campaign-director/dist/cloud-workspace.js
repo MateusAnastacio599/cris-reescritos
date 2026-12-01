@@ -1,6 +1,6 @@
 import {exportWorkspace} from './storage.js?v=directorcinematic02-webm01';
 import {cinematicReferences} from './cinematic-model.js?v=directorcinematic02';
-import {CloudCinematicMedia} from './cloud-cinematic-media.js?v=studioux01a-webm01';
+import {CloudCinematicMedia} from './cloud-cinematic-media.js?v=sessionreliability01';
 import {getCloudClient} from './cloud-account.js';
 import {validateState,getMedia,putMedia,releaseAsset,STORAGE_KEY} from './storage.js?v=directorcinematic02-webm01';
 export const sha256=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -27,6 +27,7 @@ export class CloudWorkspace{
     if(download.data.size!==file.bytes||await sha256(download.data)!==file.sha256)throw Error('Falha na verificação do áudio '+asset.name);pending.push([asset.id,download.data]);
    }
    const cinematicEntries=await this.cinematics.load(c,state,row,onProgress);
+   const latest=await c.from('director_workspaces').select('revision').eq('id',id).single();if(latest.error)throw latest.error;if(latest.data.revision!==row.revision)throw Error('A sessão mudou em outro computador durante o download. Sincronize antes de preparar.');
    await this.cinematics.images.putAll(cinematicEntries);
    for(const [assetId,blob] of pending){await this.writeMedia(assetId,blob);this.release(assetId);}
    this.binding={id:row.id,revision:row.revision,campaignId:row.campaign_id,media:row.media||{},ownerId:row.owner_id};return state;
@@ -42,7 +43,7 @@ export class CloudWorkspace{
     const hash=await sha256(blob),old=this.binding.media?.[a.id];
     if(old&&old.sha256===hash){
      const check=await c.storage.from(old.bucket).download(old.path);
-     if(!check.error){if(check.data.size!==blob.size||await sha256(check.data)!==hash)throw Error('Falha na verificação do áudio salvo '+a.name);media[a.id]=old;continue;}
+     if(!check.error){if(check.data.size!==blob.size||await sha256(check.data)!==hash)throw Error('Falha na verificação do áudio salvo '+a.name);media[a.id]={...old,bytes:blob.size,sha256:hash,type:blob.type||'application/octet-stream'};continue;}
      const status=Number(check.error.statusCode||check.error.status);if(status!==404&&!(status===400&&/not.found|not_found|missing/i.test(check.error.message||check.error.error||'')))throw check.error;
     }
     const safe=a.id.replace(/[^a-zA-Z0-9_-]/g,'_');const path=this.binding.campaignId+'/'+safe+'/'+hash+'.bin';const upload=await c.storage.from('cris-audio').upload(path,blob,{upsert:false,contentType:blob.type||'application/octet-stream'});if(upload.error&&!/already exists|duplicate/i.test(upload.error.message||''))throw upload.error;
