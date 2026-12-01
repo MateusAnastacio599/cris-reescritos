@@ -1,3 +1,4 @@
+import {prepareAtmosphericComposition} from './cinematic-campaign-cover.js?v=atmospheric01';
 import {StudioTimeline} from './cinematic-studio-timeline.js?v=studioux02';
 import {StudioDevicePreview} from './cinematic-studio-preview.js?v=studioux02';
 import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux02';
@@ -110,6 +111,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   openStudioWorkspace(dialog,{
 
     body:`<p class="form-hint">${esc(scene.title)} · Arquivos locais e sincronização da sessão são conferidos separadamente.</p>
+      <button class="btn outline" type="button" data-campaign-cover>Aplicar composição atmosférica</button>
       <label class="field"><span>Apresentação</span><select name="selected">${option('','Nova apresentação',!initial)}${cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry===initial)).join('')}</select></label>
       ${field('Nome','title','','required maxlength="100"')}
       ${field('Imagem (PNG, JPEG ou WebP, até 12 MB)','image','',`type="file" accept="${CINEMATIC_TYPES.join(',')}"`)}
@@ -169,6 +171,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       const settings=document.createElement('div');settings.className='cinematic-studio-settings';
       for(const selector of ['[name=selected]','[name=title]','[name=image]','[name=motion]'])settings.append($(selector,root).closest('label'));
       for(const node of [...root.querySelectorAll('.cinematic-form-grid,[data-duration]')])settings.append(node);
+      settings.prepend($('[data-campaign-cover]',root));
       composer=new CinematicLayersEditor($('.cinematic-layers-editor',root),{background:imageFor,onChange:record,onError:status,onSelect:()=>{if(properties){if(!['effects','transform'].includes(properties.section))properties.section='transform';properties.render();}}});
       composer.mediaCards=mediaCards;composer.onMediaRemoved=()=>void frame?.clear({immediate:true});composer.mountMediaCards();
       properties=new StudioProperties($('[data-studio-properties]',root),{composer,read:()=>structuredClone(direction),change:value=>{const lightingChanged=JSON.stringify(direction.lighting)!==JSON.stringify(value.lighting);direction=value;composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.camera=direction.camera;record();if(lightingChanged)composer.refreshLights();}});
@@ -231,6 +234,25 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
         if(!image)throw Error('Imagem indisponível neste navegador. Anexe novamente e salve.');
         if(current()&&!dirty())await present(selected,image);
       });
+      const coverButton=$('[data-campaign-cover]',root);
+      coverButton.onclick=()=>{
+        if(saving||composer.busy)return;
+        if(cinematicItems(scene).length>=CINEMATIC_MAX_ITEMS){status('Esta cena já tem 12 apresentações.');return;}
+        const load=()=>void run(async current=>{
+          coverButton.disabled=true;status('Preparando composição atmosférica…');
+          try{
+            const image=await imageFor();if(!current())return;
+            const prepared=await prepareAtmosphericComposition(image);if(!current())return;
+            $('[name=selected]',root).value='';lastSelected='';
+            for(const [id,blob] of Object.entries(prepared.media))composer.pool(id,blob);
+            restore({draft:prepared.item,backgroundId:prepared.item.imageId,backgroundRemoved:false});
+            history.reset(snapshot());syncDraft();
+            status('Composição atmosférica pronta para editar. Use Prévia local e Salvar; a versão anterior foi preservada.');
+          }finally{if(!closed&&owns())coverButton.disabled=false;}
+        });
+        if(backgroundRemoved||!backgroundId&&!item()&&!$('[name=image]',root).files.length){status('Escolha uma imagem de fundo no Studio antes de aplicar o preset.');return;}
+        if(item()||composer.layers.length)confirmStudio(root,'Criar uma nova apresentação atmosférica com o fundo escolhido? Os efeitos do rascunho serão substituídos; apresentações salvas serão preservadas.',load);else load();
+      };
       $('[data-duplicate]',root).onclick=()=>run(async()=>{
         if(dirty())return;
         const copy=duplicateCinematic(scene,item().id),prior=scene.cinematic;
