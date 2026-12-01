@@ -1,3 +1,4 @@
+import {exportImageVariant} from './cinematic-image-variant.js?v=liveperformance01';
 import {prepareAtmosphericComposition} from './cinematic-campaign-cover.js?v=atmospheric01';
 import {StudioTimeline} from './cinematic-studio-timeline.js?v=studioux02';
 import {StudioDevicePreview} from './cinematic-studio-preview.js?v=studioux02';
@@ -111,6 +112,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
   openStudioWorkspace(dialog,{
 
     body:`<p class="form-hint">${esc(scene.title)} · Arquivos locais e sincronização da sessão são conferidos separadamente.</p>
+      <label class="field"><span>Qualidade da cópia de visualização</span><select data-image-variant><option value="screen">Tela · até 1920 px · WebP 90%</option><option value="light">Leve · até 1280 px · WebP 80%</option></select></label><button class="btn outline" type="button" data-export-variant>Baixar cópia de visualização</button><small data-variant-hint>Gera outro arquivo. O fundo e as mídias salvas permanecem originais; importe a cópia somente se desejar.</small>
       <button class="btn outline" type="button" data-campaign-cover>Aplicar composição atmosférica</button>
       <label class="field"><span>Apresentação</span><select name="selected">${option('','Nova apresentação',!initial)}${cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry===initial)).join('')}</select></label>
       ${field('Nome','title','','required maxlength="100"')}
@@ -171,7 +173,7 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       const settings=document.createElement('div');settings.className='cinematic-studio-settings';
       for(const selector of ['[name=selected]','[name=title]','[name=image]','[name=motion]'])settings.append($(selector,root).closest('label'));
       for(const node of [...root.querySelectorAll('.cinematic-form-grid,[data-duration]')])settings.append(node);
-      settings.prepend($('[data-campaign-cover]',root));
+      settings.prepend($('[data-campaign-cover]',root));settings.append($('[data-image-variant]',root).closest('label'),$('[data-export-variant]',root),$('[data-variant-hint]',root));
       composer=new CinematicLayersEditor($('.cinematic-layers-editor',root),{background:imageFor,onChange:record,onError:status,onSelect:()=>{if(properties){if(!['effects','transform'].includes(properties.section))properties.section='transform';properties.render();}}});
       composer.mediaCards=mediaCards;composer.onMediaRemoved=()=>void frame?.clear({immediate:true});composer.mountMediaCards();
       properties=new StudioProperties($('[data-studio-properties]',root),{composer,read:()=>structuredClone(direction),change:value=>{const lightingChanged=JSON.stringify(direction.lighting)!==JSON.stringify(value.lighting);direction=value;composer.lighting=direction.lighting;composer.backgroundVideo=direction.backgroundVideo;composer.camera=direction.camera;record();if(lightingChanged)composer.refreshLights();}});
@@ -233,6 +235,13 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
         const selected=item(),image=await loadCinematicMedia(selected);
         if(!image)throw Error('Imagem indisponível neste navegador. Anexe novamente e salve.');
         if(current()&&!dirty())await present(selected,image);
+      });
+      $('[data-export-variant]',root).onclick=()=>void run(async current=>{
+        const button=$('[data-export-variant]',root);button.disabled=true;
+        try{const result=await exportImageVariant(await imageFor(),$('[data-image-variant]',root).value);if(!current())return;
+          const url=URL.createObjectURL(result.blob),link=document.createElement('a');link.href=url;link.download='visualizacao-'+result.width+'x'+result.height+'-q'+Math.round(result.quality*100)+'.webp';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+          status('Cópia exportada: '+Math.round(result.originalBytes/1024)+' → '+Math.round(result.variantBytes/1024)+' KiB. Fundo original preservado.');
+        }finally{if(!closed&&owns())button.disabled=false;}
       });
       const coverButton=$('[data-campaign-cover]',root);
       coverButton.onclick=()=>{

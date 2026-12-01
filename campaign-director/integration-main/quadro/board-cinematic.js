@@ -1,7 +1,7 @@
 import {CinematicFrame,CINEMATIC_FRAME_BUILD} from '../campaign-director/dist/cinematic-frame.js?v=mobilefit01-webm01';
 import {CINEMATIC_PROTOCOL_BUILD,CINEMATIC_CHANNEL,CinematicReceiver,validBoard} from '../campaign-director/dist/cinematic-protocol.js?v=directorcinematic02';
 import {CinematicPresentation,CINEMATIC_PRESENTATION_BUILD} from '../campaign-director/dist/cinematic-presentation.js?v=sessionreliability01';
-import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../campaign-director/dist/cinematic-remote.js?v=sessionreliability01';
+import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../campaign-director/dist/cinematic-remote.js?v=liveperformance01';
 import {RemoteCinematicCache} from '../campaign-director/dist/cinematic-media-cache.js?v=directorcinematic02-webm01';
 
 export function mountBoardCinematic({userId,boardCampaignId,isMaster,archiveId,ready}){
