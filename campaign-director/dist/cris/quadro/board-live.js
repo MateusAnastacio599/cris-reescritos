@@ -37,7 +37,7 @@ export const validAsset=value=>typeof value==='string'&&value.length<=LIVE_LIMIT
 const ephemeral=new Set(['cur','fx','pose']);
 export class LiveWire{
  constructor({connection,scope,session,receive,known=new Map(),remoteAssets={},log=()=>{},fail=()=>{},limits=LIVE_LIMITS,priority=false,now=()=>performance.now(),sendWindow=1,beforeChunk=null}){
-  Object.assign(this,{connection,scope,session,receive,known,log,fail,limits,priority,now,beforeChunk});this.sendWindow=Math.max(1,Math.min(4,Number.isInteger(sendWindow)?sendWindow:1));this.inFlight=new Map();this.remoteAssets=new Map(Object.entries(remoteAssets).slice(0,1000));this.queue=[];this.serial=0;this.received=0;this.closed=false;this.inbound=Promise.resolve();this.inboundCount=0;this.bufferedChars=0;this.transients=new Map();this.deferred=new Map();this.replay=new Map();this.transientSequence=0;this.lastTransient=0;this.stats={packets:0,bytes:0,assets:0,reused:0,retries:0,ackMs:0,maxAckMs:0,hashMs:0,maxQueue:0,maxBufferedChars:0,lastTransferMs:0,transientSent:0,transientReceived:0,transientDropped:0,maxInFlight:0};
+  Object.assign(this,{connection,scope,session,receive,known,log,fail,limits,priority,now,beforeChunk});this.sendWindow=Math.max(1,Math.min(4,Number.isInteger(sendWindow)?sendWindow:1));this.inFlight=new Map();this.remoteAssets=new Map(Object.entries(remoteAssets).slice(0,1000));this.queue=[];this.serial=0;this.received=0;this.closed=false;this.inbound=Promise.resolve();this.inboundCount=0;this.bufferedChars=0;this.transients=new Map();this.deferred=new Map();this.replay=new Map();this.transientSequence=0;this.lastTransient=0;this.stats={packets:0,bytes:0,assets:0,reused:0,retries:0,ackMs:0,maxAckMs:0,hashMs:0,maxQueue:0,maxBufferedChars:0,lastTransferMs:0,transientSent:0,transientReceived:0,transientDropped:0,maxInFlight:0,queueMs:0,serializationMs:0,beforeChunkMs:0,ackTotalMs:0};
  }
  raw(message){if(this.closed||!this.connection.open)throw Error('Conexão encerrada');this.connection.send({...message,live:2,scope:this.scope,session:this.session});}
  send(message){
@@ -55,12 +55,12 @@ export class LiveWire{
   const size=JSON.stringify(message).length;if(size>this.limits.packet)return Promise.reject(Error('Snapshot acima do limite de transmissão'));
   if(this.bufferedChars+size>(this.limits.queueChars??LIVE_LIMITS.queueChars)){const error=Error('Orçamento da fila de sincronização excedido');this.abort(error);return Promise.reject(error);}
   this.bufferedChars+=size;this.stats.maxBufferedChars=Math.max(this.stats.maxBufferedChars,this.bufferedChars);
-  let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});this.queue.push({message:structuredClone(message),id:++this.serial,size,resolve,reject,promise});this.stats.maxQueue=Math.max(this.stats.maxQueue,this.queue.length);void this.pump();return promise;
+  let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});this.queue.push({message:structuredClone(message),id:++this.serial,enqueuedAt:this.now(),size,resolve,reject,promise});this.stats.maxQueue=Math.max(this.stats.maxQueue,this.queue.length);void this.pump();return promise;
  }
  async pump(){
   if(this.sending||this.closed)return;this.sending=true;
   try{while(this.queue.length&&!this.closed){
-   const entry=this.queue.shift();this.current=entry;const started=this.now();
+   const entry=this.queue.shift();this.current=entry;const started=this.now();this.stats.queueMs+=started-(entry.enqueuedAt??started);
    try{
     const message={...entry.message},imgs={},hashes=new Map();
     for(const [id,data] of Object.entries(message.imgs||{})){
@@ -69,13 +69,13 @@ export class LiveWire{
      if(this.remoteAssets.get(id)!==hash){imgs[id]=data;this.stats.assets++;}else this.stats.reused++;
     }
     if(message.imgs)message.imgs=imgs;
-    const text=JSON.stringify(message);
+    const serializeBegin=this.now(),text=JSON.stringify(message);this.stats.serializationMs+=this.now()-serializeBegin;
     if(text.length>this.limits.packet)throw Error('Snapshot acima do limite de transmissão');
     const begin=this.now(),hash=await digest(text);this.stats.hashMs+=this.now()-begin;const id=entry.id,total=Math.ceil(text.length/this.limits.chunk);
     // Only Cinematic opts into a bounded 4-fragment window. Ordered durable
     // messages still commit sequentially; final ACK still waits for full SHA/apply.
     for(let start=0;start<total;start+=this.sendWindow){
-     if(this.beforeChunk)await this.beforeChunk(message);if(this.closed)throw Error('Conexão encerrada');
+     if(this.beforeChunk){const began=this.now();await this.beforeChunk(message);this.stats.beforeChunkMs+=this.now()-began;}if(this.closed)throw Error('Conexão encerrada');
      const batch=[];for(let index=start;index<Math.min(total,start+this.sendWindow);index++)batch.push(this.acknowledge({kind:'chunk',id,index,total,length:text.length,hash,data:text.slice(index*this.limits.chunk,(index+1)*this.limits.chunk)}));
      await Promise.all(batch);
     }
@@ -87,7 +87,7 @@ export class LiveWire{
  acknowledge(packet){return new Promise((resolve,reject)=>{
   let tries=0,sentAt=this.now();const key=packet.id+':'+packet.index;
   const finish=()=>{clearTimeout(pending.timer);this.inFlight.delete(key);};
-  const pending={resolve:()=>{const elapsed=this.now()-sentAt;this.stats.ackMs=elapsed;this.stats.maxAckMs=Math.max(this.stats.maxAckMs,elapsed);finish();resolve();},reject:error=>{finish();reject(error);}};
+  const pending={resolve:()=>{const elapsed=this.now()-sentAt;this.stats.ackMs=elapsed;this.stats.ackTotalMs+=elapsed;this.stats.maxAckMs=Math.max(this.stats.maxAckMs,elapsed);finish();resolve();},reject:error=>{finish();reject(error);}};
   this.inFlight.set(key,pending);this.stats.maxInFlight=Math.max(this.stats.maxInFlight,this.inFlight.size);
   const send=()=>{sentAt=this.now();try{this.raw(packet);}catch(error){pending.reject(error);return;}pending.timer=setTimeout(()=>{if(++tries>this.limits.retries)pending.reject(Error('Tempo esgotado aguardando confirmação do quadro'));else{this.stats.retries++;send();}},this.limits.ack);};send();
  });}
@@ -242,7 +242,7 @@ export class LivePeerSession{
  }
  dial(){
   if(this.role!=='client'||!this.peer?.open||this.dialing||this.links.size)return;
-  const connection=this.peer.connect('qimesa-'+this.code,{reliable:true,serialization:'json',metadata:{live:2,wire:3,campaign:this.campaign,room:this.code,userId:this.userId,tabId:this.tabId,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,assets:Object.fromEntries(this.known)}});
+  const connection=this.peer.connect('qimesa-'+this.code,{reliable:true,serialization:'json',metadata:{live:2,wire:3,campaign:this.campaign,room:this.code,userId:this.userId,tabId:this.tabId,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1,assets:Object.fromEntries(this.known)}});
   this.dialing=connection;this.attach(connection,this.generation);
  }
  attach(c,generation){
@@ -259,14 +259,14 @@ export class LivePeerSession{
     const modern=m?.live===2&&m.campaign===this.campaign&&m.room===this.code&&clean(m.userId)&&clean(m.tabId);
     if(!modern&&!this.legacy){this.drop(c,'scope-rejected');return;}
     if(m?.live===2&&!modern){this.drop(c,'scope-rejected');return;}
-    c._syncReady=false;c._cinematicVersion=m?.cinematic||1;c._cinematicBuild=m?.cinematicBuild;c._cinematicPrewarm=m?.cinematicPrewarm===1;c._identity=modern?m.userId:'legacy:'+c.peer;c._legacy=!modern;
+    c._syncReady=false;c._cinematicVersion=m?.cinematic||1;c._cinematicBuild=m?.cinematicBuild;c._cinematicPrewarm=m?.cinematicPrewarm===1;c._cinematicPerformance=m?.cinematicPerformance;c._identity=modern?m.userId:'legacy:'+c.peer;c._legacy=!modern;
     // Keep the active logical session; a second tab must not trigger takeover/retry ping-pong.
     if(modern&&[...this.links].some(old=>old._identity===c._identity)){
      c.send({live:'busy',campaign:this.campaign,room:this.code,tabId:m.tabId});
      c._openTimer=setTimeout(()=>this.drop(c,'duplicate-tab'),10000);this.log('duplicate-tab');return;
     }
     this.links.add(c);this.pending.delete(c);
-    if(modern){c._session=crypto.randomUUID();c._wireVersion=m.wire===3?3:2;this.wire(c,m.assets);c.send({live:'welcome',campaign:this.campaign,room:this.code,session:c._session,wire:c._wireVersion,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1});}
+    if(modern){c._session=crypto.randomUUID();c._wireVersion=m.wire===3?3:2;this.wire(c,m.assets);c.send({live:'welcome',campaign:this.campaign,room:this.code,session:c._session,wire:c._wireVersion,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1});}
     this.log('connection-open');this.changed();this.onReady(c);
    }
   });
@@ -276,7 +276,7 @@ export class LivePeerSession{
    if(message?.live==='busy'&&this.role==='client'&&this.dialing===c&&message.campaign===this.campaign&&message.room===this.code&&message.tabId===this.tabId){this.stop();this.peerError='duplicate-tab';this.status('Esta conta já está na mesa em outra aba. Feche a outra aba e use Reconectar para continuar aqui.');return;}
    if(message?.live==='welcome'&&this.role==='client'&&this.dialing===c){
     if(message.campaign!==this.campaign||message.room!==this.code||!clean(message.session)){this.drop(c,'scope-rejected');return;}
-    c._syncReady=false;c._cinematicVersion=message.cinematic||1;c._cinematicBuild=message.cinematicBuild;c._cinematicPrewarm=message.cinematicPrewarm===1;c._session=message.session;c._identity='host';c._wireVersion=message.wire===3?3:2;this.wire(c);this.links.add(c);this.pending.delete(c);this.dialing=null;clearTimeout(c._openTimer);this.log('connection-open');this.changed();this.onReady(c);return;
+    c._syncReady=false;c._cinematicVersion=message.cinematic||1;c._cinematicBuild=message.cinematicBuild;c._cinematicPrewarm=message.cinematicPrewarm===1;c._cinematicPerformance=message.cinematicPerformance;c._session=message.session;c._identity='host';c._wireVersion=message.wire===3?3:2;this.wire(c);this.links.add(c);this.pending.delete(c);this.dialing=null;clearTimeout(c._openTimer);this.log('connection-open');this.changed();this.onReady(c);return;
    }
    if(message?.live==='ping'){if(c._session&&c._session===message.session){c._lastSeen=this.now();c.send({live:'pong',session:c._session});}return;}
    if(message?.live==='pong'){if(c._session&&c._session===message.session)c._lastSeen=this.now();return;}
@@ -291,7 +291,7 @@ export class LivePeerSession{
   c.on('close',()=>{if(valid())this.drop(c,'connection-closed');});c.on('error',()=>{if(valid())this.drop(c,'connection-error');});
  }
  wire(c,remoteAssets){c._wire=new LiveWire({connection:c,scope:this.campaign+':'+this.code,session:c._session,known:this.known,remoteAssets,
-  priority:c._wireVersion===3,receive:async(message,options)=>{if(!this.links.has(c)||c._closed)return;await this.onData(message,c,options);if(message.t==='full'&&this.role==='client'){c._syncReady=true;this.changed();}},log:event=>this.log(event),fail:()=>this.drop(c,'sync-failed')});}
+  sendWindow:c._cinematicPerformance===1?4:1,priority:c._wireVersion===3,receive:async(message,options)=>{if(!this.links.has(c)||c._closed)return;await this.onData(message,c,options);if(message.t==='full'&&this.role==='client'){c._syncReady=true;this.changed();}},log:event=>this.log(event),fail:()=>this.drop(c,'sync-failed')});}
  send(c,message){if(!this.links.has(c)||!c.open)return Promise.resolve(false);if(c._wire)return c._wire.send(message).then(result=>{if(message.t==='full'&&this.role==='host'&&!c._closed){c._syncReady=true;this.changed();}return result;});try{if(JSON.stringify(message).length>LIVE_LIMITS.packet)throw Error('Snapshot muito grande para cliente antigo');c.send(message);return Promise.resolve(true);}catch(error){this.drop(c,'send-failed');return Promise.reject(error);}}
  drop(c,reason){
   if(c._closed)return;const owned=this.links.has(c)||this.pending?.has(c)||this.dialing===c;c._closed=true;clearTimeout(c._openTimer);if(c._trace){const trace=c._trace.read();this.traces.push({...trace,reason,stage:liveConnectionStage({...trace,peerOpen:!!this.peer?.open,peerError:this.peerError,protocolFailed:reason==='sync-failed'})});if(this.traces.length>8)this.traces.shift();c._trace.close();}c._wire?.close();this.links.delete(c);this.pending?.delete(c);if(this.dialing===c)this.dialing=null;try{c.close();}catch{}
