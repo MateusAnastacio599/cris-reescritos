@@ -1,0 +1,63 @@
+{
+  "checkedDate": "2026-12-01",
+  "baseline": "b591e6e",
+  "pr43Merged": true,
+  "connectedProjects": 1,
+  "developmentBranches": 0,
+  "isolatedSupabaseAvailable": false,
+  "productionMutations": false,
+  "campaignContentsRead": false,
+  "actualCatalogObservations": {
+    "workspaceRls": true,
+    "workspaceOwnerAndCampaignTypes": "uuid",
+    "workspaceRevisionType": "bigint",
+    "workspaceMediaType": "jsonb",
+    "workspaceUpdateColumns": [
+      "payload",
+      "media",
+      "revision",
+      "updated_at"
+    ],
+    "workspaceOwnerColumnUpdate": false,
+    "saveRpcSecurityDefiner": false,
+    "saveRpcAuthenticatedExecute": true,
+    "saveRpcAnonymousExecute": false,
+    "imagesBucketPublic": false,
+    "audioBucketPublic": false,
+    "privateGuardPresent": false,
+    "immutableGuardPresent": false,
+    "pushPreferencesTablePresent": false,
+    "pushSubscriptionsBrowserTablePrivileges": false,
+    "pushConfigBrowserTablePrivileges": false
+  },
+  "deployedNotificationFunction": {
+    "version": 4,
+    "gatewayVerifyJwt": false,
+    "manualAuthGetUser": true,
+    "files": [
+      "index.js",
+      "notice-contract.js"
+    ],
+    "pushSettingsImport": false,
+    "deviceStatusAction": false,
+    "pushPreferencesActions": false
+  },
+  "notExecuted": [
+    "migration installation",
+    "Edge Function deployment",
+    "RLS through independent real user JWTs",
+    "real Supabase storage uploads and downloads in isolation",
+    "PC to notebook session preparation",
+    "browser backup restore",
+    "physical Windows and Android/PWA playback"
+  ],
+  "offlineValidation": {
+    "applicationTestsPassed": 737,
+    "checkPassed": true,
+    "integrationPassed": true,
+    "sqlParsedNotExecuted": true,
+    "syntheticBackupComparisonPassed": true,
+    "syntheticCorruptionRejected": true,
+    "inputBackupsUnchanged": true
+  }
+}

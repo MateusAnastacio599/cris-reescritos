@@ -1,9 +1,26 @@
 # CRIS · SESSION-RELIABILITY-01
 
-Auditoria de 01/12/2026. Base: `main` `54d411158d29056fa4fb1e1fe4638a53043f0022`. Branch: `feature/session-reliability-01`.
+Registro da implementação #43 de 01/12/2026. Base: `main` `54d411158d29056fa4fb1e1fe4638a53043f0022`. Branch: `feature/session-reliability-01`.
 
-**Estado final: prontidão parcial. A troca real PC → notebook ainda NÃO está homologada.**
+**Estado de liberação: BLOQUEADO. A troca real PC → notebook ainda NÃO está homologada.**
 O código tem novas proteções e diagnósticos testados; a ausência de políticas no backend conectado e a falta de testes independentes autenticados são bloqueadores de liberação da sincronização privada. A apresentação real PC/celular tem relatos positivos anteriores do usuário, mas esta revisão não foi homologada em aparelhos físicos.
+
+## Fechamento SESSION-RELEASE-CHECK — 01/12/2026
+
+O PR #43 foi integrado à main `b591e6e`. A revisão focada de release não adiciona funcionalidades e **não libera a sessão por homologação real**.
+
+| Categoria | Evidência / estado atualizado |
+| --- | --- |
+| Aprovado em ambiente real | Catálogo/configuração conferidos: estrutura/grants do workspace compatíveis, RPC invoker, buckets privados; consulta somente de metadados, sem ler campanhas |
+| Aprovado somente em simulação | Nova execução: 737 testes Node/JSDOM aprovados, `check` e integração. Não substituem teste por JWT, dois navegadores ou aparelhos físicos |
+| Bloqueado | As duas políticas do PR #33 e `cris_push_preferences` continuam ausentes. A função de notificações publicada é versão 4, sem `push-settings.js`/ações do PR #42. Só há produção conectada e nenhuma branch isolada |
+| Requer ação manual | Homologar SQL/função em projeto isolado sem cobrança, testar dono/outro mestre/jogador/anon, A → B, restauração C, Windows e Android/PWA |
+
+Procedimentos exatos, critérios e checklist ordenado: [SESSION-RELEASE-CHECK.md](SESSION-RELEASE-CHECK.md). Evidência sanitizada: [observations.json](validation/session-release-check/observations.json). Consulta de catálogo, fixture fictícia isolada, controle de publicação/RLS, comparador de backups e ficha por jogador estão na mesma pasta. As fixtures SQL **não foram executadas**; nenhum deploy, migração, upload ou criação de infraestrutura foi feito.
+
+A cópia de homologação da função precisará permitir seu próprio endereço para push nativo: o contrato atual só aceita os endereços oficiais. Isso é pré-condição de teste, não autorização para alterar a allowlist de produção. A causa física da primeira reprodução continua aberta.
+
+As seções seguintes preservam o relatório da implementação #43; os testes físicos e a migração real permanecem pendentes.
 
 ## 1. Matriz de prontidão
 

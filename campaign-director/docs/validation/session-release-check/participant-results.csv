@@ -1,0 +1,4 @@
+run_id,device_alias,os_browser_build,mode,media_case,connection,board_synced,received_ms,decode_ready_ms,player_start_ms,video_frame_observed_ms,frame_evidence,human_confirmation,reused_bytes,error_code,recovery_count,others_restarted,returned_to_board,evidence_ref,result
+pending,WINDOWS_A,TO_RECORD,browser,image,NOT_EXECUTED,NOT_EXECUTED,,,,,NOT_MEASURED,NOT_EXECUTED,,,,,,pending,BLOCKED
+pending,ANDROID_J,TO_RECORD,standalone,image,NOT_EXECUTED,NOT_EXECUTED,,,,,NOT_MEASURED,NOT_EXECUTED,,,,,,pending,MANUAL_REQUIRED
+pending,ANDROID_J,TO_RECORD,standalone,webm,NOT_EXECUTED,NOT_EXECUTED,,,,,NOT_MEASURED,NOT_EXECUTED,,,,,,pending,MANUAL_REQUIRED
