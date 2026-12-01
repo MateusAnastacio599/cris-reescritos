@@ -17,3 +17,6 @@ npm-debug.log*
 node_modules/
 dist/
 build/
+
+# Private campaign artwork is selected at runtime, never bundled.
+**/reescritos.webp*
