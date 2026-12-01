@@ -1,0 +1,29 @@
+{
+  "method": "Offline Pillow codec evaluation on a deterministic synthetic RGB noise image; NOT browser Canvas; no campaign images modified or included. PNG vs WebP differences are content dependent.",
+  "results": [
+    {
+      "profile": "original",
+      "bytes": 6230664,
+      "width": 1920,
+      "height": 1080,
+      "quality": null,
+      "encodeMs": 268.53
+    },
+    {
+      "profile": "screen",
+      "bytes": 1740776,
+      "width": 1920,
+      "height": 1080,
+      "quality": 90,
+      "encodeMs": 524.67
+    },
+    {
+      "profile": "light",
+      "bytes": 487620,
+      "width": 1280,
+      "height": 720,
+      "quality": 80,
+      "encodeMs": 164.56
+    }
+  ]
+}
