@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>CRIS · LIVE-PERFORMANCE-01 · QA local</title>
+<style>body{background:#11151c;color:#eee;font:16px system-ui;padding:20px}button,select{font:inherit;margin:8px;padding:8px}iframe{width:320px;height:180px;border:1px solid #888}pre{white-space:pre-wrap}</style>
+<h1>QA local · WebRTC e decoder reais</h1>
+<p>Três conexões RTCDataChannel locais no mesmo navegador. Não representa três celulares, internet, Android ou PWA. Usa somente overlays genéricos.</p>
+<select id="mode"><option value="cold">Cache frio em RAM</option><option value="complete">Preload completo e decoder antecipado</option></select><button id="run">Medir</button><div id="frames"></div><pre id="report">Aguardando teste manual.</pre>
+<script type="module">
+import {RemoteCinematics} from '../../dist/cinematic-remote.js?v=liveperformance01';
+import {LiveWire} from '../../integration-main/quadro/board-live.js';
+import {CinematicFrame} from '../../dist/cinematic-frame.js?v=mobilefit01-webm01';
+import {imageKey} from '../../dist/cinematic-media.js?v=directorcinematic02-webm01';
+import {exportImageVariant} from '../../dist/cinematic-image-variant.js?v=liveperformance01';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async fn=>{const end=Date.now()+30000;while(!fn()){if(Date.now()>end)throw Error('Timeout do QA local');await wait(15);}};
+const report=document.querySelector('#report'),frames=document.querySelector('#frames');
+async function rtc(){
+ const a=new RTCPeerConnection({iceServers:[]}),b=new RTCPeerConnection({iceServers:[]}),ch=a.createDataChannel('cris',{ordered:true});let remote;
+ const incoming=new Promise(r=>b.ondatachannel=e=>{remote=e.channel;r();});
+ const gather=pc=>pc.iceGatheringState==='complete'?Promise.resolve():new Promise(r=>pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete')r();}));
+ await a.setLocalDescription(await a.createOffer());await gather(a);await b.setRemoteDescription(a.localDescription);await b.setLocalDescription(await b.createAnswer());await gather(b);await a.setRemoteDescription(b.localDescription);await incoming;await until(()=>ch.readyState==='open'&&remote.readyState==='open');return {a,b,ch,remote};
+}
+async function player(){const iframe=document.createElement('iframe');iframe.title='Player local de teste';frames.append(iframe);const d=iframe.contentDocument;d.head.innerHTML='<link rel="stylesheet" href="'+new URL('../../dist/cinematic.css',location.href)+'">';d.body.style.margin='0';const el=d.createElement('div');el.className='cinematic-frame cinematic-board-layer';el.hidden=true;return new CinematicFrame(el,{mount:d.body});}
+document.querySelector('#run').onclick=async()=>{
+ const button=document.querySelector('#run');button.disabled=true;frames.replaceChildren();let host;const clients=[],connections=[];
+ try{
+  report.textContent='Preparando RTCDataChannels locais…';let pub;const bridge={registerLiveHost:async(r,k)=>pub=k,liveHostKey:async()=>pub};host=new RemoteCinematics({Wire:LiveWire,frame:{},bridge});await host.prepareHost('LOCAL');
+  const png=await(await fetch('../../dist/assets/cinematic/fog.png')).blob(),movie=await(await fetch('../../dist/assets/cinematic/fog-loop.webm')).blob(),image=new Blob([await png.arrayBuffer()],{type:'image/png'}),video=new Blob([await movie.arrayBuffer()],{type:'video/webm'}),id=await imageKey(image),vid=await imageKey(video);
+  const item={id:'local-test',name:'QA técnico',imageId:id,motion:'living',seconds:12,intensity:10,ending:'loop',hold:0,fadeIn:0,fadeOut:0,layers:[{id:'fog',name:'Névoa técnica',imageId:id,x:.5,y:.5,scale:1,parallax:0,visible:true,video:{mediaId:vid,enabled:true,loop:true,rate:1,delay:0,end:'fallback',transparent:true}}]},media={[id]:image,[vid]:video};
+  for(let i=0;i<3;i++){
+   const link=await rtc();connections.push(link);const frame=await player(),client=new RemoteCinematics({Wire:LiveWire,frame,bridge});
+   const wrap=(ch,identity)=>({get open(){return ch.readyState==='open';},get dataChannel(){return ch;},_identity:identity,_session:'s'+i,_syncReady:true,_cinematicVersion:4,_cinematicPrewarm:true,_cinematicPerformance:1,send:m=>ch.send(JSON.stringify(m))});
+   const a=wrap(link.ch,'p'+i),b=wrap(link.remote,'host');link.ch.onmessage=e=>host.packet(JSON.parse(e.data),a);link.remote.onmessage=e=>client.packet(JSON.parse(e.data),b);host.bind(a,{role:'host',campaign:'c',code:'LOCAL'});client.bind(b,{role:'client',campaign:'c',code:'LOCAL'});clients.push({client,frame,a});
+  }
+  await until(()=>[...host.peers.values()].every(p=>p.verified&&p.rtt>=0));let prewarmMs=0;
+  if(document.querySelector('#mode').value==='complete'){const start=Date.now();report.textContent='Preparando mídia sem apresentar…';await host.prewarm.set(item,media,{authorized:true});await until(()=>host.prewarm.report().participants.every(p=>['decoded','fallback'].includes(p.preparation)));prewarmMs=Date.now()-start;if(clients.some(c=>c.frame.playing))throw Error('Playback anterior à cue');}
+  const warm=host.prewarm.diagnostics(),cue=Date.now();report.textContent='Disparando cue de teste…';const run=await host.present(item,media);await run.begun;await until(()=>host.diagnostics().peers.every(p=>p.status==='apresentando'));await wait(700);
+  const variant=await exportImageVariant(image,'light');report.textContent=JSON.stringify({method:'NAVEGADOR REAL: 3 RTCDataChannels locais e CinematicFrame/decoder reais no mesmo processo. Não é teste físico multi-dispositivo.',mode:document.querySelector('#mode').value,environment:host.diagnostics().environment,prewarmMs,cueToReportMs:Date.now()-cue,warm,diagnostics:host.diagnostics(),imageVariant:{originalBytes:variant.originalBytes,variantBytes:variant.variantBytes,width:variant.width,height:variant.height,quality:variant.quality},limits:'Frame observado pelo compositor só existe se requestVideoFrameCallback reportar. Fallback não é vídeo preparado. Avaliar Android/PWA e rede remota separadamente.'},null,2);
+ }catch(e){report.textContent='QA NÃO CONCLUÍDO: '+e.stack;}finally{host?.close();for(const c of clients){c.client.close();await c.frame.clear({immediate:true});}for(const c of connections){c.a.close();c.b.close();}button.disabled=false;}
+};
+</script></html>
