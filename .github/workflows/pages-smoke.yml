@@ -1,0 +1,46 @@
+name: Validar pacote CRIS Pages (sem deploy)
+
+on:
+  push:
+    branches: ["feature/deploy-hygiene-01-pages-artifact"]
+  pull_request:
+    paths:
+      - ".github/workflows/pages.yml"
+      - ".github/workflows/pages-smoke.yml"
+      - "campaign-director/scripts/build-pages-artifact.mjs"
+      - "campaign-director/scripts/verify-pages-artifact.mjs"
+      - "campaign-director/scripts/audit-pages-links.mjs"
+      - "campaign-director/tests/pages-artifact.test.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar regras do pacote
+        run: node --test campaign-director/tests/pages-artifact.test.js
+      - name: Montar e validar site publico
+        run: |
+          node campaign-director/scripts/build-pages-artifact.mjs
+          node campaign-director/scripts/verify-pages-artifact.mjs
+          node campaign-director/scripts/audit-pages-links.mjs
+      - name: Conferir aplicacao sem publicar
+        run: |
+          npm --prefix campaign-director ci
+          npm --prefix campaign-director run check
+          npm --prefix campaign-director test
+          node campaign-director/scripts/check-integration.mjs
+      - name: Guardar pacote validado para conferencia manual (sem publicar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cris-pages-candidate
+          path: build/pages/
+          if-no-files-found: error
+          retention-days: 3

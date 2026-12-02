@@ -18,16 +18,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
+      - name: Baixar codigo
         uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Montar pacote publico sem testes, docs ou backend
+        run: node campaign-director/scripts/build-pages-artifact.mjs
+
+      - name: Conferir arquivos, rotas e integridade do pacote
+        run: node campaign-director/scripts/verify-pages-artifact.mjs
+
+      - name: Validar todas as referencias locais de HTML CSS JS e PWA
+        run: node campaign-director/scripts/audit-pages-links.mjs
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Fazer upload do site
+      - name: Fazer upload apenas do site validado
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: build/pages
 
   deploy:
     environment:
