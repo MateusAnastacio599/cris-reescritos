@@ -1,6 +1,6 @@
 import {canPrepareItem} from './board-preparations.js?v=332';
-import {openBoardSheet} from './board-sheet.js';
-import {CRISBridge} from '../integration-bridge.js?v=328';
+import {openBoardSheet} from './board-sheet.js?v=501';
+import {CRISBridge} from '../integration-bridge.js?v=501';
 export const boardStamp=value=>{const text=JSON.stringify(value,function(key,value){return value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value;});let a=2166136261,b=2246822519;for(let i=0;i<text.length;i++){a=Math.imul(a^text.charCodeAt(i),16777619);b=Math.imul(b^text.charCodeAt(i),3266489917);}return text.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16);};
 export function chooseBoardVersion(local,remote,base){if(!local)return 'remote';if(!remote)return 'local';if(boardStamp(local)===boardStamp(remote))return 'remote';if(base===boardStamp(local))return 'remote';if(base===boardStamp(remote))return 'local';return 'review';}
 // Journal side effects before waiting for network confirmation. A retry must never
