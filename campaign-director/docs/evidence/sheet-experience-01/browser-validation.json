@@ -1,0 +1,412 @@
+{
+  "method": "Chrome real; interfaces de produção em iframes verticais, persistência via SheetRepository real e adaptador Supabase simulado. Dados e retrato fictícios, sem campanhas reais.",
+  "viewports": [
+    {
+      "iframeWidth": 320,
+      "clientWidth": 305,
+      "scrollWidth": 305,
+      "route": "shared-component"
+    },
+    {
+      "iframeWidth": 320,
+      "clientWidth": 310,
+      "scrollWidth": 310,
+      "route": "CRIS #fichas"
+    }
+  ],
+  "savedRevision": 6,
+  "character": {
+    "name": "Ari Valen",
+    "player": "Jogador de demonstração",
+    "type": "agente",
+    "profile": "analista",
+    "occupation": "Cientista",
+    "level": 2,
+    "nex": 0,
+    "concept": "Pesquisadora que investiga o inexplicável. Personagem fictícia para testar o CRIS.",
+    "appearance": "",
+    "history": "",
+    "notes": "",
+    "attributes": {
+      "fisico": "d8",
+      "mente": "d8",
+      "emocao": "d6"
+    },
+    "resources": {
+      "pvCurrent": 12,
+      "pvMax": 12,
+      "pdCurrent": 14,
+      "pdMax": 14
+    },
+    "skills": {
+      "acrobacia": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "atletismo": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "crime": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "disciplina": {
+        "die": "d4",
+        "atributo": "emocao"
+      },
+      "enganacao": {
+        "die": "d4",
+        "atributo": "emocao"
+      },
+      "furtividade": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "intimidar": {
+        "die": "d4",
+        "atributo": "emocao"
+      },
+      "intuicao": {
+        "die": "d4",
+        "atributo": "emocao"
+      },
+      "luta": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "maquinas": {
+        "die": "d4",
+        "atributo": "mente"
+      },
+      "medicina": {
+        "die": "d6",
+        "atributo": "mente"
+      },
+      "ocultismo": {
+        "die": "d4",
+        "atributo": "mente"
+      },
+      "percepcao": {
+        "die": "d4",
+        "atributo": "mente"
+      },
+      "persuasao": {
+        "die": "d4",
+        "atributo": "emocao"
+      },
+      "pesquisar": {
+        "die": "d8",
+        "atributo": "mente"
+      },
+      "pontaria": {
+        "die": "d4",
+        "atributo": "fisico"
+      },
+      "sobrevivencia": {
+        "die": "d4",
+        "atributo": "mente"
+      },
+      "tecnologia": {
+        "die": "d6",
+        "atributo": "mente"
+      },
+      "vigor": {
+        "die": "d4",
+        "atributo": "fisico"
+      }
+    },
+    "aptidoes": {
+      "artes": {
+        "label": "Artes",
+        "die": "d4"
+      },
+      "atualidades": {
+        "label": "Atualidades",
+        "die": "d4"
+      },
+      "burocracia": {
+        "label": "Burocracia",
+        "die": "d4"
+      },
+      "exatas": {
+        "label": "Exatas",
+        "die": "d4"
+      },
+      "humanas": {
+        "label": "Humanas",
+        "die": "d4"
+      },
+      "tatica": {
+        "label": "Tática",
+        "die": "d4"
+      }
+    },
+    "abilities": [
+      {
+        "id": "profile-analista",
+        "name": "Análise",
+        "origin": "Perfil · relato não verificado",
+        "description": "Ações de análise geram marcadores usados para ajustar dados. A capacidade e as melhorias dependem da proposta adotada.",
+        "cost": "Conferir com a mesa",
+        "sheetGenerated": true,
+        "provenance": "reported"
+      },
+      {
+        "id": "vocation-cientista",
+        "name": "Foco mental",
+        "origin": "Vocação · relato não verificado",
+        "description": "Gaste determinação para acrescentar um dado a testes mentais.",
+        "cost": "Conferir com a mesa",
+        "sheetGenerated": true,
+        "provenance": "reported"
+      },
+      {
+        "id": "abb23201-5f85-425f-8095-6e865a1a20e9",
+        "name": "Memória de campo",
+        "origin": "Personalizada",
+        "description": "Anota detalhes encontrados durante suas pesquisas. Efeito narrativo combinado com a mesa.",
+        "cost": "",
+        "provenance": "homebrew"
+      }
+    ],
+    "inventory": [
+      {
+        "name": "Lanterna tática",
+        "type": "ferramenta",
+        "quantity": 1,
+        "equipped": true,
+        "details": "Fonte de luz portátil."
+      },
+      {
+        "name": "Celular criptografado",
+        "type": "tecnologia",
+        "quantity": 1,
+        "equipped": true,
+        "details": "Comunicação e acesso a registros digitais."
+      },
+      {
+        "name": "Kit de primeiros socorros",
+        "type": "consumivel",
+        "quantity": 1,
+        "equipped": false,
+        "details": "Materiais básicos para cuidados emergenciais."
+      }
+    ],
+    "sheetExperience": {
+      "version": 1,
+      "status": "complete",
+      "step": 8,
+      "rules": {
+        "version": 1,
+        "status": "speculative",
+        "source": "Le ordem 2 · seção APRIMORADO (não a versão antiga)",
+        "initialAttributes": 2,
+        "attributeMax": 12,
+        "initialAttributeMax": 10,
+        "allowReduction": false,
+        "skillBase": "mind",
+        "initialSkillBonus": 2,
+        "skillPerLevel": 2,
+        "attributeLevels": [
+          4,
+          8
+        ],
+        "trainingLevels": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "tierLevels": [
+          1,
+          2,
+          5,
+          8
+        ],
+        "skillCaps": [
+          "d6",
+          "d8",
+          "d10",
+          "d12"
+        ],
+        "gains": {
+          "forte": [
+            4,
+            2
+          ],
+          "equilibrado": [
+            3,
+            3
+          ],
+          "resoluto": [
+            2,
+            4
+          ]
+        },
+        "id": "le-aprimorado-v1",
+        "name": "Le aprimorado · reconstrução"
+      },
+      "theme": {
+        "accent": "#75aaa1",
+        "order": [
+          "abilities",
+          "skills",
+          "inventory",
+          "notes"
+        ],
+        "portraitPosition": 50,
+        "portraitScale": 1
+      },
+      "progression": [
+        {
+          "id": "436a78a3-29b5-4733-b4e9-83877fc3f557",
+          "kind": "level",
+          "at": "2026-12-02T18:53:03.475Z",
+          "from": 1,
+          "to": 2,
+          "rules": {
+            "version": 1,
+            "status": "speculative",
+            "source": "Le ordem 2 · seção APRIMORADO (não a versão antiga)",
+            "initialAttributes": 2,
+            "attributeMax": 12,
+            "initialAttributeMax": 10,
+            "allowReduction": false,
+            "skillBase": "mind",
+            "initialSkillBonus": 2,
+            "skillPerLevel": 2,
+            "attributeLevels": [
+              4,
+              8
+            ],
+            "trainingLevels": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "tierLevels": [
+              1,
+              2,
+              5,
+              8
+            ],
+            "skillCaps": [
+              "d6",
+              "d8",
+              "d10",
+              "d12"
+            ],
+            "gains": {
+              "forte": [
+                4,
+                2
+              ],
+              "equilibrado": [
+                3,
+                3
+              ],
+              "resoluto": [
+                2,
+                4
+              ]
+            },
+            "id": "le-aprimorado-v1",
+            "name": "Le aprimorado · reconstrução"
+          },
+          "choices": {
+            "skill": {
+              "0": "skills.pesquisar",
+              "1": "skills.tecnologia"
+            },
+            "resourcePlan": "resoluto",
+            "from": 1,
+            "skills": [
+              "skills.pesquisar",
+              "skills.tecnologia"
+            ]
+          },
+          "gains": {
+            "pv": 2,
+            "pd": 4,
+            "skills": 2,
+            "skillsReserved": 0
+          },
+          "before": {
+            "attributes": {
+              "fisico": "d8",
+              "mente": "d8",
+              "emocao": "d6"
+            },
+            "resources": {
+              "pvCurrent": 10,
+              "pvMax": 10,
+              "pdCurrent": 10,
+              "pdMax": 10
+            }
+          },
+          "after": {
+            "attributes": {
+              "fisico": "d8",
+              "mente": "d8",
+              "emocao": "d6"
+            },
+            "resources": {
+              "pvCurrent": 12,
+              "pvMax": 12,
+              "pdCurrent": 14,
+              "pdMax": 14
+            }
+          }
+        }
+      ],
+      "creation": false,
+      "vocationId": "cientista",
+      "resourcePlan": "resoluto",
+      "initialMind": 8
+    }
+  },
+  "serverCalls": [
+    {
+      "kind": "read",
+      "filters": [
+        [
+          "user_id",
+          "sheet-mobile01"
+        ]
+      ]
+    },
+    {
+      "kind": "update",
+      "filters": [
+        [
+          "user_id",
+          "sheet-mobile01"
+        ],
+        [
+          "campaign_id",
+          "sheet-qa-campaign"
+        ],
+        [
+          "revision",
+          5
+        ]
+      ]
+    }
+  ],
+  "verified": [
+    "Criação completa em nove etapas",
+    "Salvar e reabrir rascunho",
+    "Upload de retrato PNG via seletor e cópia WebP",
+    "Personalização de cor e primeira seção",
+    "Evolução nível 1 para 2 com prévia e histórico",
+    "Recusa de revisão concorrente, mantendo escolhas locais",
+    "Rota Fichas original com identidade simulada",
+    "Minha ficha no quadro real com snapshot fictício; dois itens preservados após fechar"
+  ],
+  "notVerified": [
+    "Supabase autenticado e RLS em ambiente de homologação",
+    "Android/PWA físico, teclado virtual e armazenamento sob pressão no aparelho"
+  ]
+}

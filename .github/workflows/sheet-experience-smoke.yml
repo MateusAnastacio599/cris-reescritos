@@ -1,0 +1,54 @@
+name: Validar ficha SHEET-EXPERIENCE-01 (sem deploy)
+
+on:
+  push:
+    branches: ["feature/sheet-experience-01"]
+  pull_request:
+    paths:
+      - "quadro/sheet-*.js"
+      - "quadro/sheet-*.css"
+      - "quadro/board-sheet.js"
+      - "quadro/board-session.js"
+      - "cris.js"
+      - "index.html"
+      - "integration-bridge.js"
+      - "campaign-director/tests/sheet-experience.test.js"
+      - "campaign-director/tests/workspace.test.js"
+      - ".github/workflows/sheet-experience-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar branch sob revisao
+        uses: actions/checkout@v4
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar dependencias de teste
+        run: npm --prefix campaign-director ci
+      - name: Verificar TypeScript e contratos
+        run: npm --prefix campaign-director run check
+      - name: Executar suite de testes (incluindo ficha)
+        run: npm --prefix campaign-director test
+      - name: Validar integracao CRIS Director e Quadro
+        run: node campaign-director/scripts/check-integration.mjs
+      - name: Montar e validar pacote publico sem publicar
+        run: |
+          node campaign-director/scripts/build-pages-artifact.mjs
+          node campaign-director/scripts/verify-pages-artifact.mjs
+          node campaign-director/scripts/audit-pages-links.mjs
+      - name: Gerar previa ficticia da ficha para navegador (sem Supabase real)
+        run: node campaign-director/tests/fixtures/sheet-experience-demo.mjs "$RUNNER_TEMP/cris-sheet-qa"
+      - name: Anexar previa visual de QA (nao publicar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-experience-qa-preview
+          path: ${{ runner.temp }}/cris-sheet-qa/public/
+          if-no-files-found: error
+          retention-days: 3
