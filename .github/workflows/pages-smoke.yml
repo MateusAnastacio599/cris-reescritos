@@ -1,6 +1,8 @@
 name: Validar pacote CRIS Pages (sem deploy)
 
 on:
+  push:
+    branches: ["feature/deploy-hygiene-01-pages-artifact"]
   pull_request:
     paths:
       - ".github/workflows/pages.yml"
