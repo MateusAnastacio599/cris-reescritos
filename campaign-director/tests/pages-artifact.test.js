@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {isPublicRuntimeFile} from '../scripts/build-pages-artifact.mjs';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname,join} from 'node:path';
+import {isPublicRuntimeFile,buildPagesArtifact} from '../scripts/build-pages-artifact.mjs';
+import {verifyPagesArtifact} from '../scripts/verify-pages-artifact.mjs';
 
 const allowed=[
   'index.html','sw.js','manifest.webmanifest','cris.js','board-assets.js',
@@ -37,4 +42,47 @@ test('Pages allowlist includes CRIS, Quadro, LUME, Director and atmospheric over
 });
 test('Pages allowlist excludes docs, fixtures, backend, scripts and unsafe paths',()=>{
   for(const file of denied)assert.equal(isPublicRuntimeFile(file),false,file);
+});
+
+function fixture(){
+  const root=mkdtempSync(join(tmpdir(),'cris-pages-'));
+  function write(path,content){
+    const full=join(root,...path.split('/'));
+    mkdirSync(dirname(full),{recursive:true});
+    writeFileSync(full,content);
+  }
+  write('index.html','<a href="quadro/">Quadro</a><a href="lume/">LUME</a><a href="campaign-director/dist/">Director</a>');
+  write('quadro/index.html','<a href="../index.html">CRIS</a>');
+  write('lume/index.html','<a href="../index.html">CRIS</a>');
+  write('campaign-director/dist/index.html','<a href="cris/">CRIS</a>');
+  write('campaign-director/dist/cris/index.html','<a href="quadro/">Quadro</a>');
+  write('campaign-director/dist/cris/quadro/index.html','<a href="../">CRIS</a>');
+  write('campaign-director/dist/cinematic-campaign-cover.js','export const preset = true;');
+  for(const name of ['rain.png.b64','rain.webm.b64','reflections.png.b64'])
+    write('campaign-director/dist/assets/campaign-cover/'+name,'dGVzdA==');
+  write('campaign-director/docs/secret.json','{"notPublic":true}');
+  write('campaign-director/tests/fixtures/not-public.png','not a public asset');
+  execFileSync('git',['init','-q'],{cwd:root});
+  execFileSync('git',['add','.'],{cwd:root});
+  return {root,out:join(root,'build','pages')};
+}
+
+test('staged package preserves runtime routes and omits development fixtures',()=>{
+  const options=fixture();
+  try{
+    const built=buildPagesArtifact(options);
+    assert.equal(built.files,10);
+    assert.equal(built.excluded,2);
+    assert.equal(verifyPagesArtifact(options).files,10);
+    assert.equal(readFileSync(join(options.out,'campaign-director/dist/cinematic-campaign-cover.js'),'utf8'),'export const preset = true;');
+  }finally{rmSync(options.root,{recursive:true,force:true});}
+});
+
+test('verification refuses a staged asset whose bytes changed',()=>{
+  const options=fixture();
+  try{
+    buildPagesArtifact(options);
+    writeFileSync(join(options.out,'quadro/index.html'),'corrupted');
+    assert.throws(()=>verifyPagesArtifact(options),/Staged file differs/);
+  }finally{rmSync(options.root,{recursive:true,force:true});}
 });
