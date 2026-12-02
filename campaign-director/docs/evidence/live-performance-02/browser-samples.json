@@ -1,0 +1,513 @@
+{
+  "method": "Chrome 156 cloud browser, real app/Wire/hash/cache/decoder/player; BroadcastChannel transport simulation. Two peers; second board lane adds 600 ms per chunk. QA-only data. Measurements are individual samples, not percentiles.",
+  "board": [
+    {
+      "loading": {
+        "startedAt": 839.5999999998603,
+        "snapshotValidatedMs": 179.19999999995343,
+        "firstItemDOMMs": 192.60000000009313,
+        "synchronizedMs": 201.9000000001397,
+        "readyMs": 201.9000000001397,
+        "firstImageReadyMs": 10713.5,
+        "firstImagePaintOpportunityMs": 10789.40000000014,
+        "transfers": [
+          {
+            "id": 1,
+            "full": true,
+            "startedAt": 1018,
+            "noticeMs": 178.4000000001397,
+            "firstItemDOMMs": 14.199999999953434,
+            "appliedMs": 23.5
+          },
+          {
+            "id": 8,
+            "full": false,
+            "startedAt": 9256,
+            "noticeMs": 8416.40000000014,
+            "firstItemDOMMs": 2132.1999999999534,
+            "firstImageReadyMs": 2297.0999999998603,
+            "appliedMs": 2297.399999999907
+          },
+          {
+            "id": 10,
+            "full": false,
+            "startedAt": 11774.699999999953,
+            "noticeMs": 10935.100000000093,
+            "firstItemDOMMs": 1838,
+            "firstImageReadyMs": 1987.5,
+            "appliedMs": 1987.8999999999069
+          },
+          {
+            "id": 13,
+            "full": false,
+            "startedAt": 14007.699999999953,
+            "noticeMs": 13168.100000000093,
+            "firstItemDOMMs": 1708.5999999998603,
+            "firstImageReadyMs": 1863.5999999998603,
+            "appliedMs": 1864.0999999998603
+          }
+        ],
+        "itemsReady": 1,
+        "itemsExpected": 1,
+        "pendingImages": 0,
+        "pendingTransfers": 0,
+        "firstImageEvidence": "decode + paint opportunity; not physical display confirmation"
+      },
+      "renderedImagesAtSample": 3
+    },
+    {
+      "loading": {
+        "startedAt": 870.6000000000931,
+        "snapshotValidatedMs": 865.8000000000466,
+        "firstItemDOMMs": 880.6999999999534,
+        "synchronizedMs": 893.8999999999069,
+        "readyMs": 893.8999999999069,
+        "firstImageReadyMs": 29583.800000000047,
+        "firstImagePaintOpportunityMs": 29628.5,
+        "transfers": [
+          {
+            "id": 1,
+            "full": true,
+            "startedAt": 1081.7000000001863,
+            "noticeMs": 211.10000000009313,
+            "firstItemDOMMs": 669.5999999998603,
+            "appliedMs": 682.7999999998137
+          },
+          {
+            "id": 8,
+            "full": false,
+            "startedAt": 10606.800000000047,
+            "noticeMs": 9736.199999999953,
+            "firstItemDOMMs": 19692.699999999953,
+            "firstImageReadyMs": 19847.600000000093,
+            "appliedMs": 19847.90000000014
+          },
+          {
+            "id": 10,
+            "full": false,
+            "startedAt": 31232.300000000047,
+            "noticeMs": 30361.699999999953
+          }
+        ],
+        "itemsReady": 1,
+        "itemsExpected": 1,
+        "pendingImages": 1,
+        "pendingTransfers": 1,
+        "firstImageEvidence": "decode + paint opportunity; not physical display confirmation"
+      },
+      "renderedImagesAtSample": 1
+    }
+  ],
+  "prewarmImage": [
+    {
+      "status": "ready",
+      "bytes": 12179,
+      "reusedBytes": 0,
+      "totalBytes": 12179,
+      "preparation": "decoded",
+      "metrics": {
+        "cacheMs": 71,
+        "validationMs": 89,
+        "bytes": 12179,
+        "decodeBase64Ms": 2,
+        "integrityMs": 86,
+        "receiveMs": 664,
+        "prepareMs": 95,
+        "imageMs": 95.2,
+        "videoMs": 0,
+        "videoFallbacks": 0,
+        "reusedBytes": 0
+      }
+    },
+    {
+      "status": "ready",
+      "bytes": 12179,
+      "reusedBytes": 0,
+      "totalBytes": 12179,
+      "preparation": "decoded",
+      "metrics": {
+        "cacheMs": 69,
+        "validationMs": 90,
+        "bytes": 12179,
+        "decodeBase64Ms": 2,
+        "integrityMs": 84,
+        "receiveMs": 732,
+        "prepareMs": 80,
+        "imageMs": 80.2,
+        "videoMs": 0,
+        "videoFallbacks": 0,
+        "reusedBytes": 0
+      }
+    }
+  ],
+  "imageCue": {
+    "coordination": {
+      "phase": "apresentando",
+      "startAt": 1796218789065,
+      "local": {
+        "imageMs": 187.69999999995343,
+        "videoMs": 0,
+        "videoFallbacks": 0,
+        "prepareMs": 188,
+        "plannedPrerollMs": 1500,
+        "startSkewMs": 64,
+        "cueToStartMs": 2232
+      },
+      "canProceed": false
+    },
+    "players": [
+      {
+        "status": "apresentando",
+        "metrics": {
+          "offeredAt": 1796218787196,
+          "totalBytes": 12179,
+          "bytes": 0,
+          "reused": 1,
+          "reusedBytes": 12179,
+          "base64Ms": 0,
+          "transferMs": 0,
+          "applicationChars": 0,
+          "maxInFlight": 0,
+          "cacheMs": 1,
+          "commandMs": 29.5,
+          "integrityMs": 0,
+          "receiveMs": 148,
+          "cueToReadyMs": 642.5,
+          "validationMs": 164,
+          "preparedReuse": 1,
+          "prepareMs": 164,
+          "decodeReadyMs": 312,
+          "imageMs": 95.2,
+          "videoMs": 0,
+          "videoFallbacks": 0,
+          "readyAt": 1796218787563,
+          "cueToPlayerMs": 2261.5,
+          "playerStartMs": 0,
+          "readyToPlayMs": 1619,
+          "playerStartSkewMs": 93.5
+        },
+        "frameEvidence": "unmeasured"
+      },
+      {
+        "status": "apresentando",
+        "metrics": {
+          "offeredAt": 1796218787198,
+          "totalBytes": 12179,
+          "bytes": 0,
+          "reused": 1,
+          "reusedBytes": 12179,
+          "base64Ms": 0,
+          "transferMs": 0,
+          "applicationChars": 0,
+          "maxInFlight": 0,
+          "cacheMs": 1,
+          "commandMs": 29.5,
+          "integrityMs": 0,
+          "receiveMs": 148,
+          "cueToReadyMs": 642.5,
+          "validationMs": 163,
+          "preparedReuse": 1,
+          "prepareMs": 163,
+          "decodeReadyMs": 311,
+          "imageMs": 80.2,
+          "videoMs": 0,
+          "videoFallbacks": 0,
+          "readyAt": 1796218787565,
+          "cueToPlayerMs": 2262.5,
+          "playerStartMs": 0,
+          "readyToPlayMs": 1620,
+          "playerStartSkewMs": 94.5
+        },
+        "frameEvidence": "unmeasured"
+      }
+    ]
+  },
+  "webmCue": {
+    "coordination": {
+      "phase": "apresentando",
+      "startAt": 1796218840863,
+      "local": {
+        "imageMs": 491.30000000004657,
+        "videoMs": 313.79999999981374,
+        "videoFallbacks": 0,
+        "prepareMs": 798,
+        "plannedPrerollMs": 1500,
+        "startSkewMs": 172,
+        "cueToStartMs": 3223
+      },
+      "canProceed": false
+    },
+    "players": [
+      {
+        "status": "apresentando",
+        "metrics": {
+          "offeredAt": 1796218838562,
+          "totalBytes": 545394,
+          "bytes": 0,
+          "reused": 3,
+          "reusedBytes": 545394,
+          "base64Ms": 0,
+          "transferMs": 1,
+          "applicationChars": 0,
+          "maxInFlight": 0,
+          "cacheMs": 0,
+          "commandMs": 35.5,
+          "integrityMs": 0,
+          "receiveMs": 86,
+          "cueToReadyMs": 1213.5,
+          "validationMs": 340,
+          "preparedReuse": 1,
+          "prepareMs": 340,
+          "decodeReadyMs": 426,
+          "imageMs": 409.6,
+          "videoMs": 332.1,
+          "videoFallbacks": 0,
+          "readyAt": 1796218839057,
+          "cueToPlayerMs": 3210.5,
+          "playerStartMs": 40,
+          "readyToPlayMs": 1997,
+          "playerStartSkewMs": 159.5,
+          "bufferingEvents": 3,
+          "cueToVideoFrameMs": 3271.5,
+          "observedVideoFrameMs": 101,
+          "bufferingMs": 76
+        },
+        "frameEvidence": "video-compositor"
+      },
+      {
+        "status": "apresentando",
+        "metrics": {
+          "offeredAt": 1796218838564,
+          "totalBytes": 545394,
+          "bytes": 0,
+          "reused": 3,
+          "reusedBytes": 545394,
+          "base64Ms": 0,
+          "transferMs": 0,
+          "applicationChars": 0,
+          "maxInFlight": 0,
+          "cacheMs": 0,
+          "commandMs": 31,
+          "integrityMs": 0,
+          "receiveMs": 87,
+          "cueToReadyMs": 1208,
+          "validationMs": 337,
+          "preparedReuse": 1,
+          "prepareMs": 337,
+          "decodeReadyMs": 424,
+          "imageMs": 415.1,
+          "videoMs": 322.4,
+          "videoFallbacks": 0,
+          "readyAt": 1796218839058,
+          "cueToPlayerMs": 3251,
+          "playerStartMs": 48,
+          "readyToPlayMs": 2043,
+          "playerStartSkewMs": 200,
+          "bufferingEvents": 3,
+          "cueToVideoFrameMs": 3304,
+          "observedVideoFrameMs": 101,
+          "bufferingMs": 146
+        },
+        "frameEvidence": "video-compositor"
+      }
+    ]
+  },
+  "reentry": [
+    {
+      "status": "ready",
+      "preparation": "decoded",
+      "bytes": 0,
+      "reusedBytes": 12179,
+      "metrics": {
+        "cacheMs": 170,
+        "validationMs": 104,
+        "bytes": 0,
+        "decodeBase64Ms": 0,
+        "integrityMs": 0,
+        "receiveMs": 313,
+        "prepareMs": 101,
+        "imageMs": 100.4,
+        "videoMs": 0,
+        "videoFallbacks": 0,
+        "reusedBytes": 12179
+      }
+    },
+    {
+      "status": "ready",
+      "preparation": "decoded",
+      "bytes": 12179,
+      "reusedBytes": 0,
+      "metrics": {
+        "cacheMs": 182,
+        "validationMs": 95,
+        "bytes": 12179,
+        "decodeBase64Ms": 2,
+        "integrityMs": 86,
+        "receiveMs": 673,
+        "prepareMs": 116,
+        "imageMs": 115.1,
+        "videoMs": 0,
+        "videoFallbacks": 0,
+        "reusedBytes": 0
+      }
+    }
+  ],
+  "completeImageQueue": {
+    "masterWireStats": [
+      {
+        "packets": 101,
+        "bytes": 3999946,
+        "assets": 3,
+        "reused": 0,
+        "retries": 0,
+        "ackMs": 42.39999999990687,
+        "maxAckMs": 224.4000000001397,
+        "hashMs": 90.29999999818392,
+        "maxQueue": 3,
+        "maxBufferedChars": 2665515,
+        "lastTransferMs": 42.5,
+        "transientSent": 3,
+        "transientReceived": 1,
+        "transientDropped": 0,
+        "maxInFlight": 4,
+        "queueMs": 8113.699999999953,
+        "serializationMs": 6.399999999906868,
+        "beforeChunkMs": 0,
+        "ackTotalMs": 24216.29999999958
+      },
+      {
+        "packets": 79,
+        "bytes": 3999468,
+        "assets": 3,
+        "reused": 0,
+        "retries": 0,
+        "ackMs": 902.6999999997206,
+        "maxAckMs": 1254.1000000000931,
+        "hashMs": 71.79999999864958,
+        "maxQueue": 28,
+        "maxBufferedChars": 3997641,
+        "lastTransferMs": 902.8999999999069,
+        "transientSent": 0,
+        "transientReceived": 1,
+        "transientDropped": 0,
+        "maxInFlight": 4,
+        "queueMs": 1871736.4000000006,
+        "serializationMs": 2.4999999997671694,
+        "beforeChunkMs": 0,
+        "ackTotalMs": 392124.69999999437
+      }
+    ],
+    "players": [
+      {
+        "renderedImages": 3,
+        "placeholders": 0,
+        "loading": {
+          "startedAt": 809.5,
+          "snapshotValidatedMs": 130.60000000009313,
+          "firstItemDOMMs": 148.60000000009313,
+          "synchronizedMs": 158.10000000009313,
+          "readyMs": 158.10000000009313,
+          "firstImageReadyMs": 138426.19999999995,
+          "firstImagePaintOpportunityMs": 138478.69999999995,
+          "transfers": [
+            {
+              "id": 1,
+              "full": true,
+              "startedAt": 939.6000000000931,
+              "noticeMs": 130.10000000009313,
+              "firstItemDOMMs": 18.5,
+              "appliedMs": 28
+            },
+            {
+              "id": 52,
+              "full": false,
+              "startedAt": 137419,
+              "noticeMs": 136609.5,
+              "firstItemDOMMs": 1671,
+              "firstImageReadyMs": 1816.6999999999534,
+              "appliedMs": 1817.1999999999534
+            },
+            {
+              "id": 55,
+              "full": false,
+              "startedAt": 139462.30000000005,
+              "noticeMs": 138652.80000000005,
+              "firstItemDOMMs": 1679.3000000000466,
+              "firstImageReadyMs": 1820.6999999999534,
+              "appliedMs": 1820.8999999999069
+            },
+            {
+              "id": 57,
+              "full": false,
+              "startedAt": 141444.30000000005,
+              "noticeMs": 140634.80000000005,
+              "firstItemDOMMs": 1398.5,
+              "firstImageReadyMs": 1538.1000000000931,
+              "appliedMs": 1538.3000000000466
+            }
+          ],
+          "itemsReady": 1,
+          "itemsExpected": 1,
+          "pendingImages": 0,
+          "pendingTransfers": 0,
+          "firstImageEvidence": "decode + paint opportunity; not physical display confirmation"
+        }
+      },
+      {
+        "renderedImages": 3,
+        "placeholders": 0,
+        "loading": {
+          "startedAt": 42775.5,
+          "snapshotValidatedMs": 808.4000000001397,
+          "firstItemDOMMs": 824.6000000000931,
+          "synchronizedMs": 843.6999999999534,
+          "readyMs": 843.6999999999534,
+          "firstImageReadyMs": 103841.40000000014,
+          "firstImagePaintOpportunityMs": 103881.5,
+          "transfers": [
+            {
+              "id": 1,
+              "full": true,
+              "startedAt": 42909,
+              "noticeMs": 133.5,
+              "firstItemDOMMs": 691.1000000000931,
+              "appliedMs": 710.1999999999534
+            },
+            {
+              "id": 30,
+              "full": false,
+              "startedAt": 121063.1000000001,
+              "noticeMs": 78287.6000000001,
+              "firstItemDOMMs": 25401.5,
+              "firstImageReadyMs": 25553.800000000047,
+              "appliedMs": 25554.09999999986
+            },
+            {
+              "id": 33,
+              "full": false,
+              "startedAt": 148651.69999999995,
+              "noticeMs": 105876.19999999995,
+              "firstItemDOMMs": 27402.200000000186,
+              "firstImageReadyMs": 27579.600000000093,
+              "appliedMs": 27579.899999999907
+            },
+            {
+              "id": 35,
+              "full": false,
+              "startedAt": 177253.59999999986,
+              "noticeMs": 134478.09999999986,
+              "firstItemDOMMs": 28128,
+              "firstImageReadyMs": 28300.200000000186,
+              "appliedMs": 28300.400000000373
+            }
+          ],
+          "itemsReady": 1,
+          "itemsExpected": 1,
+          "pendingImages": 0,
+          "pendingTransfers": 0,
+          "firstImageEvidence": "decode + paint opportunity; not physical display confirmation"
+        }
+      }
+    ]
+  }
+}

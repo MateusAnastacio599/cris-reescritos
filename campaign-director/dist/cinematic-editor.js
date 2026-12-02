@@ -5,7 +5,7 @@ import {StudioDevicePreview} from './cinematic-studio-preview.js?v=studioux02';
 import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux02';
 import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=studioux01c';
 import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01c-webm01';
-import {cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=studioux01a-webm01';
+import {cinematicReferenceAudit,cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=liveperformance02';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
 import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,confirmStudio} from './cinematic-studio-ui.js?v=studioux02';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
@@ -19,7 +19,7 @@ import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
 import {CinematicFrame} from './cinematic-frame.js?v=mobilefit01-webm01';
 import {$,esc,field,option} from './ui.js';
 
-export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),backup=async()=>{throw Error('Backup indisponível.');},recoverBackup=()=>{},recoveryList=()=>[],onDeleted=()=>{},onClose=()=>{}}){
+export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),backup=async()=>{throw Error('Backup indisponível.');},recoverBackup=()=>{},recoveryList=()=>[],onDeleted=()=>{},openReference=()=>{},onClose=()=>{}}){
   if(document.querySelector('.cinematic-workspace')){document.querySelector('.cinematic-workspace').focus();return;}
   const dialog=createStudioWorkspace(),initial=cinematicItems(scene)[0],instance=crypto.randomUUID();
   const owns=()=>ownsStudio(root,instance);
@@ -272,14 +272,20 @@ export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),
       });
       for(const b of root.querySelectorAll('[data-cinematic-order]'))b.onclick=()=>run(async()=>{if(dirty()||!item())return;const id=item().id;reorderCinematic(scene,id,Number(b.dataset.cinematicOrder),save);$('[name=selected]',root).innerHTML=option('','Nova apresentação')+cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry.id===id)).join('');fill();status('Ordem salva localmente.');});
       $('[data-delete-cinematic]',root).onclick=()=>{
-        const selected=item();if(!selected||dirty())return;root.querySelector('.studio-more').open=false;const remaining=cinematicItems(scene).filter(i=>i.id!==selected.id),uses=cinematicUsage(scene,selected.id),version=selectionVersion;
-        confirmStudio(root,'Excluir “'+selected.name+'”? '+uses.length+' vínculo(s) em cues/ações serão preservados por reassociação. Um backup completo será verificado antes de excluir. Os arquivos físicos não serão apagados.',()=>void run(async()=>{
-          const options={replacementId:replacement?.value,primaryId:principal?.value,backup,save,valid:()=>!closed&&owns()&&version===selectionVersion};saving=true;syncDraft();try{await commitCinematicDeletion(scene,selected.id,options);onDeleted();$('[name=selected]',root).innerHTML=option('','Nova apresentação')+cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry.id===(scene.cinematic.primaryId??cinematicItems(scene)[0]?.id))).join('');fill();status('Apresentação excluída. Backup disponível; mídias preservadas.');}finally{saving=false;syncDraft();}
+        const selected=item();if(!selected||dirty())return;root.querySelector('.studio-more').open=false;const remaining=cinematicItems(scene).filter(i=>i.id!==selected.id),audit=cinematicReferenceAudit(scene,selected.id),uses=audit.actions,version=selectionVersion;
+        confirmStudio(root,'Excluir “'+selected.name+'”? '+uses.length+' ação(ões) Cinematic encontrada(s). Revise os locais abaixo. Um backup completo será verificado antes de excluir. Os arquivos físicos não serão apagados.',()=>void run(async()=>{
+          const options={replacementId:replacement?.value,primaryId:principal?.value,removeLinked:removeLinks?.checked===true,cleanOrphans:cleanup?.checked===true,backup,save,valid:()=>!closed&&owns()&&version===selectionVersion};saving=true;syncDraft();try{await commitCinematicDeletion(scene,selected.id,options);onDeleted();$('[name=selected]',root).innerHTML=option('','Nova apresentação')+cinematicItems(scene).map(entry=>option(entry.id,entry.name,entry.id===(scene.cinematic.primaryId??cinematicItems(scene)[0]?.id))).join('');fill();status('Apresentação excluída. Backup disponível; mídias preservadas.');}finally{saving=false;syncDraft();}
         }));
-        const holder=$('[data-studio-confirm]',root);let replacement,principal;
+        const holder=$('[data-studio-confirm]',root);let replacement,principal,removeLinks,cleanup;
         const chooser=(label)=>{const field=document.createElement('label');field.textContent=label;const select=document.createElement('select');select.setAttribute('aria-label',label);select.innerHTML=option('','Escolha…')+remaining.map(i=>option(i.id,i.name)).join('');field.append(select);holder.insertBefore(field,$('[data-studio-confirm-yes]',holder));return select;};
-        if(uses.length){const list=document.createElement('p');list.textContent=uses.map(u=>u.label).join(' · ');holder.append(list);if(remaining.length)replacement=chooser('Reassociar cues à Cinematic');else{$('[data-studio-confirm-yes]',holder).disabled=true;list.textContent+=' · Remova ou reassocie esses vínculos no roteiro antes de excluir a última apresentação.';}}
+        const links=document.createElement('ul');links.className='studio-reference-list';holder.append(links);
+        for(const ref of [...uses,...audit.metadata,...audit.orphanActions.map(ref=>({...ref,label:'Ação órfã: '+ref.label}))]){const li=document.createElement('li'),label=document.createElement('span');label.textContent=ref.label+' · '+ref.path+(ref.locations?' · '+ref.locations.join(' / '):'');li.append(label);if(ref.kind==='cue'){const open=document.createElement('button');open.type='button';open.textContent='Abrir vínculo';open.onclick=()=>{dialog.close();openReference(ref);};li.append(open);}links.append(li);}
+        if(!links.children.length){const li=document.createElement('li');li.textContent='Nenhum vínculo executável encontrado.';links.append(li);}
+        const checkbox=(text)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';label.append(input,document.createTextNode(text));holder.append(label);return input;};
+        if(uses.length){if(remaining.length)replacement=chooser('Reassociar cues à Cinematic');removeLinks=checkbox(' Remover apenas as ações Cinematic listadas; preservar áudio, cues e texto do roteiro.');}
+        if(audit.metadata.some(r=>r.kind==='legacy')||audit.orphanActions.length)cleanup=checkbox(' Limpar referências antigas não executáveis e ações que apontam para apresentações inexistentes.');
         if(scene.cinematic.primaryId===selected.id&&remaining.length>1)principal=chooser('Nova Cinematic principal');
+        const issue=document.createElement('p');issue.setAttribute('role','status');holder.append(issue);const validate=()=>{if(replacement)replacement.disabled=!!removeLinks?.checked;const problem=uses.length&&!removeLinks?.checked&&!replacement?.value?'Escolha uma substituta ou confirme a remoção das ações Cinematic.':principal&&!principal.value?'Escolha a nova apresentação principal.':'';issue.textContent=problem||'A exclusão fará um backup verificado antes de alterar os vínculos.';$('[data-studio-confirm-yes]',holder).disabled=!!problem;};for(const input of [replacement,removeLinks,cleanup,principal])if(input)input.onchange=validate;validate();
       };
       $('[data-recovery]',root).onclick=()=>{root.querySelector('.studio-more').open=false;const records=recoveryList();if(!records.length){status('Nenhum backup de exclusão neste dispositivo.');return;}confirmStudio(root,'Escolha a versão completa para baixar. A restauração usa a opção de backup existente na conta.',()=>void run(()=>recoverBackup(select.value)));const select=document.createElement('select');select.setAttribute('aria-label','Versão do backup de exclusão');select.innerHTML=records.map((r,i)=>option(r.id,(i+1)+' · '+(r.at?new Date(r.at).toLocaleString('pt-BR'):'Backup anterior'),i===records.length-1)).join('');$('[data-studio-confirm]',root).insertBefore(select,$('[data-studio-confirm-yes]',root));};
       $('[data-stop]',root).onclick=()=>stop();

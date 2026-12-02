@@ -696,6 +696,11 @@ const crisBoardStorageKey=()=>"board:"+window.CRISBridge.campaignId+":"+window.C
     n2.style.width = o2 + "px", n2.style.height = a2 + "px", n2.style.left = -o2 / 2 + "px", n2.style.top = -a2 / 2 + "px", e2.style.transform = `translate(${t2.x}px,${t2.y}px) rotate(${t2.rot}deg) scale(${t2.scale})`, e2.style.zIndex = t2.z;
   }
   async function Fe(e2) {
+    const feedback=window.CRIS_BOARD_LOADING,ticket=feedback?.itemStart(e2);
+    try{const work=crisLoadingRenderOriginal(e2);feedback?.itemMounted(e2,ticket);const result=await work;await feedback?.itemDone(e2,ticket);return result;}
+    catch(error){if(ticket)feedback?.itemError(e2);throw error;}
+  }
+  async function crisLoadingRenderOriginal(e2) {
     let t2 = document.getElementById("it-" + e2.id);
     if (t2 && t2.remove(), t2 = document.createElement("div"), t2.className = "it" + (e2.uv ? " uv" : "") + ("mark" === e2.type ? " markIt" : ""), t2.id = "it-" + e2.id, t2.dataset.id = e2.id, t2.innerHTML = qe(e2), a.appendChild(t2), "note" === e2.type) {
       const o2 = t2.querySelector(".note");
@@ -726,6 +731,7 @@ const crisBoardStorageKey=()=>"board:"+window.CRISBridge.campaignId+":"+window.C
     "scr" === e2.type && await ca(e2, t2), Ue();
   }
   async function ze() {
+    if(document.body.classList.contains('cris-loading')||window.CRIS_BOARD_LOADING?.transfers.size)window.CRIS_BOARD_LOADING?.layout(u.items);
     u.sound=crisBoardSound;
     Vt.clear(), t("#lampBtn") && t("#lampBtn").classList.toggle("off", !!u.lampOff), ko.length = 0, ro(), applySound(), a.innerHTML = "", n.innerHTML = "", Je.clear(), he(), oe();
     if(crisPersonal){for(let start=0;start<u.items.length;start+=6)await Promise.all(u.items.slice(start,start+6).map(Fe));}else for (const e2 of u.items) await Fe(e2);
@@ -5242,7 +5248,7 @@ ${(/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")}`, s2 = O(e2, 0.2 * e
     return crisLive.send(connection,message).catch(()=>{if(Ks)Ar("Falha ao sincronizar. Reconectando…");else vr("Um jogador perdeu a sincronização; aguardando reconexão.");});
   }
   function crisNewLive(role){
-    if(role==='client')crisBoot.sync?.('Conectando à mesa e preparando o quadro…');
+    if(role==='client'){crisBoot.sync?.('Conectando à mesa e preparando o quadro…');window.CRIS_BOARD_LOADING?.connect();}
     const focusRoom=window.CRISBridge.campaignId+':'+(role==='client'?Us:Os.code);if(role==='client'&&focusRoom!==crisCameraRoom){crisCameraRoom=focusRoom;crisCameraPlaced=false;crisCameraRevision=0;}
     crisLive?.stop();crisApply?.close();
     const apply=new crisLiveAPI.LiveApplyQueue((message,connection)=>{
@@ -5253,6 +5259,7 @@ ${(/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")}`, s2 = O(e2, 0.2 * e
     crisApply=apply;
     const live=new crisLiveAPI.LivePeerSession({role,campaign:window.CRISBridge.campaignId,userId:window.CRIS_IDENTITY.userId,Peer:window.Peer,options:Ys,
       legacy:role==='client'?Us==='CASO26107':Os.code==='CASO26107',
+      progress:(event,connection)=>{if(role==='client'&&crisLive===live&&live.links.has(connection))window.CRIS_BOARD_LOADING?.transport(event);},
       onControl:(message,c)=>window.CRIS_REMOTE_CINEMATICS?.packet(message,c)||false,
       onDrop:c=>window.CRIS_REMOTE_CINEMATICS?.disconnect(c),
       changed:()=>{if(crisLive===live){Os.links=live.links;Os.peer=live.peer;vr();window.CRIS_REMOTE_CINEMATICS?.refresh?.();}},
@@ -5273,7 +5280,7 @@ ${(/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")}`, s2 = O(e2, 0.2 * e
         return apply.push(message,connection,options);
       }
     });
-    crisLive=live;window.CRIS_LIVE_DIAGNOSTICS=()=>({role,ready:Os.ready,participants:live.participants(),events:live.events.slice(),transport:live.diagnostics(),connections:live.links.size,peerOpen:!!live.peer?.open,pending:live.pending?.size||0,ice:[...new Set([...live.links,...(live.pending||[])])].map(c=>({connection:c.peerConnection?.connectionState,ice:c.peerConnection?.iceConnectionState})),stats:[...live.links].map(c=>c._wire?.stats||{legacy:true})});
+    crisLive=live;window.CRIS_LIVE_DIAGNOSTICS=()=>({role,ready:Os.ready,participants:live.participants(),events:live.events.slice(),transport:live.diagnostics(),connections:live.links.size,peerOpen:!!live.peer?.open,pending:live.pending?.size||0,ice:[...new Set([...live.links,...(live.pending||[])])].map(c=>({connection:c.peerConnection?.connectionState,ice:c.peerConnection?.iceConnectionState})),loading:window.CRIS_BOARD_LOADING?.diagnostics(),stats:[...live.links].map(c=>c._wire?.stats||{legacy:true})});
     return live;
   }
   addEventListener('pagehide',()=>{crisLive?.stop();crisApply?.close();});
@@ -5365,6 +5372,7 @@ ${(/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")}`, s2 = O(e2, 0.2 * e
     n.innerHTML = "", Je.clear(), u.pins.forEach(Ne), u.strings.forEach((e2) => et(e2));
   }
   async function rr(e2) {
+    if(Ks)window.CRIS_BOARD_LOADING?.layout(e2.up||[]);
     if (Object.assign(p, e2.imgs || {}), e2.glob) {
       Object.assign(u, e2.glob), Os.sentGlob = Gs();
       try {
@@ -5390,6 +5398,7 @@ ${(/* @__PURE__ */ new Date()).toLocaleDateString("pt-BR")}`, s2 = O(e2, 0.2 * e
           for (const o4 of Object.keys(e3)) "_" === o4[0] || o4 in t2 || delete e3[o4];
           Object.assign(e3, t2), a2 && Ds.forEach((t3, o4) => e3[t3] = a2[o4]), await Fe(e3);
         } else o3 || (Ds.forEach((o4) => e3[o4] = t2[o4]), Ie(e3));
+        await window.CRIS_BOARD_LOADING?.itemDone(e3,window.CRIS_BOARD_LOADING?.itemStart(e3));
       } else u.items.push(t2), e3 = t2, await Fe(e3);
       Os.sent.set(e3.id, Hs(e3)), Os.sentPose.set(e3.id, Vs(e3));
     }

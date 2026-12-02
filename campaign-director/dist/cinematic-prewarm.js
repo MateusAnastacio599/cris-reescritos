@@ -11,7 +11,13 @@ const wait=(ms,signal)=>new Promise((resolve,reject)=>{const abort=()=>{clearTim
 // lane, hash/ACK and DataConnection as presentations; only the existing idle player may be prepared.
 export class CinematicPrewarm{
  constructor(owner,{project,validate,pace=8,concurrency=2,sendWindow=4}={}){Object.assign(this,{owner,project,validate,pace,concurrency,sendWindow});this.serial=0;this.states=new Map();this.timer=setInterval(()=>this.tick(),5000);}
- report(){const peers=this.target?[...this.owner.peers.values()].filter(p=>p.live.role==='host'&&!p.closed):[];return {sid:this.target?.sid||null,status:!peers.length?'local':peers.every(p=>this.states.get(p)?.status==='ready')?'ready':peers.some(p=>['failed','unsupported'].includes(this.states.get(p)?.status))?'failed':'preparing',cacheBytes:[...this.owner.cache.values()].reduce((n,b)=>n+b.size,0),budget:CINEMATIC_COMPOSITION_BYTES,participants:peers.map(p=>({id:p.connection._identity||p.connection.peer,name:String(p.connection._name||'Jogador').slice(0,80),status:this.states.get(p)?.status||'waiting',bytes:this.states.get(p)?.bytes||0,reusedBytes:this.states.get(p)?.reusedBytes||0,code:this.states.get(p)?.code||null,preparation:this.states.get(p)?.preparation||'cached',metrics:this.states.get(p)?.metrics||{}}))};}
+ report(){
+  const peers=this.target?[...this.owner.peers.values()].filter(p=>p.live.role==='host'&&!p.closed&&!p.connection._obs&&!p.connection._kick):[];this.expected??=new Map();
+  for(const p of peers){const id=p.connection._identity||p.connection.peer;if(this.expected.size<64||this.expected.has(id))this.expected.set(id,String(p.connection._name||'Jogador').slice(0,80));}
+  const totalBytes=this.target?.assets.reduce((n,a)=>n+a.size,0)||0;
+  const participants=this.target?[...this.expected].map(([id,name])=>{const p=peers.find(p=>(p.connection._identity||p.connection.peer)===id),e=p&&this.states.get(p);return {id,name,status:!p?'failed':e?.status||'waiting',code:!p?'receiver-disconnected':e?.code||null,bytes:e?.bytes||0,reusedBytes:e?.reusedBytes||0,totalBytes,startedAt:this.target.startedAt,preparation:e?.preparation||'cached',metrics:e?.metrics||{}};}):[];
+  return {sid:this.target?.sid||null,startedAt:this.target?.startedAt||0,status:!participants.length?'local':participants.every(p=>p.status==='ready')?'ready':participants.some(p=>['failed','unsupported'].includes(p.status))?'failed':'preparing',cacheBytes:[...this.owner.cache.values()].reduce((n,b)=>n+b.size,0),budget:CINEMATIC_COMPOSITION_BYTES,participants};
+ }
  diagnostics(){return {...this.report(),transfers:[...this.states.values()].map(e=>({bytes:e.bytes,reusedBytes:e.reusedBytes||0,queueMs:e.queueMs||0,transferMs:e.transferMs||0,transport:e.wire?.stats||null}))};}
  changed(){if(!this.owner.closed)this.owner.notify();this.owner.warmChanged?.(this.report());}
  touch(){if(this.target)this.target.expires=this.owner.now()+45000;}
@@ -21,7 +27,7 @@ export class CinematicPrewarm{
   await validateCompositionMedia(projected,media);if(JSON.stringify({item:projected,assets:Object.entries(media).map(([id,b])=>({id,type:b.type,size:b.size}))}).length>30000)throw Error('Composição acima do limite de instruções.');if(this.closed||generation!==this.serial)return false;
   this.target={sid:crypto.randomUUID(),revision:generation+1,item:projected,media,assets:Object.entries(media).map(([id,b])=>({id,type:b.type,size:b.size})),startedAt:this.owner.now(),expires:this.owner.now()+45000};this.changed();this.kick();return true;
  }
- cancel({retainPrepared=false}={}){this.serial++;this.target=null;for(const [peer,entry]of this.states){entry.controller?.abort();entry.wire?.close();entry.finish?.();clearTimeout(entry.timeout);if(!peer.closed)this.owner.control(peer,'warm-cancel',{sid:entry.sid,retainPrepared});}this.states.clear();this.changed();}
+ cancel({retainPrepared=false}={}){this.serial++;this.target=null;this.expected=new Map();for(const [peer,entry]of this.states){entry.controller?.abort();entry.wire?.close();entry.finish?.();clearTimeout(entry.timeout);if(!peer.closed)this.owner.control(peer,'warm-cancel',{sid:entry.sid,retainPrepared});}this.states.clear();this.changed();}
  interrupt(){for(const [peer,e]of this.states)if(!['ready','unsupported','failed'].includes(e.status)){e.controller.abort();e.wire?.close();e.finish?.();clearTimeout(e.timeout);this.owner.control(peer,'warm-cancel',{sid:e.sid});this.states.delete(peer);}this.changed();}
  eligible(peer){const o=this.owner;return !peer.closed&&peer.verified&&peer.connection.open&&peer.connection._syncReady!==false&&!peer.ending&&(!o.active||o.active.phase==='apresentando'&&peer.status==='apresentando');}
  kick(){
@@ -57,7 +63,7 @@ export class CinematicPrewarm{
     for(let offset=0;offset<blob.size;offset+=SLICE){
      await this.beforeChunk(peer);const slice=blob.slice(offset,offset+SLICE),bytes=new Uint8Array(await slice.arrayBuffer());
      for(let i=0;i<bytes.length;i+=24576)parts.push(bytes64(bytes.subarray(i,i+24576)));
-     await wire.send({t:'cinematic-prewarm-asset',sid:target.sid,id,type:blob.type,offset,base64:parts.join('')});parts.length=0;entry.bytes+=slice.size;
+     await wire.send({t:'cinematic-prewarm-asset',sid:target.sid,id,type:blob.type,offset,base64:parts.join('')});parts.length=0;entry.bytes+=slice.size;if(this.owner.now()-(entry.progressAt||0)>100){entry.progressAt=this.owner.now();this.changed();}
     }
    }
    if(entry.controller.signal.aborted||target!==this.target)return;entry.transferMs=this.owner.now()-begin;this.owner.control(peer,'warm-complete',{sid:target.sid});

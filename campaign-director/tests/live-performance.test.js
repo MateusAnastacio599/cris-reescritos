@@ -44,7 +44,7 @@ test('a suspended decoder is not promoted after a PWA background transition',asy
  }finally{f.close();}
 });
 test('adaptive deadline needs negotiated capability, fresh clocks and every participant ready',()=>{
- let now=1000;const r=new RemoteCinematics({Wire:null,frame:{},bridge:{},now:()=>now});try{
+ let now=1000;const r=new RemoteCinematics({Wire:null,frame:{},bridge:{},notice:0,now:()=>now});try{
  const peer={live:{role:'host'},connection:{open:false,_cinematicPerformance:1},expected:'s',ready:true,rtt:50,rttJitter:5,clockSampleAt:now};r.peers.set(peer.connection,peer);
  const run=()=>r.active={sid:'s',localReady:true,metrics:{},countdownLocal(){},startLocal:async()=>true,resolve(){}};
  let a=run();r.maybeStart();assert.equal(a.startAt-now,250);r.stop(true);

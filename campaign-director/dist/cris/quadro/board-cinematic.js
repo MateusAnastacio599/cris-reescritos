@@ -1,7 +1,7 @@
 import {CinematicFrame,CINEMATIC_FRAME_BUILD} from '../../cinematic-frame.js?v=mobilefit01-webm01';
 import {CINEMATIC_PROTOCOL_BUILD,CINEMATIC_CHANNEL,CinematicReceiver,validBoard} from '../../cinematic-protocol.js?v=directorcinematic02';
 import {CinematicPresentation,CINEMATIC_PRESENTATION_BUILD} from '../../cinematic-presentation.js?v=sessionreliability01';
-import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../../cinematic-remote.js?v=liveperformance01';
+import {RemoteCinematics,CINEMATIC_REMOTE_BUILD} from '../../cinematic-remote.js?v=liveperformance02';
 import {RemoteCinematicCache} from '../../cinematic-media-cache.js?v=directorcinematic02-webm01';
 
 export function mountBoardCinematic({userId,boardCampaignId,isMaster,archiveId,ready}){
@@ -24,7 +24,7 @@ export function mountBoardCinematic({userId,boardCampaignId,isMaster,archiveId,r
  // Local Director commands are accepted only by the authenticated master.
  if(isMaster&&globalThis.BroadcastChannel){
   channel=new BroadcastChannel(CINEMATIC_CHANNEL);
-  remote.warmChanged=report=>{if(receiver?.warm)receiver.reply(receiver.warm,{type:'warm-status',status:report.status,participants:report.participants});window.CRIS_ROOM_CONTROLS?.coordination?.();};
+  remote.warmChanged=report=>{if(receiver?.warm)receiver.reply(receiver.warm,{type:'warm-status',startedAt:report.startedAt,status:report.status,participants:report.participants});window.CRIS_ROOM_CONTROLS?.coordination?.();};
   receiver=new CinematicReceiver({onPrewarm:message=>remote.prewarm.set(message.item,message.image,{authorized:message.authorized}),onWarmCancel:()=>remote.prewarm.cancel(),onWarmPing:()=>remote.prewarm.touch(),coordinate:async({item,asset,prepare,start,signal})=>{remote.trace(null,'director-start-request');const run=await remote.present(item,asset,{prepareLocal:async()=>{await presentation.begin({frame,signal,host:true});const prepared=await prepare();if(!signal.aborted&&remote.active)Object.assign(remote.active.metrics,frame.metrics||{});return prepared;},countdownLocal:delay=>presentation.countdown(delay),startLocal:offset=>presentation.start(()=>start(offset),{signal})});return await run?.begun;},onAutoEnd:()=>remote.waitForCompletion(),scope,boardId:crypto.randomUUID(),frame,ready,priority:()=>{const d=window.CRIS_LIVE_DIAGNOSTICS?.();return d?.role==='host'&&d.peerOpen?(d.connections?3:2):document.visibilityState==='visible'?1:0;},send:message=>channel.postMessage(message),onPresentation:event=>{
    if(event.type==='stop'){remote.trace(null,'director-stop-'+(event.reason||'manual'));remote.stop(event.immediate);void presentation.end();}
   }});

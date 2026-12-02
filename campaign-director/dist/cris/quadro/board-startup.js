@@ -32,12 +32,12 @@ function listen(enabled){
  paper[method]('pointerdown',stamp);paper[method]('keydown',stamp);retry[method]('click',reload);wait[method]('click',keepWaiting);
 }
 function ready(){
- if(!pending||disposed)return;pending=false;clearTimeout(timer);listen(false);stampsClear();
+ if(!pending||disposed)return;if(window.CRIS_BOARD_LOADING?.pending())return;pending=false;clearTimeout(timer);listen(false);stampsClear();
  document.body.classList.remove('cris-loading');loading.dataset.slow='false';
 }
 function sync(message='Recebendo o quadro da mesa…'){
  if(disposed)return;pending=true;clearTimeout(timer);actions.hidden=true;loading.dataset.slow='false';stampsClear();listen(true);
- document.body.classList.add('cris-loading');stage(message,'sync');
+ loading.dataset.compact='false';document.body.classList.add('cris-loading');stage(message,'sync');
  timer=setTimeout(()=>fail('A mesa ainda está sendo recebida. Você pode aguardar ou tentar novamente.'),20000);
 }
 function dispose(){disposed=true;pending=false;clearTimeout(timer);listen(false);stampsClear();window.removeEventListener('pagehide',pagehide);window.removeEventListener('pageshow',pageshow);}
@@ -45,4 +45,6 @@ stage('Abrindo quadro…','table');listen(true);timer=setTimeout(()=>fail('O qua
 function pagehide(event){if(event.persisted){clearTimeout(timer);listen(false);stampsClear();}else dispose();}
 function pageshow(event){if(event.persisted&&pending&&!disposed)sync(status.textContent);}
 window.addEventListener('pagehide',pagehide);window.addEventListener('pageshow',pageshow);
-window.CRIS_BOARD_BOOT={stage,fail,ready,sync,dispose};
+function progress(value,total,label){const bar=loading.querySelector('progress');if(!bar)return;if(Number.isFinite(value)&&Number.isFinite(total)&&total>0){bar.max=total;bar.value=value;bar.setAttribute('aria-label',label||'Recebimento do quadro');}else bar.removeAttribute('value');}
+function minimize(){if(pending)loading.dataset.compact='true';}
+window.CRIS_BOARD_BOOT={stage,fail,ready,sync,dispose,progress,minimize};
