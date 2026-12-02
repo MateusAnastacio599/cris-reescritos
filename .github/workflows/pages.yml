@@ -32,6 +32,9 @@ jobs:
       - name: Conferir arquivos, rotas e integridade do pacote
         run: node campaign-director/scripts/verify-pages-artifact.mjs
 
+      - name: Validar todas as referencias locais de HTML CSS JS e PWA
+        run: node campaign-director/scripts/audit-pages-links.mjs
+
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
