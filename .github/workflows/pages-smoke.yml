@@ -9,6 +9,7 @@ on:
       - ".github/workflows/pages-smoke.yml"
       - "campaign-director/scripts/build-pages-artifact.mjs"
       - "campaign-director/scripts/verify-pages-artifact.mjs"
+      - "campaign-director/scripts/audit-pages-links.mjs"
       - "campaign-director/tests/pages-artifact.test.js"
   workflow_dispatch:
 
@@ -29,6 +30,7 @@ jobs:
         run: |
           node campaign-director/scripts/build-pages-artifact.mjs
           node campaign-director/scripts/verify-pages-artifact.mjs
+          node campaign-director/scripts/audit-pages-links.mjs
       - name: Conferir aplicacao sem publicar
         run: |
           npm --prefix campaign-director ci
