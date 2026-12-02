@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {readFileSync} from 'node:fs';
 import {prepareCharacter,attachExperience,chooseRules,configureRules,experience,RULESETS,seedAbilities,validateCharacter,setInitialResources,budgets,tier,advanceCharacter} from '../../quadro/sheet-rules.js';
-import {SheetRepository,SheetConflict,SheetDraftJournal} from '../../quadro/sheet-store.js';
+import {SheetRepository,SheetConflict,SheetDraftJournal,makeSheetId} from '../../quadro/sheet-store.js';
 import {mountSheetExperience,characterCard,portraitFromFile} from '../../quadro/sheet-experience.js';
 const fresh=()=>{let s=chooseRules(attachExperience(null),'le-aprimorado-v1');Object.assign(s,{name:'Agente de teste',occupation:'Cientista',profile:'executor'});s.sheetExperience.vocationId='cientista';s.sheetExperience.creation=true;s.attributes.fisico='d8';s.attributes.mente='d8';return setInitialResources(seedAbilities(s));};
 const context={userId:'qa',campaignId:'case'};
@@ -34,3 +34,23 @@ test('offline cloud saves retain the in-memory draft and a recoverable private l
 test('initial powers include concrete adopted costs and effects without mixing the two document variants',()=>{const b=fresh();assert.match(b.abilities.find(a=>a.id==='vocation-cientista').description,/2 PD.*d4/);assert.match(b.abilities.find(a=>a.id==='profile-executor').description,/ação extra/);const a=seedAbilities({...chooseRules(attachExperience(null),'teorias-adaptado-v1'),profile:'analista'});assert.equal(a.abilities[0].name,'Avaliação');assert.match(a.abilities[0].description,/2 marcadores/);assert.equal(a.abilities[0].provenance,'speculative');});
 
 test('deletion backup is verified, remains private to its account and survives clearing the active draft',()=>{const storage=new JSDOM('',{url:'https://qa.test'}).window.localStorage,journal=new SheetDraftJournal(storage,context);journal.save(fresh(),2,3);const key=journal.backup(fresh(),2);journal.clear();assert.ok(storage.getItem(key));assert.equal(journal.read().kind,'deletion-backup');assert.equal(new SheetDraftJournal(storage,{...context,userId:'other'}).read(),null);});
+
+test('UUID de ficha funciona em HTTP LAN sem randomUUID usando getRandomValues criptografico',()=>{
+ let calls=0;
+ const provider={getRandomValues(bytes){calls++;for(let i=0;i<bytes.length;i++)bytes[i]=(i+calls)&255;return bytes;}};
+ const first=makeSheetId(provider),second=makeSheetId(provider);
+ assert.match(first,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+ assert.notEqual(first,second);
+ assert.equal(calls,2);
+ assert.equal(makeSheetId({randomUUID:()=> 'secure-id'}),'secure-id');
+ assert.throws(()=>makeSheetId({}),/identificador seguro/);
+});
+test('as tres distribuicoes da ficha utilizam gerador compativel com HTTP LAN',()=>{
+ for(const relative of ['../../quadro/','../integration-main/quadro/','../dist/cris/quadro/']){
+  for(const name of ['sheet-store.js','sheet-rules.js','sheet-experience.js']){
+   const contents=readFileSync(new URL(relative+name,import.meta.url),'utf8');
+   assert.doesNotMatch(contents,/crypto\.randomUUID\(\)/,relative+name);
+   assert.match(contents,/makeSheetId/,relative+name);
+  }
+ }
+});
