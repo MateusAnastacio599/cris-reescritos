@@ -35,3 +35,10 @@ jobs:
           npm --prefix campaign-director run check
           npm --prefix campaign-director test
           node campaign-director/scripts/check-integration.mjs
+      - name: Guardar pacote validado para conferencia manual (sem publicar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cris-pages-candidate
+          path: build/pages/
+          if-no-files-found: error
+          retention-days: 3
