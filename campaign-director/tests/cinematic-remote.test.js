@@ -12,7 +12,7 @@ async function fixture({delay=0,drop=()=>false}={}){
  let publicKey;const packets=[],frames=[],states=[];
  const frame={async show(asset,value,end){frames.push({asset,item:value,end});return true;},async clear(){return true;},seek(time){this.time=time;}};
  const bridge={registerLiveHost:async(room,key)=>publicKey=key,liveHostKey:async()=>publicKey};
- const host=new RemoteCinematics({Wire:LiveWire,frame:{},bridge,lead:150,changed:s=>states.push(s)}),client=new RemoteCinematics({Wire:LiveWire,frame,bridge});
+ const host=new RemoteCinematics({Wire:LiveWire,frame:{},bridge,lead:150,notice:0,changed:s=>states.push(s)}),client=new RemoteCinematics({Wire:LiveWire,frame,bridge});
  await host.prepareHost('ROOMONE');
  const a={open:true,_session:'network-session',_name:'Jogador',send:m=>{packets.push(m);if(!drop(m,'host'))setTimeout(()=>client.packet(structuredClone(m),b),delay);}},b={open:true,_session:'network-session',send:m=>{packets.push(m);if(!drop(m,'client'))setTimeout(()=>host.packet(structuredClone(m),a),delay);}};
  host.bind(a,{role:'host',campaign:'case',code:'ROOMONE'});client.bind(b,{role:'client',campaign:'case',code:'ROOMONE'});

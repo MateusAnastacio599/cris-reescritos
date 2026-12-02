@@ -1,0 +1,24 @@
+// Disposable accounts and transport; never deploy. Real application, Wire and renderer.
+import {spawnSync} from 'node:child_process';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+const dest=resolve(process.argv[2]||'');if(!process.argv[2])throw Error('New destination required');
+const r=spawnSync(process.execPath,[new URL('./director-prewarm-demo.mjs',import.meta.url).pathname,dest],{encoding:'utf8'});if(r.status)throw Error(r.stderr);
+const web=join(dest,'public'),app=join(web,'campaign-director/dist/app.js');let source=readFileSync(app,'utf8');
+source=source.replace('for(const [i,s]of qaScenes.entries())',`qaScenes[0].cinematic.remotePrewarmIds=[qaOne.id];
+import {sceneCinematicCue as qaCue} from './cinematic-cues.js';
+for(const s of qaScenes){const block=qaCue(s,s.cinematic.items[0]);s.qaBlock=block;}
+for(const [i,s]of qaScenes.entries())`);
+source=source.replace("state.campaigns[0].pages=[",`for(const s of qaScenes){s.blocks=[{type:'paragraph',text:s.markdown},s.qaBlock];delete s.qaBlock;}
+state.campaigns[0].pages=[`);writeFileSync(app,source);
+writeFileSync(join(web,'performance-02.html'),`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>LIVE-PERFORMANCE-02 · ensaio</title><style>body{margin:0;background:#17141c;color:#eee;font:14px system-ui}nav{display:flex;flex-wrap:wrap;gap:8px;padding:8px;align-items:center}button,select{padding:8px}iframe{border:0;display:block;width:1280px;height:900px}iframe[hidden]{display:block;position:absolute;left:-20000px;top:100px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px}#player,#player2{width:390px;height:844px}</style><nav><b>Ensaio fictício · Wire e renderer reais · rede simulada</b><button id="connect">Conectar dois jogadores</button><select id="view"><option value="director">Director</option><option value="master">Quadro mestre</option><option value="player">Jogador 1</option><option value="player2">Jogador 2 (rede lenta)</option></select><select id="viewport"><option value="1280">Director desktop</option><option value="390">Director mobile 390</option></select><button id="image">Adicionar imagem pesada</button><button id="batch">Adicionar três imagens</button><button id="simple">Cinematic imagem</button><button id="webm">Cinematic WebM</button><button id="stop">Encerrar</button><button id="drop">Desconectar jogador 2</button><button id="reopen">Reconectar jogador 2</button><button id="report">Medir estados</button></nav><iframe id="director" title="Director"></iframe><iframe id="master" title="Mestre" hidden></iframe><iframe id="player" title="Jogador 1" hidden></iframe><iframe id="player2" title="Jogador 2" hidden></iframe><pre id="reportText"></pre><script type="module">
+const $=s=>document.querySelector(s),key=new URLSearchParams(location.search).get('case')||'ux02-'+Date.now(),base='quadro/?case='+key+'&transport=simulated&visual=1',sleep=ms=>new Promise(r=>setTimeout(r,ms)),until=async f=>{for(let i=0;i<400;i++){if(f())return;await sleep(30)}throw Error('QA timeout')};
+$('#director').src='campaign-director/dist/?case='+key;$('#master').src=base;$('#player').src=base+'&user=one-'+key;$('#player2').src=base+'&user=two-'+key+'&slow=1';
+const master=$('#master').contentWindow,players=[$('#player').contentWindow,$('#player2').contentWindow];
+$('#connect').onclick=async()=>{await until(()=>master.document.querySelector('#masterStart')&&players.every(p=>p.document.querySelector('#vwGo')));master.document.querySelector('#masterStart').click();await until(()=>master.document.querySelector('#shCodeB')?.textContent.length>6);for(const p of players){p.document.querySelector('#vwRoom').value=master.document.querySelector('#shCodeB').textContent;p.document.querySelector('#vwGo').click();}};
+$('#viewport').onchange=e=>{$('#director').style.width=e.target.value+'px';};
+$('#view').onchange=e=>{for(const id of ['director','master','player','player2'])$('#'+id).hidden=id!==e.target.value;};
+const action=id=>master.document.querySelector('#'+id)?.click();$('#image').onclick=()=>action('qaImage');$('#batch').onclick=async()=>{for(let i=0;i<3;i++){action('qaImage');await sleep(1300)}};$('#simple').onclick=()=>action('qaCinematic');$('#webm').onclick=()=>action('qaComplex');$('#stop').onclick=()=>action('qaCinematicStop');$('#drop').onclick=()=>players[1].LIVE_QA?.drop();$('#reopen').onclick=()=>$('#player2').src=base+'&user=two-'+key+'&slow=1';
+$('#report').onclick=()=>$('#reportText').textContent=JSON.stringify({kind:'real-browser-simulated-transport',master:master.CRIS_LIVE_DIAGNOSTICS?.(),cinematic:master.CRIS_REMOTE_CINEMATICS?.diagnostics?.(),players:players.map(p=>({board:p.CRIS_LIVE_DIAGNOSTICS?.(),cinematic:p.CRIS_REMOTE_CINEMATICS?.diagnostics?.(),images:p.document.querySelectorAll('#items img.main').length,placeholders:p.document.querySelectorAll('[data-loading-item]').length}))},null,2);
+</script></html>`);
+console.log(dest);

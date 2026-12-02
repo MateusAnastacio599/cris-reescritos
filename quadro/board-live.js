@@ -35,10 +35,18 @@ export function storedRoom(storage,campaign,fresh=false){const key='cris:live:ro
 export async function digest(text){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');}
 export const validAsset=value=>typeof value==='string'&&value.length<=LIVE_LIMITS.asset&&/^data:(?:image\/(?:png|jpeg|webp|gif)|audio\/[a-zA-Z0-9.+-]+);base64,[A-Za-z0-9+/=]+$/.test(value);
 const ephemeral=new Set(['cur','fx','pose']);
+// Hints are visual only; never passed to the board state/apply queue.
+export function boardLoadingNotice(message){
+ let items;if(message.t==='full'){try{items=publicBoard(JSON.parse(message.s)).items;}catch{return null;}}else if(message.t==='ops')items=publicBoard({items:message.up||[],pins:[],strings:[]}).items;else return null;
+ const visible=items.filter(i=>!i.hid),images=visible.filter(i=>i.type==='img'&&clean(i.id));let previewBudget=8192;
+ const rows=images.slice(0,80).map(i=>{const row={id:i.id,x:Number.isFinite(i.x)?Math.max(-1e7,Math.min(1e7,i.x)):0,y:Number.isFinite(i.y)?Math.max(-1e7,Math.min(1e7,i.y)):0,w:Number.isFinite(i.w)?Math.max(24,Math.min(4096,i.w)):260,aspect:Number.isFinite(i.aspect)?Math.max(.05,Math.min(10,i.aspect)):.7,rot:Number.isFinite(i.rot)?Math.max(-360,Math.min(360,i.rot)):0,scale:Number.isFinite(i.scale)?Math.max(.01,Math.min(20,i.scale)):1};const preview=i.previewId&&message.imgs?.[i.previewId];if(typeof preview==='string'&&preview.length<=previewBudget&&/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(preview)){row.preview=preview;previewBudget-=preview.length;}return row;});return {full:message.t==='full',count:visible.length,items:rows};
+}
+export function validLoadingNotice(n){return !!n&&typeof n.full==='boolean'&&Number.isInteger(n.count)&&n.count>=0&&n.count<=100000&&Array.isArray(n.items)&&n.items.length<=80&&JSON.stringify(n).length<=32768&&n.items.every(i=>i&&typeof i==='object'&&clean(i.id)&&['x','y','w','aspect','rot','scale'].every(k=>Number.isFinite(i[k]))&&Math.abs(i.x)<=1e7&&Math.abs(i.y)<=1e7&&i.w>=24&&i.w<=4096&&i.aspect>=.05&&i.aspect<=10&&Math.abs(i.rot)<=360&&i.scale>=.01&&i.scale<=20&&(i.preview===undefined||typeof i.preview==='string'&&i.preview.length<=8192&&/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(i.preview)));}
 export class LiveWire{
- constructor({connection,scope,session,receive,known=new Map(),remoteAssets={},log=()=>{},fail=()=>{},limits=LIVE_LIMITS,priority=false,now=()=>performance.now(),sendWindow=1,beforeChunk=null}){
-  Object.assign(this,{connection,scope,session,receive,known,log,fail,limits,priority,now,beforeChunk});this.sendWindow=Math.max(1,Math.min(4,Number.isInteger(sendWindow)?sendWindow:1));this.inFlight=new Map();this.remoteAssets=new Map(Object.entries(remoteAssets).slice(0,1000));this.queue=[];this.serial=0;this.received=0;this.closed=false;this.inbound=Promise.resolve();this.inboundCount=0;this.bufferedChars=0;this.transients=new Map();this.deferred=new Map();this.replay=new Map();this.transientSequence=0;this.lastTransient=0;this.stats={packets:0,bytes:0,assets:0,reused:0,retries:0,ackMs:0,maxAckMs:0,hashMs:0,maxQueue:0,maxBufferedChars:0,lastTransferMs:0,transientSent:0,transientReceived:0,transientDropped:0,maxInFlight:0,queueMs:0,serializationMs:0,beforeChunkMs:0,ackTotalMs:0};
+ constructor({connection,scope,session,receive,known=new Map(),remoteAssets={},log=()=>{},fail=()=>{},limits=LIVE_LIMITS,priority=false,now=()=>performance.now(),sendWindow=1,beforeChunk=null,progress=()=>{},sendNotices=false,acceptNotices=false}){
+  Object.assign(this,{connection,scope,session,receive,known,log,fail,limits,priority,now,beforeChunk,progress,sendNotices,acceptNotices});this.sendWindow=Math.max(1,Math.min(4,Number.isInteger(sendWindow)?sendWindow:1));this.inFlight=new Map();this.remoteAssets=new Map(Object.entries(remoteAssets).slice(0,1000));this.queue=[];this.serial=0;this.received=0;this.closed=false;this.inbound=Promise.resolve();this.inboundCount=0;this.bufferedChars=0;this.transients=new Map();this.deferred=new Map();this.replay=new Map();this.transientSequence=0;this.lastTransient=0;this.stats={packets:0,bytes:0,assets:0,reused:0,retries:0,ackMs:0,maxAckMs:0,hashMs:0,maxQueue:0,maxBufferedChars:0,lastTransferMs:0,transientSent:0,transientReceived:0,transientDropped:0,maxInFlight:0,queueMs:0,serializationMs:0,beforeChunkMs:0,ackTotalMs:0};
  }
+ emitProgress(event){try{this.progress(event);}catch{}}
  raw(message){if(this.closed||!this.connection.open)throw Error('Conexão encerrada');this.connection.send({...message,live:2,scope:this.scope,session:this.session});}
  send(message){
   if(this.closed)return Promise.reject(Error('Conexão encerrada'));
@@ -62,7 +70,7 @@ export class LiveWire{
   try{while(this.queue.length&&!this.closed){
    const entry=this.queue.shift();this.current=entry;const started=this.now();this.stats.queueMs+=started-(entry.enqueuedAt??started);
    try{
-    const message={...entry.message},imgs={},hashes=new Map();
+    const message={...entry.message},imgs={},hashes=new Map();if(this.sendNotices){const notice=boardLoadingNotice(message);if(notice)this.raw({kind:'notice',id:entry.id,notice});}
     for(const [id,data] of Object.entries(message.imgs||{})){
      if(!clean(id)||!validAsset(data))throw Error('Arquivo inválido ou acima do limite');
      const begin=this.now(),hash=await digest(data);this.stats.hashMs+=this.now()-begin;hashes.set(id,hash);
@@ -93,6 +101,7 @@ export class LiveWire{
  });}
  handle(packet){
   if(this.closed||packet?.live!==2||packet.scope!==this.scope||packet.session!==this.session)return false;
+  if(packet.kind==='notice'){if(this.acceptNotices&&packet.id===this.received+1&&validLoadingNotice(packet.notice))this.emitProgress({phase:'notice',id:packet.id,notice:packet.notice});return true;}
   if(packet.kind==='transient'&&this.priority){this.acceptTransient(packet);return true;}
   if(packet.kind==='ack'){this.inFlight.get(packet.id+':'+packet.index)?.resolve();return true;}
   if(packet.kind==='nack'){this.abort(Error('Quadro recusou a sincronização'));return true;}
@@ -110,13 +119,13 @@ export class LiveWire{
   const a=this.assembly;if(a.id!==id||a.total!==total||a.hash!==hash||a.length!==length)throw Error('Transferência inconsistente');
   if(index>a.chunks.length)throw Error('Fragmento fora de ordem');
   if(index<a.chunks.length){if(a.chunks[index]!==data)throw Error('Fragmento divergente');this.raw({kind:'ack',id,index});return;}
-  a.chunks.push(data);a.size+=data.length;
+  a.chunks.push(data);a.size+=data.length;this.emitProgress({phase:'receiving',id,loaded:a.size,total:length});
   if(index===total-1){
-   const text=a.chunks.join('');if(a.size!==length||await digest(text)!==hash)throw Error('Integridade do snapshot inválida');
+   this.emitProgress({phase:'validating',id,loaded:a.size,total:length});const text=a.chunks.join('');if(a.size!==length||await digest(text)!==hash)throw Error('Integridade do snapshot inválida');
    const message=JSON.parse(text);if(!message||typeof message!=='object'||typeof message.t!=='string')throw Error('Mensagem inválida');
    for(const [key,value] of Object.entries(message.imgs||{}))if(!clean(key)||!validAsset(value))throw Error('Mídia inválida');
-   if(this.closed)return;this.applying=true;try{await this.receive(message);}finally{this.applying=false;}if(this.closed)return;
-   this.received=id;this.assembly=null;this.flushDeferred(id);if(this.closed)return;
+   if(this.closed)return;this.emitProgress({phase:'applying',id,messageType:message.t,loaded:a.size,total:length});this.applying=true;try{await this.receive(message);}finally{this.applying=false;}if(this.closed)return;
+   this.received=id;this.assembly=null;this.emitProgress({phase:'ready',id,messageType:message.t,loaded:length,total:length});this.flushDeferred(id);if(this.closed)return;
    for(const [key,value] of Object.entries(message.imgs||{})){const hash=await digest(value);if(this.closed)return;this.known.set(key,hash);}
    if(message.t==='full'||Object.keys(message.imgs||{}).length)this.log(message.t==='full'?'snapshot-received':'image-received');
   }
@@ -186,7 +195,7 @@ export class LiveWire{
   for(const [key,entry] of this.replay){if(entry.after>=id)this.dispatchTransient(entry.message);if(entry.after<=id)this.replay.delete(key);}
   for(const message of this.deferred.values())this.dispatchTransient(message);this.deferred.clear();
  }
- abort(error){if(this.closed)return;this.log('sync-failed');try{this.raw({kind:'nack'});}catch{}this.close();this.fail(error);}
+ abort(error){if(this.closed)return;this.emitProgress({phase:'failed',id:this.assembly?.id||null});this.log('sync-failed');try{this.raw({kind:'nack'});}catch{}this.close();this.fail(error);}
  close(){if(this.closed)return;this.closed=true;clearTimeout(this.transientTimer);this.transients.clear();this.deferred.clear();this.replay.clear();for(const ack of this.inFlight.values())ack.reject(Error('Conexão encerrada'));this.inFlight.clear();this.current?.reject(Error('Conexão encerrada'));for(const entry of this.queue)entry.reject(Error('Conexão encerrada'));this.queue=[];this.assembly=null;this.bufferedChars=0;}
 }
 
@@ -220,9 +229,9 @@ export class LiveApplyQueue{
 export const liveLinkOnline=c=>!!c.open&&!!(c._legacy||c._syncReady)&&!['disconnected','failed','closed'].includes(c.peerConnection?.iceConnectionState)&&(!c.dataChannel||c.dataChannel.readyState==='open');
 
 export class LivePeerSession{
- constructor({role,campaign,userId,tabId=crypto.randomUUID(),Peer,options=()=>({}),onReady=()=>{},onData=()=>{},onLost=()=>{},status=()=>{},changed=()=>{},now=Date.now,legacy=false,onControl=()=>false,onDrop=()=>{}}){
+ constructor({role,campaign,userId,tabId=crypto.randomUUID(),Peer,options=()=>({}),onReady=()=>{},onData=()=>{},onLost=()=>{},status=()=>{},changed=()=>{},now=Date.now,legacy=false,onControl=()=>false,onDrop=()=>{},progress=()=>{}}){
   if(!clean(campaign)||!clean(userId))throw Error('Campanha ou identidade indisponível');
-  Object.assign(this,{role,campaign,userId,tabId,Peer,options,onReady,onData,onLost,status,changed,now,legacy,onControl,onDrop});
+  Object.assign(this,{role,campaign,userId,tabId,Peer,options,onReady,onData,onLost,status,changed,now,legacy,onControl,onDrop,progress});
   this.links=new Set();this.generation=0;this.known=new Map();this.events=[];this.retries=0;this.traces=[];
  }
  log(event,details){this.events.push({at:new Date(this.now()).toISOString(),event,...(details?{stage:liveConnectionStage({...details,peerOpen:!!this.peer?.open,peerError:this.peerError}),elapsedMs:details.elapsedMs,connection:details.connection,ice:details.ice,gathering:details.gathering,signaling:details.signaling,channelState:details.channelState,configuration:details.configuration,remoteCandidates:details.remoteCandidates,localSdpCandidates:details.localSdpCandidates,remoteSdpCandidates:details.remoteSdpCandidates,statsLocalCandidates:details.statsLocalCandidates,statsRemoteCandidates:details.statsRemoteCandidates,candidateEvents:details.candidateEvents,emptyCandidateEvents:details.emptyCandidateEvents,errorType:details.errorType,localDescription:details.localDescription,remoteDescription:details.remoteDescription,candidates:details.candidates,iceErrorCodes:details.iceErrorCodes}: {})});if(this.events.length>120)this.events.shift();}
@@ -242,7 +251,7 @@ export class LivePeerSession{
  }
  dial(){
   if(this.role!=='client'||!this.peer?.open||this.dialing||this.links.size)return;
-  const connection=this.peer.connect('qimesa-'+this.code,{reliable:true,serialization:'json',metadata:{live:2,wire:3,campaign:this.campaign,room:this.code,userId:this.userId,tabId:this.tabId,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1,assets:Object.fromEntries(this.known)}});
+  const connection=this.peer.connect('qimesa-'+this.code,{reliable:true,serialization:'json',metadata:{live:2,wire:3,campaign:this.campaign,room:this.code,userId:this.userId,tabId:this.tabId,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1,loadingFeedback:1,assets:Object.fromEntries(this.known)}});
   this.dialing=connection;this.attach(connection,this.generation);
  }
  attach(c,generation){
@@ -259,14 +268,14 @@ export class LivePeerSession{
     const modern=m?.live===2&&m.campaign===this.campaign&&m.room===this.code&&clean(m.userId)&&clean(m.tabId);
     if(!modern&&!this.legacy){this.drop(c,'scope-rejected');return;}
     if(m?.live===2&&!modern){this.drop(c,'scope-rejected');return;}
-    c._syncReady=false;c._cinematicVersion=m?.cinematic||1;c._cinematicBuild=m?.cinematicBuild;c._cinematicPrewarm=m?.cinematicPrewarm===1;c._cinematicPerformance=m?.cinematicPerformance;c._identity=modern?m.userId:'legacy:'+c.peer;c._legacy=!modern;
+    c._syncReady=false;c._cinematicVersion=m?.cinematic||1;c._cinematicBuild=m?.cinematicBuild;c._cinematicPrewarm=m?.cinematicPrewarm===1;c._cinematicPerformance=m?.cinematicPerformance;c._loadingFeedback=m?.loadingFeedback===1;c._identity=modern?m.userId:'legacy:'+c.peer;c._legacy=!modern;
     // Keep the active logical session; a second tab must not trigger takeover/retry ping-pong.
     if(modern&&[...this.links].some(old=>old._identity===c._identity)){
      c.send({live:'busy',campaign:this.campaign,room:this.code,tabId:m.tabId});
      c._openTimer=setTimeout(()=>this.drop(c,'duplicate-tab'),10000);this.log('duplicate-tab');return;
     }
     this.links.add(c);this.pending.delete(c);
-    if(modern){c._session=crypto.randomUUID();c._wireVersion=m.wire===3?3:2;this.wire(c,m.assets);c.send({live:'welcome',campaign:this.campaign,room:this.code,session:c._session,wire:c._wireVersion,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1});}
+    if(modern){c._session=crypto.randomUUID();c._wireVersion=m.wire===3?3:2;this.wire(c,m.assets);c.send({live:'welcome',campaign:this.campaign,room:this.code,session:c._session,wire:c._wireVersion,cinematic:4,cinematicBuild:LIVE_BUILD,cinematicPrewarm:1,cinematicPerformance:1,loadingFeedback:1});}
     this.log('connection-open');this.changed();this.onReady(c);
    }
   });
@@ -276,7 +285,7 @@ export class LivePeerSession{
    if(message?.live==='busy'&&this.role==='client'&&this.dialing===c&&message.campaign===this.campaign&&message.room===this.code&&message.tabId===this.tabId){this.stop();this.peerError='duplicate-tab';this.status('Esta conta já está na mesa em outra aba. Feche a outra aba e use Reconectar para continuar aqui.');return;}
    if(message?.live==='welcome'&&this.role==='client'&&this.dialing===c){
     if(message.campaign!==this.campaign||message.room!==this.code||!clean(message.session)){this.drop(c,'scope-rejected');return;}
-    c._syncReady=false;c._cinematicVersion=message.cinematic||1;c._cinematicBuild=message.cinematicBuild;c._cinematicPrewarm=message.cinematicPrewarm===1;c._cinematicPerformance=message.cinematicPerformance;c._session=message.session;c._identity='host';c._wireVersion=message.wire===3?3:2;this.wire(c);this.links.add(c);this.pending.delete(c);this.dialing=null;clearTimeout(c._openTimer);this.log('connection-open');this.changed();this.onReady(c);return;
+    c._syncReady=false;c._cinematicVersion=message.cinematic||1;c._cinematicBuild=message.cinematicBuild;c._cinematicPrewarm=message.cinematicPrewarm===1;c._cinematicPerformance=message.cinematicPerformance;c._loadingFeedback=message.loadingFeedback===1;c._session=message.session;c._identity='host';c._wireVersion=message.wire===3?3:2;this.wire(c);this.links.add(c);this.pending.delete(c);this.dialing=null;clearTimeout(c._openTimer);this.log('connection-open');this.changed();this.onReady(c);return;
    }
    if(message?.live==='ping'){if(c._session&&c._session===message.session){c._lastSeen=this.now();c.send({live:'pong',session:c._session});}return;}
    if(message?.live==='pong'){if(c._session&&c._session===message.session)c._lastSeen=this.now();return;}
@@ -291,7 +300,7 @@ export class LivePeerSession{
   c.on('close',()=>{if(valid())this.drop(c,'connection-closed');});c.on('error',()=>{if(valid())this.drop(c,'connection-error');});
  }
  wire(c,remoteAssets){c._wire=new LiveWire({connection:c,scope:this.campaign+':'+this.code,session:c._session,known:this.known,remoteAssets,
-  sendWindow:c._cinematicPerformance===1?4:1,priority:c._wireVersion===3,receive:async(message,options)=>{if(!this.links.has(c)||c._closed)return;await this.onData(message,c,options);if(message.t==='full'&&this.role==='client'){c._syncReady=true;this.changed();}},log:event=>this.log(event),fail:()=>this.drop(c,'sync-failed')});}
+  sendNotices:this.role==='host'&&c._loadingFeedback,acceptNotices:this.role==='client'&&c._loadingFeedback,progress:event=>this.progress(event,c),sendWindow:c._cinematicPerformance===1?4:1,priority:c._wireVersion===3,receive:async(message,options)=>{if(!this.links.has(c)||c._closed)return;await this.onData(message,c,options);if(message.t==='full'&&this.role==='client'){c._syncReady=true;this.changed();}},log:event=>this.log(event),fail:()=>this.drop(c,'sync-failed')});}
  send(c,message){if(!this.links.has(c)||!c.open)return Promise.resolve(false);if(c._wire)return c._wire.send(message).then(result=>{if(message.t==='full'&&this.role==='host'&&!c._closed){c._syncReady=true;this.changed();}return result;});try{if(JSON.stringify(message).length>LIVE_LIMITS.packet)throw Error('Snapshot muito grande para cliente antigo');c.send(message);return Promise.resolve(true);}catch(error){this.drop(c,'send-failed');return Promise.reject(error);}}
  drop(c,reason){
   if(c._closed)return;const owned=this.links.has(c)||this.pending?.has(c)||this.dialing===c;c._closed=true;clearTimeout(c._openTimer);if(c._trace){const trace=c._trace.read();this.traces.push({...trace,reason,stage:liveConnectionStage({...trace,peerOpen:!!this.peer?.open,peerError:this.peerError,protocolFailed:reason==='sync-failed'})});if(this.traces.length>8)this.traces.shift();c._trace.close();}c._wire?.close();this.links.delete(c);this.pending?.delete(c);if(this.dialing===c)this.dialing=null;try{c.close();}catch{}

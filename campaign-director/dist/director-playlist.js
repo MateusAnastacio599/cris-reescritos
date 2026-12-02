@@ -18,12 +18,12 @@ export class DirectorPlaylist{
  constructor({state,engine,scene,openSpotify}){Object.assign(this,{state,engine,scene,openSpotify});this.view='scene';this.selection='auto';this.cache=new Map();this.generation=0;this.limit=50;this.term='';}
  mount(root){
   this.root=root;this.context=null;this.generation++;
-  root.querySelectorAll('[data-director-tab]').forEach(b=>{b.onclick=()=>this.show(b.dataset.directorTab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const view=e.key==='Home'?'scene':e.key==='End'?'tracks':this.view==='scene'?'tracks':'scene';this.show(view);root.querySelector(`[data-director-tab="${view}"]`).focus();};});
+  root.querySelectorAll('[data-director-tab]').forEach(b=>{b.onclick=()=>this.show(b.dataset.directorTab);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...root.querySelectorAll('[data-director-tab]')].map(b=>b.dataset.directorTab),i=tabs.indexOf(this.view),view=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];this.show(view);root.querySelector(`[data-director-tab="${view}"]`).focus();};});
   this.show(this.view);this.root.scrollTop=0;
  }
  showCurrent(){this.selection='auto';this.term='';this.limit=50;this.show('tracks');}
  show(view){this.view=view;this.root.scrollTop=0;for(const b of this.root.querySelectorAll('[data-director-tab]')){const active=b.dataset.directorTab===view;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;}
-  this.root.querySelector('#directorScenePane').hidden=view!=='scene';this.root.querySelector('#directorTrackPane').hidden=view!=='tracks';if(view==='tracks')this.load();
+  this.root.querySelector('#directorScenePane').hidden=view!=='scene';this.root.querySelector('#directorTrackPane').hidden=view!=='tracks';const cinematic=this.root.querySelector('#directorCinematicPane');if(cinematic)cinematic.hidden=view!=='cinematic';if(view==='tracks')this.load();
  }
  async load(force=false){
   if(this.authGeneration!==this.engine.spotify.auth.generation){this.cache.clear();this.authGeneration=this.engine.spotify.auth.generation;}

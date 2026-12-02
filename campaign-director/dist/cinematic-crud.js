@@ -3,19 +3,30 @@ import {sha256} from './cloud-workspace.js?v=studioux01a-webm01';
 import {cinematicImages} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {cinematicItems,validateSceneCinematics} from './cinematic-model.js?v=directorcinematic02';
 // Commands are scene-scoped, like CinematicCues. Never remove blobs or rewrite prose.
-export function cinematicUsage(scene,id){
- const found=[];
- const visit=(value,path,label)=>{if(!value||typeof value!=='object')return;label=value.name||label||path;if(value.type==='cinematic-start'&&value.cinematicId===id)found.push({action:value,path,label});for(const [key,child]of Object.entries(value))if(child&&typeof child==='object')visit(child,path+'.'+key,label);};
- for(const key of ['cues','triggers','timeline','onStart'])visit(scene[key],key);
- return found;
+export function cinematicReferenceAudit(scene,id){
+ const actions=[],metadata=[],orphanActions=[],ids=new Set(cinematicItems(scene).map(i=>i.id));
+ for(const [ci,cue]of (scene.cues||[]).entries())for(const [ai,action]of (cue.actions||[]).entries())if(action.type==='cinematic-start'){
+  const path=`cues.${ci}.actions.${ai}`,triggers=(scene.triggers||[]).filter(t=>t.cue&&(t.cueId||t.id)===cue.id),timeline=(scene.timeline||[]).filter(t=>t.action==='cue'&&t.cueId===cue.id),locations=[...triggers.map(t=>'Gatilho: '+t.name),...timeline.map(t=>'Timeline: '+t.at+' s')];
+  const reference={action,path,label:'Cue: '+cue.name,kind:'cue',cueId:cue.id,locations:locations.length?locations:['Cue salva nas configurações · sem gatilho associado']};
+  if(action.cinematicId===id)actions.push(reference);if(!ids.has(action.cinematicId))orphanActions.push(reference);
+ }
+ const seen=new WeakSet(),visit=(value,path,depth=0)=>{if(!value||typeof value!=='object'||seen.has(value)||depth>12)return;seen.add(value);if(value.type==='cinematic-start'&&(value.cinematicId===id||value.cinematicId&&!ids.has(value.cinematicId)))metadata.push({action:value,path,label:'Referência antiga não executável',kind:'legacy'});for(const [k,v]of Object.entries(value))if(v&&typeof v==='object')visit(v,path+'.'+k,depth+1);};
+ for(const key of ['triggers','timeline','onStart','alternates','alternatives'])visit(scene[key],key);
+ if(scene.cinematic?.primaryId===id)metadata.push({kind:'primary',label:'Apresentação principal da cena',path:'cinematic.primaryId'});
+ if(scene.cinematic?.remotePrewarmIds?.includes(id))metadata.push({kind:'preload',label:'Autorização de preload remoto',path:'cinematic.remotePrewarmIds'});
+ for(const value of scene.cinematic?.remotePrewarmIds||[])if(!ids.has(value))metadata.push({kind:'orphan-index',label:'Índice de preload inválido',path:'cinematic.remotePrewarmIds'});
+ if(scene.cinematic?.primaryId&&!ids.has(scene.cinematic.primaryId))metadata.push({kind:'orphan-index',label:'Principal inválida',path:'cinematic.primaryId'});
+ return {actions,metadata,orphanActions};
 }
-export function planCinematicDeletion(scene,id,{replacementId,primaryId}={}){
+export function cinematicUsage(scene,id){return cinematicReferenceAudit(scene,id).actions;}
+export function planCinematicDeletion(scene,id,{replacementId,primaryId,removeLinked=false,cleanOrphans=false}={}){
  if(!cinematicItems(scene).some(i=>i.id===id))throw Error('A apresentação não existe mais.');
- const next=structuredClone(scene),remaining=cinematicItems(next).filter(i=>i.id!==id),uses=cinematicUsage(next,id);
- if(uses.length){if(!remaining.some(i=>i.id===replacementId))throw Error('Há cues vinculadas. Escolha outra Cinematic para reassociar ou remova os vínculos no roteiro antes de excluir.');for(const use of uses)use.action.cinematicId=replacementId;}
- next.cinematic.items=remaining;
- next.cinematic.remotePrewarmIds=(next.cinematic.remotePrewarmIds||[]).filter(value=>value!==id);
- if(next.cinematic.primaryId===id){if(remaining.length>1&&!remaining.some(i=>i.id===primaryId))throw Error('Escolha a nova Cinematic principal.');if(remaining.length)next.cinematic.primaryId=primaryId||remaining[0].id;else delete next.cinematic.primaryId;}
+ const next=structuredClone(scene),remaining=cinematicItems(next).filter(i=>i.id!==id),audit=cinematicReferenceAudit(next,id),uses=audit.actions;
+ if(uses.length&&!removeLinked){if(!remaining.some(i=>i.id===replacementId))throw Error('Há cues vinculadas: '+uses.map(u=>u.label+' ('+u.path+')').join('; ')+'. Escolha outra Cinematic ou confirme a remoção apenas das ações Cinematic.');for(const use of uses)use.action.cinematicId=replacementId;}
+ if(removeLinked)for(const cue of next.cues||[])cue.actions=cue.actions.filter(a=>a.type!=='cinematic-start'||a.cinematicId!==id);
+ if(cleanOrphans){for(const entry of audit.metadata)if(entry.kind==='legacy')delete entry.action.cinematicId;const valid=new Set(remaining.map(i=>i.id));for(const cue of next.cues||[])cue.actions=cue.actions.filter(a=>a.type!=='cinematic-start'||valid.has(a.cinematicId));}
+ next.cinematic.items=remaining;const valid=new Set(remaining.map(i=>i.id));next.cinematic.remotePrewarmIds=[...new Set((next.cinematic.remotePrewarmIds||[]).filter(value=>valid.has(value)))];
+ if(next.cinematic.primaryId===id){if(remaining.length>1&&!remaining.some(i=>i.id===primaryId))throw Error('Escolha a nova Cinematic principal.');if(remaining.length)next.cinematic.primaryId=primaryId||remaining[0].id;else delete next.cinematic.primaryId;}else if(!valid.has(next.cinematic.primaryId))delete next.cinematic.primaryId;
  validateSceneCinematics(next.cinematic);return next;
 }
 // Complete recovery snapshot before changing a saved scene; failure aborts deletion.

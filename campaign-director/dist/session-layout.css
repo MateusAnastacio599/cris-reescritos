@@ -208,3 +208,27 @@ body:has(.stage-layout) .audio-dock .track-art{width:34px;height:34px}
  body:has(.stage-layout) .audio-dock .track-art{width:28px;height:28px}
  body:has(.stage-layout) .audio-dock .dock-track{gap:5px}
 }
+/* LIVE-PERFORMANCE-02: one existing Cinematic panel, with readiness visible from every tab. */
+#directorCinematicTab{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+[data-cinematic-dot]{display:inline-block;width:8px;height:8px;border-radius:50%;background:#85858e;flex:none}
+[data-cinematic-dot][data-state=yellow]{background:#e7ba55}[data-cinematic-dot][data-state=green]{background:#76bf91}[data-cinematic-dot][data-state=red]{background:#e77979}
+#directorCinematicPane .scene-cinematic{border-top:0;padding:8px 0}#directorCinematicPane h3{font-size:16px;margin:0 0 12px}#directorCinematicPane .scene-cinematic-content{display:grid;gap:12px}
+#directorCinematicPane .scene-cinematic-choice{max-width:100%;width:100%;min-height:38px}#directorCinematicPane .cinematic-ready-count{font-size:14px;color:var(--accent-light)}
+.scene-cinematic-participants{padding:0;list-style:none;display:grid;gap:8px;margin:0}.scene-cinematic-participants li{display:grid;gap:4px;padding:10px;border:1px solid #ffffff12;border-radius:7px;font-size:14px}.scene-cinematic-participants li span{color:var(--muted)}.scene-cinematic-participants progress{width:100%;height:5px;accent-color:#c5a65d}
+.scene-cinematic-participants [data-state=failed],.scene-cinematic-participants [data-state=intervention]{border-color:#d36a6a80}
+#directorCinematicPane .scene-cinematic-permission{font-size:14px}#directorCinematicPane .scene-cinematic-permission small{display:block;line-height:1.5;margin-top:8px}
+@media(max-width:760px){.director-tabs{flex:1;gap:2px}.director-tabs button{padding-inline:8px;font-size:14px}#directorCinematicPane{padding-bottom:20px}.director-heading{flex-wrap:wrap;height:auto!important}}
+.director-heading .director-tabs{flex:1;min-width:0}.director-heading .director-tabs button{font-size:14px;padding-inline:8px}.director-panel .director-heading{height:auto;min-height:43px;flex-wrap:wrap}
+.studio-reference-list{display:grid;gap:8px;padding-left:18px;font-size:14px}.studio-reference-list li{overflow-wrap:anywhere}.studio-reference-list button{margin-top:5px}.studio-confirm label{display:block;margin-block:10px;line-height:1.5}.studio-confirm label input[type=checkbox]{margin-right:7px}
+/* Three tabs retain their full hit targets at the narrow sidebar width. */
+.director-panel .director-heading{display:grid;grid-template-columns:1fr auto auto;gap:4px;padding-bottom:5px}
+.director-heading .director-tabs{grid-column:1/-1;width:100%;min-width:0}
+.director-heading .director-tabs button{flex:1;white-space:nowrap;padding-inline:4px}
+.director-heading .director-extras-toggle{grid-column:2;margin:0}
+.cinematic-studio .studio-confirm:has(.studio-reference-list){flex-wrap:wrap;align-items:flex-start;max-height:55dvh;overflow:auto;gap:12px;font-size:14px}
+.cinematic-studio .studio-confirm:has(.studio-reference-list)>p{flex:1 0 100%;margin:0;line-height:1.55}
+.cinematic-studio .studio-confirm .studio-reference-list{flex:1 0 95%;order:1;margin:0}
+.cinematic-studio .studio-confirm:has(.studio-reference-list)>label{order:2;flex:1 1 300px;max-width:none;display:flex;align-items:flex-start;gap:8px;margin:0}
+.cinematic-studio .studio-confirm:has(.studio-reference-list) input[type=checkbox]{flex:none;width:16px;height:16px;margin:3px 0}
+.cinematic-studio .studio-confirm:has(.studio-reference-list)>p[role=status]{order:3}
+.cinematic-studio .studio-confirm:has(.studio-reference-list)>button{order:4}

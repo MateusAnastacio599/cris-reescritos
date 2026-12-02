@@ -11,7 +11,7 @@ export async function asset(size=png.length,tag='warm'){
 }
 export async function harness({delays=[1],lead=30,decode=0}={}){
  let key;const packets=[],clients=[],bridge={registerLiveHost:async(room,value)=>key=value,liveHostKey:async()=>key};
- const host=new RemoteCinematics({Wire:LiveWire,frame:{},bridge,lead});host.prewarm.pace=1;await host.prepareHost('WARMROOM');
+ const host=new RemoteCinematics({Wire:LiveWire,frame:{},bridge,lead,notice:0});host.prewarm.pace=1;await host.prepareHost('WARMROOM');
  async function add(delay=1,id='player-'+clients.length){
   const calls={prepare:0,play:0,clear:0,starts:[]},frame={prepare:async()=>{calls.prepare++;await pause(decode);return true;},startPrepared:async()=>{calls.play++;calls.starts.push(Date.now());return true;},clear:async()=>{calls.clear++;return true;},seek(position){calls.position=position;}};
   const client=new RemoteCinematics({Wire:LiveWire,frame,bridge});
