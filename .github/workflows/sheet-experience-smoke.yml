@@ -43,3 +43,12 @@ jobs:
           node campaign-director/scripts/build-pages-artifact.mjs
           node campaign-director/scripts/verify-pages-artifact.mjs
           node campaign-director/scripts/audit-pages-links.mjs
+      - name: Gerar previa ficticia da ficha para navegador (sem Supabase real)
+        run: node campaign-director/tests/fixtures/sheet-experience-demo.mjs "$RUNNER_TEMP/cris-sheet-qa"
+      - name: Anexar previa visual de QA (nao publicar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-experience-qa-preview
+          path: ${{ runner.temp }}/cris-sheet-qa/public/
+          if-no-files-found: error
+          retention-days: 3
