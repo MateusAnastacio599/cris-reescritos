@@ -107,3 +107,9 @@ node campaign-director/tests/fixtures/sheet-experience-demo.mjs /diretorio-novo/
 ```
 
 Abra `sheet-qa.html` no preview local. A fixture oferece a rota integrada e o quadro nativo, com adaptadores fictícios. **Não publicar a cópia de QA.** O empacotamento do PR #49 continua excluindo testes, documentos, fixtures e backend do Pages. Nenhuma migration, merge, publicação ou alteração de campanhas reais foi executada.
+
+## Hotfix de preview para navegador HTTP local
+
+A prévia de QA aberta em HTTP LAN apresentou `crypto.randomUUID is not a function`, impedindo a construção do `SheetDraftJournal`. `Crypto.randomUUID()` requer contexto seguro; em acesso por IP da rede local sem HTTPS, pode estar indisponível. A correção substitui chamadas diretas por `makeSheetId`: prefere `randomUUID` quando presente e, de outra forma, usa somente `crypto.getRandomValues` para montar um UUID v4 com bits de versão/variante corretos. Não usa `Math.random` ou geradores previsíveis.
+
+Cobertura nova verifica formato, unicidade, indisponibilidade de entropia segura e as três distribuições do runtime. QA precisa ser reextraído de um artefato produzido após esta correção; ZIPs antigos continuam com o erro. Abrir no `http://127.0.0.1:8000/sheet-qa.html` evita dependências de contexto da rede local quando feito no mesmo computador. A homologação de Android/PWA e Supabase autenticado continua pendente. Sem merge ou deploy nesta alteração.
