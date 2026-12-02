@@ -41,3 +41,16 @@ A seleção inicial da árvore aponta aproximadamente **347 arquivos e 51,67 MiB
 Teste de existência/hash/import não comprova renderização, WebRTC ou cache offline em aparelho físico. Falhas de CSS `url()` ou referências construídas dinamicamente podem exigir validação manual adicional. A mudança afeta somente qual conteúdo entra no artefato do GitHub Pages; não reduz o tamanho do clone Git ou modifica hospedagens externas do Director.
 
 A pendência histórica de privacidade no PR #45 é **independente**: não é resolvida pela redução do pacote publicado.
+
+
+## Homologação adicional de artefato (02/12/2026)
+
+O smoke do GitHub Actions para o commit `8dbb9a7` passou: seleção, montagem, verificação, suíte completa do Campaign Director e integração, com artefato `cris-pages-candidate` anexado sem publicação. Foi baixado e inspecionado o ZIP gerado pelo próprio Actions, não apenas a árvore de código.
+
+- **347 arquivos**, **51,67 MiB lógicos** após extração.
+- **1.486 referências estáticas locais** de HTML, CSS, manifestos PWA, imports JS e `new URL(..., import.meta.url)` validadas, **zero caminhos ausentes**.
+- Teste HTTP local: retorno **200** para Hub, Quadro, LUME, notícias da LUME, Director, Hub integrado, Quadro integrado, `sw.js`, manifesto, áudio e overlay WebM em Base64.
+- O verificador adicional `scripts/audit-pages-links.mjs` foi incorporado ao CI de PR e ao pipeline Pages antes do upload.
+- **Limite expresso:** a tentativa de teste visual em Chromium/Playwright foi bloqueada por política do ambiente de execução (`ERR_BLOCKED_BY_ADMINISTRATOR` para servidor localhost). Nenhuma homologação visual, login real, WebRTC, Supabase, Spotify, Cinematic/PWA físico ou entrega da arte no GitHub Pages foi comprovada por esse bloqueio. Precisam de teste manual autorizado antes do merge.
+
+O PR permanece em rascunho, e a `main` não foi alterada.
