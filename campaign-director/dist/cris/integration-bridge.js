@@ -1,3 +1,4 @@
+import {SheetRepository} from './quadro/sheet-store.js?v=501';
 import {BoardLibrary,archiveIdFrom} from './board-library.js?v=328';
 import {BoardAssets} from './board-assets.js?v=328';
 // CRIS bridge: identity and private persistence come from Supabase, not local credentials.
@@ -12,16 +13,20 @@ async function resolveIdentity(){
  identity={userId:a.user.id,username:a.profile?.username,name:p.data?.display_name||a.profile?.username||'AGENTE',clearance:p.data?.clearance||'NÍVEL DE ACESSO: 04',role:a.profile?.is_operator?'master':'agent',isMaster:!!a.profile?.is_operator};return identity;
 }
 function queued(kind,fn){const current=kind==='sheet'?sheetQueue:boardQueue;const next=current.catch(()=>{}).then(fn);if(kind==='sheet')sheetQueue=next;else boardQueue=next;return next;}
+const sheetRepository=new SheetRepository({client,context:()=>({userId:identity?.userId,campaignId})});
 export const CRISBridge={
  get identity(){return identity;},get archiveId(){return archiveIdFrom(globalThis.location?.search||'');},
  async boardLibrary(){if(!identity||!campaignId)throw Error('Entre em uma campanha.');return library ||= new BoardLibrary(await client(),campaignId);},
 get campaignId(){return campaignId;},get directorURL(){return directorBase.href;},
  async restore(){const a=await account();await a.init();return resolveIdentity();},
  async login(username,password){try{const a=await account();await a.signIn(username,password);return await resolveIdentity();}catch(e){const err=new Error(sdk?.accountError(e)||'Falha ao entrar. Tente novamente.');throw err;}},
- async logout(){await Promise.allSettled([sheetQueue,boardQueue]);const a=await account();await a.signOut();identity=null;library=null;boardAssets=null;boardRevision=0;},
+ async logout(){await Promise.allSettled([sheetQueue,boardQueue]);const a=await account();await a.signOut();identity=null;library=null;boardAssets=null;boardRevision=0;sheetRevision=0;},
  async requireIdentity(){const id=await this.restore();if(!id){localStorage.setItem('cris_quadro_retorno',location.href);location.replace(new URL('./',import.meta.url).href);return null;}return id;},
- async loadSheet(){if(!identity||!campaignId)throw Error('Entre numa campanha para acessar a ficha.');const c=await client();const r=await c.from('character_sheets').select('payload,revision').eq('user_id',identity.userId).maybeSingle();if(r.error)throw r.error;sheetRevision=r.data?.revision||0;return r.data?.payload||null;},
- saveSheet(value){const payload=structuredClone(value),user=identity?.userId;return queued('sheet',async()=>{if(!user||identity?.userId!==user||!campaignId)throw Error('Sessão alterada; entre novamente.');const c=await client();let r;if(!sheetRevision)r=await c.from('character_sheets').insert({user_id:user,campaign_id:campaignId,payload,revision:1}).select('revision').single();else r=await c.from('character_sheets').update({payload,revision:sheetRevision+1}).eq('user_id',user).eq('revision',sheetRevision).select('revision').maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error('A ficha mudou em outra aba. Recarregue antes de salvar.');sheetRevision=r.data.revision;return sheetRevision;});},
+ async loadSheetRecord(){const row=await sheetRepository.load();sheetRevision=row.revision;return row;},
+ async loadSheet(){return (await this.loadSheetRecord()).payload;},
+ saveSheetRecord(value,record){const captured=structuredClone(record),payload=structuredClone(value);return queued('sheet',async()=>{const row=await sheetRepository.save(payload,captured);sheetRevision=row.revision;return row;});},
+ saveSheet(value,options={}){const payload=structuredClone(value),ctx={userId:identity?.userId,campaignId};return queued('sheet',async()=>{const row=await sheetRepository.save(payload,{...ctx,revision:options.expectedRevision??sheetRevision});sheetRevision=row.revision;return row.revision;});},
+ deleteSheetRecord(record){const captured=structuredClone(record);return queued('sheet',async()=>{const row=await sheetRepository.delete(captured);sheetRevision=0;return row;});},
  deleteSheet(){return queued('sheet',async()=>{if(!identity)return;const c=await client();const r=await c.from('character_sheets').delete().eq('user_id',identity.userId).eq('revision',sheetRevision).select('user_id');if(r.error)throw r.error;if(sheetRevision&&!r.data?.length)throw Error('A ficha mudou em outra aba. Recarregue.');sheetRevision=0;});},
  async currentCampaign(){const c=await client(),r=await c.from('campaigns').select('id,title').eq('id',campaignId).maybeSingle();if(r.error)throw r.error;return r.data;},
  async selectCampaign(id){const c=await client(),r=await c.from('campaigns').select('id,title').eq('id',id).maybeSingle();if(r.error)throw r.error;if(!r.data)throw Error('Esta conta não tem acesso à campanha do convite.');campaignId=r.data.id;library=null;boardAssets=null;boardRevision=0;return r.data;},

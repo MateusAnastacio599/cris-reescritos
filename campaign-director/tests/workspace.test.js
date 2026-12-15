@@ -40,7 +40,7 @@ test('cópia local anterior é preservada separadamente antes de abrir a nuvem',
 test('CRIS integrado usa módulos, identidade autenticada e não contém mapas de credenciais',()=>{
  const root=new URL('../integration-main/',import.meta.url),html=readFileSync(new URL('index.html',root),'utf8');assert.match(html,/type="module" src="cris\.js(?:\?v=\d+)?"/);
  for(const path of ['cris.js','quadro/quadro-cris-v7.js','quadro/quadro-alpha0298-cris-v6.js','quadro/quadro.js']){const s=readFileSync(new URL(path,root),'utf8');assert.doesNotMatch(s,/const CREDENTIALS|const CRIS_AGENTS|MASTER_KEY\s*=/);}
- assert.match(readFileSync(new URL('cris.js',root),'utf8'),/CRISBridge.login/);assert.match(readFileSync(new URL('cris.js',root),'utf8'),/cris_ficha_v2:'\+uid/);
+ assert.match(readFileSync(new URL('cris.js',root),'utf8'),/CRISBridge.login/);assert.match(readFileSync(new URL('cris.js',root),'utf8'),/mountSheetExperience/);assert.match(readFileSync(new URL('quadro\/sheet-store.js',root),'utf8'),/encodeURIComponent\(context.userId\).*encodeURIComponent\(context.campaignId\)/);
 });
 test('quadro conserva o motor ativo e filtra os binários de itens ocultos no envio inicial',()=>{
  const s=readFileSync(new URL('../integration-main/quadro/quadro-cris-v7.js',import.meta.url),'utf8');assert.match(s,/u.items.filter\(i=>!i.gm&&!i.hand&&i.kind!=="ativador"\).forEach/);assert.match(s,/window.CRIS_IDENTITY.isMaster/);assert.match(s,/await session.choose\(localSaved,cloudSaved\)/);
