@@ -1,4 +1,4 @@
-import {mountSheetExperience} from './quadro/sheet-experience.js?v=501';
+import {mountSheetExperience} from './quadro/sheet-experience.js?v=503';
 import {playCrisMedia, readOutput, saveOutput, setMediaOutput} from './media-output.js?v=337';
 import {mountCaseBoards} from './case-boards.js?v=501';
 import {CRISBridge} from './integration-bridge.js?v=501';
