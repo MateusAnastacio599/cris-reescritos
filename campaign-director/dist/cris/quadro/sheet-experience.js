@@ -1,6 +1,6 @@
-import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=503';
+import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=504';
 export {characterCard};
-export {portraitFromFile} from './sheet-legacy.js?v=503';
+export {portraitFromFile} from './sheet-legacy.js?v=504';
 export const mountSheetExperience=mountVulcanSheet;
 export async function openSheetExperience({bridge,identity,...options}={}){
  const document=globalThis.document;if(document.querySelector('.se-drawer'))return;
