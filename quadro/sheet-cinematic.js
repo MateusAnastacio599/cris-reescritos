@@ -12,11 +12,16 @@ export function safeImage(value) {
 }
 export const safeColor = value => /^#[a-f\d]{6}$/i.test(value || '') ? value.toLowerCase() : null;
 const bound = (n, min, max, fallback) => Number.isFinite(Number(n)) ? Math.min(max, Math.max(min, Number(n))) : fallback;
+export const SKILL_COLORS={d4:'#778396',d6:'#53b58e',d8:'#569de0',d10:'#ae83de',d12:'#d7b361',d20:'#de8d5b'};
 export function themeValues(source = {}, fallback = '#c62c35') {
   return {
     ...source,
     accent: safeColor(source.accent) || safeColor(fallback) || '#c62c35',
-    layout: source.layout === 'compact' ? 'compact' : 'cinematic',
+    layout: 'cinematic',
+    colorStrength: bound(source.colorStrength, 0, 100, 65),
+    skillSort: source.skillSort==='training'?'training':'name',
+    skillFilter: source.skillFilter==='trained'?'trained':'all',
+    skillColors: Object.fromEntries(Object.entries(SKILL_COLORS).map(([die,color])=>[die,safeColor(source.skillColors?.[die])||color])),
     artScale: bound(source.artScale, 70, 150, 100),
     artX: bound(source.artX, 0, 100, 50),
     artY: bound(source.artY, 0, 100, 100),
@@ -46,7 +51,7 @@ export function applyTheme(root, source) {
   const t = themeValues(source);
   for (const [name,value] of Object.entries({
     '--vs-accent':t.accent, '--vc-ink':accentInk(t.accent), '--vc-title':accentTitle(t.accent),
-    '--vc-art-scale':t.artScale/100, '--vc-art-x':t.artX+'%', '--vc-art-y':t.artY+'%', '--vc-dim':t.backgroundDim/100
+    '--vc-art-scale':t.artScale/100, '--vc-art-x':t.artX+'%', '--vc-art-y':t.artY+'%', '--vc-dim':t.backgroundDim/100,'--su-strength':t.colorStrength/100
   })) root.style.setProperty(name, String(value));
   return t;
 }
@@ -70,3 +75,9 @@ export function artMarkup(portrait, name) {
   const src = safeImage(portrait);
   return src ? `<img class="vc-token" src="${escapeHTML(src)}" alt="Retrato de ${escapeHTML(name)}" decoding="async">` : `${emptyArt()}<figcaption>Seu personagem, sua história.<br>Escolha um retrato em Aparência.</figcaption>`;
 }
+
+export function orderedSkills(skills,{skillSort='name',skillFilter='all'}={}){
+ const list=skills.filter(s=>skillFilter!=='trained'||Number(s.die.slice(1))>4);const names=new Intl.Collator('pt-BR',{sensitivity:'base'});
+ return [...list].sort((a,b)=>(skillSort==='training'?Number(b.die.slice(1))-Number(a.die.slice(1)):0)||names.compare(a.name,b.name));
+}
+export function navIcon(name){const paths={sheet:'M4 3h16v18H4zM8 7h8M8 11h8M8 15h4',abilities:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',inventory:'M5 8h14v13H5zM9 8V4h6v4M5 13h14M10 12v3h4v-3',story:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v15',edit:'m4 16 12-12 4 4L8 20H4zM14 6l4 4',back:'m14 5-7 7 7 7',more:'M12 4v1M12 11v1M12 18v1',close:'m5 5 14 14M19 5 5 19'};return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths[name]||paths.sheet}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}

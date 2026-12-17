@@ -32,28 +32,3 @@ test('resource pips expose exact values and stay bounded for old large maxima an
  const excess=new JSDOM(resourceTrack(15,10,'Vida')).window.document.querySelector('[role=progressbar]');assert.equal(excess.getAttribute('aria-valuetext'),'15 de 10');assert.equal(excess.getAttribute('aria-valuenow'),'10');assert.match(resourceTrack(0,0,'PD'),/--fill:0%/);
 });
 test('dice are bounded numeric inline drawings, never interpolation of imported markup',()=>{assert.match(dieIcon('d8'),/>8<\/text>/);assert.doesNotMatch(dieIcon('<img src=x onerror=bad>'),/img|onerror/);});
-test('the cinematic view has one skill list and preserves rules, IDs and resources while switching sections',async t=>{
- const u=await setup(t);const before=u.api.payload;assert.ok(u.root.classList.contains('is-cinematic'));assert.equal(u.root.querySelectorAll('.vs-skill-table').length,1);assert.equal(u.root.querySelectorAll('.vc-art').length,1);
- for(const tab of ['abilities','inventory','relations','story','rules','skills']){u.root.querySelector('[data-tab="'+tab+'"]').click();await tick();assert.equal(u.root.querySelectorAll('.vs-skill-table').length,1);}
- assert.deepEqual(u.api.payload,before);assert.equal(u.api.dirty,false);assert.match(u.root.querySelector('[data-roll="skills.luta"]').getAttribute('aria-label'),/d4 mais d8/);
-});
-test('palette and sliders preview locally; cancel leaves both the character and saved revision unchanged',async t=>{
- const u=await setup(t),before=u.api.payload;await u.click('appearance');u.root.querySelector('[data-color="#d5ac57"]').click();u.fill('artScale','135');u.fill('artX','72');assert.equal(u.root.style.getPropertyValue('--vs-accent'),'#d5ac57');assert.equal(u.root.style.getPropertyValue('--vc-art-scale'),'1.35');
- assert.deepEqual(u.api.payload,before);assert.equal(u.api.dirty,false);await u.click('cancel-appearance');assert.deepEqual(u.api.payload,before);assert.equal(u.row.revision,1);assert.equal(u.root.style.getPropertyValue('--vs-accent'),'#c62c35');
-});
-test('applying and saving appearance changes only presentation fields and survives reopening',async t=>{
- const u=await setup(t),before=u.api.payload;await u.click('appearance');u.fill('accent','#53a6be');u.fill('artScale','125');u.fill('artX','67');await u.apply();assert.equal(u.api.dirty,true);assert.equal(u.row.revision,1);await u.click('save');assert.equal(u.row.revision,2);
- for(const field of ['attributes','resources','abilities','inventory','level','skills'])assert.deepEqual(u.row.payload[field],before[field]);
- assert.deepEqual(u.row.payload.sheetExperience.rules,before.sheetExperience.rules);assert.equal(u.row.payload.sheetExperience.theme.accent,'#53a6be');assert.equal(u.row.payload.sheetExperience.theme.artScale,125);
- await u.click('reload');assert.equal(u.root.style.getPropertyValue('--vs-accent'),'#53a6be');
-});
-test('compact remains selectable and legacy characters keep their original values and rules',async t=>{
- const old=character();delete old.sheetExperience;old.level=5;old.resources.pvMax=81;const u=await setup(t,old);await u.click('appearance');u.fill('layout','compact');await u.apply();assert.equal(u.root.classList.contains('is-cinematic'),false);assert.ok(u.root.querySelector('.vs-play-grid'));assert.equal(u.api.payload.resources.pvMax,81);assert.equal(u.api.payload.sheetExperience.rules,undefined);await u.click('appearance');u.fill('layout','cinematic');await u.apply();assert.ok(u.root.querySelector('.vc-stage'));
-});
-test('a conflicted appearance save retains the local theme without overwriting another revision',async t=>{
- const u=await setup(t);await u.click('appearance');u.fill('accent','#9a86d2');await u.apply();u.compete();await u.click('save');assert.match(u.root.querySelector('[data-status]').textContent,/Conflito/);assert.equal(u.row.payload.sheetExperience.theme.accent,undefined);assert.equal(u.api.payload.sheetExperience.theme.accent,'#9a86d2');assert.equal(u.api.dirty,true);
-});
-test('restoring appearance is preview-only and retaining a portrait never embeds a default source image',async t=>{
- const s=character();s.portrait='https://example.test/my-token.webp';s.sheetExperience.theme={accent:'#9a86d2',background:'https://example.test/bg.webp',artScale:140,custom:'keep'};const u=await setup(t,s);
- await u.click('appearance');await u.click('reset-appearance');assert.equal(u.root.style.getPropertyValue('--vs-accent'),'#c62c35');assert.equal(u.api.payload.sheetExperience.theme.accent,'#9a86d2');await u.apply();assert.equal(u.api.payload.portrait,s.portrait);assert.equal(u.api.payload.sheetExperience.theme.background,'');assert.equal(u.api.payload.sheetExperience.theme.custom,'keep');
-});

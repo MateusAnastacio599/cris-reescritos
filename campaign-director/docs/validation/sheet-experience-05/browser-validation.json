@@ -1,0 +1,54 @@
+{
+  "scope": "SHEET-EXPERIENCE-05",
+  "browser": "Chrome real, controles reais; larguras de iframe 320/390/1200 CSS px, sem emulação de Android/iOS",
+  "backend": "SheetRepository/CAS reais, adaptador de servidor/auth simulado e localStorage fictício; nenhuma campanha real",
+  "measured": {
+    "viewport390": {
+      "contentWidth": 375,
+      "scrollWidth": 375,
+      "heroBottom": 350,
+      "artBottom": 350,
+      "resourceTop": 350,
+      "heroOverflow": "clip"
+    },
+    "viewport320": {
+      "contentWidth": 305,
+      "scrollWidth": 305,
+      "headerHeight": 50,
+      "navHeight": 57
+    },
+    "viewport1200": {
+      "contentWidth": 1185,
+      "scrollWidth": 1185
+    },
+    "computedSkillColors": {
+      "d8": "rgb(86, 157, 224)",
+      "d6": "rgb(255, 172, 51)"
+    }
+  },
+  "observed": [
+    "PV 4/11 persistiu após reabrir sem botão Salvar",
+    "Perícias Treinamento/Treinadas: Luta d8 antes de Vigor d6; preferências preservadas ao reabrir",
+    "Cor d6 #ffac33 preenchida pelo seletor real; conferida no SVG após corrigir especificidade CSS",
+    "PNG genérico importado via file chooser; WebP salvo e retrato contido no hero",
+    "Compra Incenso: PC 5 para 4, carga 0 para 1; usar carga: 3/3 para 2/3, PD continuou 9",
+    "Conflito CAS rejeitou edição local de PV 3; versão salva permaneceu PV 4 e nome do outro editor; rascunho acessível",
+    "Rota Fichas do CRIS: formulário de identidade e antecedentes com salvamento automático",
+    "Quadro: duas notas mantidas ao abrir/fechar ficha; seta Voltar ao quadro; rascunho retomou etapa Perfil após correção"
+  ],
+  "notMeasured": [
+    "Android/PWA e teclado físico móvel",
+    "iOS/Safari e safe areas em aparelho físico",
+    "Supabase de produção e Realtime entre dispositivos reais",
+    "Fluxo completo de criação no browser: coberto automaticamente; navegador validou rascunho, perfil e retomada"
+  ],
+  "screenshots": [
+    "mobile-390.jpg",
+    "desktop.jpg",
+    "equipment-320.jpg",
+    "appearance.jpg",
+    "editor-hub.jpg",
+    "conflict.jpg",
+    "board-resume.jpg"
+  ]
+}
