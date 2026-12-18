@@ -11,7 +11,7 @@ export async function setup(t,{payload=sample(),autosaveDelay=5}={}){
  t.after(async()=>{await api.flush();api.close();dom.window.close();});
  const click=async action=>{const el=root.querySelector('[data-action="'+action+'"]');assert.ok(el,action);el.click();await tick();};
  const open=async action=>{if(!root.querySelector('[data-action="'+action+'"]'))await click('menu');await click(action);};
- const fill=async(name,value)=>{const el=root.querySelector('[name="'+name+'"]');assert.ok(el,name);el.value=value;el.dispatchEvent(new dom.window.Event('input',{bubbles:true}));el.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await tick();};
+ const fill=async(name,value)=>{const matches=[...root.querySelectorAll('[name="'+name+'"]')];const el=matches.find(n=>n.type==='radio'&&n.value===String(value))||matches[0];assert.ok(el,name);if(el.type==='radio')el.checked=true;else el.value=value;el.dispatchEvent(new dom.window.Event('input',{bubbles:true}));el.dispatchEvent(new dom.window.Event('change',{bubbles:true}));await tick();};
  const submit=async kind=>{const form=root.querySelector('[data-form="'+kind+'"]');assert.ok(form,kind);form.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));await tick();};
  const tab=async id=>{const el=root.querySelector('[data-tab="'+id+'"]');assert.ok(el,id);el.click();await tick();};
  return{dom,root,bridge,api,click,open,fill,submit,tab,get row(){return row;},setOffline(value){fail=value;},compete(){row.revision++;if(row.payload)row.payload.name='Outro editor';}};
