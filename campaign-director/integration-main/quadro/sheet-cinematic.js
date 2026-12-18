@@ -50,7 +50,7 @@ export function accentTitle(hex) {
 export function applyTheme(root, source) {
   const t = themeValues(source);
   for (const [name,value] of Object.entries({
-    '--vs-accent':t.accent, '--vc-ink':accentInk(t.accent), '--vc-title':accentTitle(t.accent),
+    '--su-name':'#f3eee5','--vs-accent':t.accent, '--vc-ink':accentInk(t.accent), '--vc-title':accentTitle(t.accent),
     '--vc-art-scale':t.artScale/100, '--vc-art-x':t.artX+'%', '--vc-art-y':t.artY+'%', '--vc-dim':t.backgroundDim/100,'--su-strength':t.colorStrength/100
   })) root.style.setProperty(name, String(value));
   return t;
@@ -80,4 +80,4 @@ export function orderedSkills(skills,{skillSort='name',skillFilter='all'}={}){
  const list=skills.filter(s=>skillFilter!=='trained'||Number(s.die.slice(1))>4);const names=new Intl.Collator('pt-BR',{sensitivity:'base'});
  return [...list].sort((a,b)=>(skillSort==='training'?Number(b.die.slice(1))-Number(a.die.slice(1)):0)||names.compare(a.name,b.name));
 }
-export function navIcon(name){const paths={sheet:'M4 3h16v18H4zM8 7h8M8 11h8M8 15h4',abilities:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',inventory:'M5 8h14v13H5zM9 8V4h6v4M5 13h14M10 12v3h4v-3',story:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v15',edit:'m4 16 12-12 4 4L8 20H4zM14 6l4 4',back:'m14 5-7 7 7 7',more:'M12 4v1M12 11v1M12 18v1',close:'m5 5 14 14M19 5 5 19'};return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths[name]||paths.sheet}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+export function navIcon(name){const paths={plus:'M12 5v14M5 12h14',shield:'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7z',spark:'m12 2 2 7 8 3-8 2-2 8-2-8-8-2 8-3z',sheet:'M4 3h16v18H4zM8 7h8M8 11h8M8 15h4',abilities:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',inventory:'M5 8h14v13H5zM9 8V4h6v4M5 13h14M10 12v3h4v-3',story:'M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v15',edit:'m4 16 12-12 4 4L8 20H4zM14 6l4 4',back:'m14 5-7 7 7 7',more:'M12 4v1M12 11v1M12 18v1',close:'m5 5 14 14M19 5 5 19'};return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths[name]||paths.sheet}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}

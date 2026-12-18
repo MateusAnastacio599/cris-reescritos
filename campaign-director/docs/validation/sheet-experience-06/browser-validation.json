@@ -1,0 +1,89 @@
+{
+  "scope": "SHEET-EXPERIENCE-06",
+  "baseline": "974a5d4 (main após PR #54)",
+  "browser": "Chrome real; UI/CAS reais; servidor e autenticação simulados, armazenamento fictício; sem contas ou campanhas reais",
+  "widths": {
+    "320": {
+      "clientWidth": 305,
+      "scrollWidth": 305
+    },
+    "desktop": {
+      "clientWidth": 1348,
+      "scrollWidth": 1348
+    }
+  },
+  "fonts": {
+    "CinzelLoaded": true,
+    "BarlowLoaded": true,
+    "computedTitleFamily": "CRIS Cinzel, Georgia, serif",
+    "nameColor": "rgb(243, 238, 229)"
+  },
+  "background": {
+    "file": "PNG geométrico fictício do fixture existente",
+    "decoded": true,
+    "opacity": 0.48,
+    "zIndex": 0,
+    "heroTop": 50,
+    "originalReferenceArtworkBundled": false
+  },
+  "creation": {
+    "completedInBrowser": true,
+    "stages": 9,
+    "name": "Helena Valença de Albuquerque",
+    "profile": "Executor",
+    "vocation": "Cientista",
+    "level": 1,
+    "attributes": {
+      "fisico": "d8",
+      "mente": "d6",
+      "emocao": "d6"
+    },
+    "trained": "Disciplina, Medicina, Pesquisar e Aptidão Exatas d8; 8 pontos usados",
+    "antecedents": "Origem e motivação inseridas no passo Vocação",
+    "resources": {
+      "pv": 11,
+      "pd": 9
+    },
+    "equipment": "Incenso ×1, carga 1/8, 4 PC restantes; confirmado após reabrir",
+    "resume": "Consulta do rascunho -> Retomar criação devolveu à etapa Perfil"
+  },
+  "evolution": {
+    "name": "Elias",
+    "before": {
+      "level": 1,
+      "pvCurrent": 8,
+      "pvMax": 11,
+      "pdCurrent": 9,
+      "pdMax": 9
+    },
+    "after": {
+      "level": 2,
+      "pvCurrent": 11,
+      "pvMax": 14,
+      "pdCurrent": 12,
+      "pdMax": 12
+    },
+    "choices": "Mente d6 -> d8; Disciplina d4 -> d6; 3 PV / 3 PD",
+    "confirmation": "Prévia mostrou nível 2 enquanto o cabeçalho ainda mostrava nível 1; só mudou ao concluir",
+    "woundsPreserved": 3
+  },
+  "otherChecks": [
+    "Catálogo: categoria Consumíveis + incenso resultou em 1 item",
+    "Menu simples sem página Sobre as regras; Gerenciar ficha recolhido",
+    "Regras: evolucao sem acento encontrou o cartão de evolução; sem overflow a 320 px",
+    "Imagens e retratos privados não foram adicionados ao GitHub"
+  ],
+  "notTested": [
+    "Android/PWA e iOS físicos",
+    "Teclado e safe areas em aparelho real",
+    "Supabase de produção e concorrência entre dispositivos físicos"
+  ],
+  "screenshots": [
+    "catalog-desktop.jpg",
+    "rules-desktop.jpg",
+    "creation-320.jpg",
+    "evolution-desktop.jpg",
+    "background-proof.jpg",
+    "catalog-search.jpg"
+  ]
+}
