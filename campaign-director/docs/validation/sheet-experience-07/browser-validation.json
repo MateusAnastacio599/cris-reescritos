@@ -1,0 +1,37 @@
+{
+  "environment": "Chrome real; aplicação local; auth/CAS fictícios",
+  "viewports": [
+    320,
+    390,
+    1200
+  ],
+  "physicalDevicesTested": false,
+  "productionAccessed": false,
+  "scenarios": [
+    "Lutador: creation, skill steps, firearm proficiency, PV/PD plan, portrait upload, completion",
+    "Completed character: guided edit, choice change, confirm, consult updated ability, discard second edit",
+    "Level 3: Criativo -> Reação -> Esquiva -> apply training"
+  ],
+  "screenshots": [
+    {
+      "file": "retrato-mobile.jpg",
+      "bytes": 30908,
+      "sha256": "145c1f7e05f94d395ef7c8bbe5078a7b4fb9c7d4557b8ae5ae861603927f284c"
+    },
+    {
+      "file": "vocacoes-mobile.jpg",
+      "bytes": 40685,
+      "sha256": "49a5d54e7753815dc4e6bd43cfead41dae63d886c764d5b2f789bdff9b514470"
+    },
+    {
+      "file": "atributos-320.jpg",
+      "bytes": 38394,
+      "sha256": "6a5af8da5b4c014c573e7304c831360d19cfd1fb7855f8e624cdad7938646e5b"
+    },
+    {
+      "file": "habilidades-desktop.jpg",
+      "bytes": 59193,
+      "sha256": "5e31d341b13d49a98138fb72427e33890c9cdcaa86476bf36bb9773b638db19f"
+    }
+  ]
+}
