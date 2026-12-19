@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-19",
+  "timezone": "America/Sao_Paulo",
+  "environment": "Chrome; app local; auth/CAS fictícios",
+  "viewports": [
+    320,
+    390,
+    1200
+  ],
+  "physicalDevicesTested": false,
+  "productionWrites": false,
+  "scenarios": [
+    "Adoção explícita de máximos já incluindo NEX, sem recálculo",
+    "Aprender Descarnar e adquirir Favorito em NEX30: PA18, custo4, sacrifício3PD máximos",
+    "NEX30->50 mantém nível2 e atuais, soma4PV/4PD máximos",
+    "Afinidade Sangue substitui -2 por -4 e mostra PA16",
+    "320px: .sp-page scrollWidth=width=273, sem overflow",
+    "Origem de PV/PD consultada no desktop"
+  ],
+  "screenshots": [
+    {
+      "file": "descarnar-mobile.jpg",
+      "bytes": 35192,
+      "sha256": "fd80966530c1df040cdc0f5c81e9bf9aafa8de8ca2c74ab8bc26d4b35d1fc00b"
+    },
+    {
+      "file": "progressao-desktop.jpg",
+      "bytes": 74869,
+      "sha256": "b8321493fb48f339d7aa51f24f65e62e0123a5daa3a254f2aa0924907c8b59da"
+    }
+  ]
+}

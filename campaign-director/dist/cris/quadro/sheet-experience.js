@@ -1,6 +1,6 @@
-import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=507';
+import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=508';
 export {characterCard};
-export {portraitFromFile} from './sheet-media.js?v=507';
+export {portraitFromFile} from './sheet-media.js?v=508';
 export const mountSheetExperience=mountVulcanSheet;
 const views=new Map();
 export async function openSheetExperience({bridge,identity,...options}={}){
