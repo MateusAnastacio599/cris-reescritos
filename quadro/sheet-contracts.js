@@ -96,7 +96,12 @@ export class SheetIncompatibility extends Error {
 export function resolveDomain(sheet, domain) {
   const meta = sheet?.sheetExperience,
     contracts = meta?.contracts;
-  if (contracts && contracts.schema !== 1)
+  if (
+    contracts != null &&
+    (typeof contracts !== "object" ||
+      Array.isArray(contracts) ||
+      contracts.schema !== 1)
+  )
     throw new SheetIncompatibility("contratos");
   const explicit = contracts?.domains?.[domain];
   let binding = explicit;
@@ -158,8 +163,17 @@ export function resolveDomain(sheet, domain) {
 export function compatibility(sheet) {
   try {
     const meta = sheet?.sheetExperience;
-    if (!meta) return { compatible: true };
-    if (meta.version > 1) throw new SheetIncompatibility("ficha");
+    if (meta != null && (typeof meta !== "object" || Array.isArray(meta)))
+      throw new SheetIncompatibility("ficha");
+    // Acquisition versions also matter in pre-experience/partially exported files.
+    for (const a of [
+      ...(sheet?.abilities || []),
+      ...(sheet?.abilities || []).flatMap((a) => a.upgrades || []),
+    ])
+      if (a.acquisition) validateAcquisition(a.acquisition, sheet);
+    if (meta == null) return { compatible: true };
+    if (meta.version !== undefined && meta.version !== 1)
+      throw new SheetIncompatibility("ficha");
     if (meta.vulcan?.schema !== undefined && meta.vulcan.schema !== 1)
       throw new SheetIncompatibility("ficha");
     if (
@@ -171,7 +185,7 @@ export function compatibility(sheet) {
         (meta.rules.version !== undefined && meta.rules.version !== 1))
     )
       throw new SheetIncompatibility("mundane");
-    if (meta.contracts) {
+    if (meta.contracts != null) {
       if (
         meta.contracts.schema !== 1 ||
         !meta.contracts.domains ||

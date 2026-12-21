@@ -98,3 +98,7 @@ Limites: metadados e histórico no payload continuam editáveis pelo proprietár
 B3: cadastro/associação efetiva das vocações, desbloqueios automáticos e política de substituição. B4: novas regras e evolução do catálogo paranormal somente após homologação. B5: relações e autorização no servidor, mapeamento dos IDs legados de rituais e consulta seletiva ao catálogo central. Nenhuma dessas permissões foi antecipada.
 
 A interface foi exercitada pelos testes automatizados de DOM (JSDOM). O Chromium disponível no ambiente não possui o binário, e o download do navegador de teste foi bloqueado pela rede; por isso não se declara validação em navegador real nem em Android físico nesta rodada. A homologação visual mobile permanece uma verificação de revisão, sem alteração da estética da ficha.
+
+## Revisão posterior à integração
+
+O PR #59 foi integrado à `main`. A [homologação de B1/B2](OP2-PROGRESSAO-01-HOMOLOGACAO.md) registra defeitos encontrados, correções na mesma branch, testes de clientes antigos e os critérios para B3. A afirmação de preservação de escolhas textuais depende dessas correções complementares.
