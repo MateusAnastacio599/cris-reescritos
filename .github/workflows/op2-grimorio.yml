@@ -1,0 +1,23 @@
+name: Validar catalogo OP2 (sem aplicar migrations)
+on:
+  pull_request:
+    paths:
+      - 'tools/op2-grimorio/**'
+      - 'supabase/migrations/**'
+      - 'docs/OP2-GRIMORIO-01.md'
+      - '.github/workflows/op2-grimorio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix tools/op2-grimorio ci --ignore-scripts
+      - run: npm --prefix tools/op2-grimorio test
+      - run: npm --prefix campaign-director ci
+      - run: npm --prefix campaign-director test

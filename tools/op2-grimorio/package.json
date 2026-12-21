@@ -1,0 +1,7 @@
+{
+  "name": "cris-op2-grimorio-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test catalog.test.mjs"},
+  "devDependencies": {"@electric-sql/pglite": "0.6.3"}
+}
