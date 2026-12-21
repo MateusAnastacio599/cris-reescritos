@@ -15,11 +15,12 @@ export function unifiedSheet(source){
  for(const a of s.abilities){
   const match=ABILITIES.find(c=>c.id===a.catalogId||key(c.name)===key(a.name));
   if(!match)continue;
-  Object.assign(a,{catalogId:match.id,description:match.description,improvement:match.improvement,sourceRules:{...RULES,page:match.page},origin:'VULCAN · p. '+match.page});
+  // Retain authored descriptions, sources and unknown historical fields.
+  a.catalogId??=match.id;a.description??=match.description;a.improvement??=match.improvement;a.sourceRules??={...RULES,page:match.page};a.origin??='VULCAN · p. '+match.page;
   if(match.id===PROFILE_INFO[s.profile].initial)a.vulcanSlot='profile';
   else if(v&&match.id===v.ability.id)a.vulcanSlot='vocation';
  }
- s=startingAbilities(s);
+ // Opening an archived sheet must not grant missing historical benefits.
  // startingAbilities creates only missing profile/vocation entries. Existing IDs,
  // upgraded state and unrelated custom abilities remain in place.
  for(const k of ['attributes','resources','inventory','skills','aptidoes','level','nex','portrait','occupation'])s[k]=structuredClone(original[k]);
