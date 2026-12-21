@@ -20,3 +20,6 @@ build/
 
 # Private campaign artwork is selected at runtime, never bundled.
 **/reescritos.webp*
+
+# Supabase CLI cache; private import seeds belong outside this checkout.
+supabase/.temp/
