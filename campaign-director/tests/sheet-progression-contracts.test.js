@@ -524,3 +524,342 @@ test("an explicitly conflicting paranormal snapshot is preserved and cannot chan
   assert.throws(() => advanceNex(s, 20), /incompatível/);
   assert.deepEqual(s, before);
 });
+
+test("review: recollecting initial slots preserves historical free-text choices and acquisition snapshots", () => {
+  const s = sample();
+  s.abilities[0].choice = "Escolha histórica do perfil";
+  s.abilities[1].choice = "Nota antiga da vocação";
+  const before = structuredClone(s);
+  const n = startingAbilities(s);
+  assert.deepEqual(n.abilities, before.abilities);
+  assert.deepEqual(s, before);
+});
+test("review: guided editing unrelated identity never erases legacy choices or changes spent resources", async (t) => {
+  const s = sample();
+  s.abilities[0].choice = "Escolha histórica do perfil";
+  s.abilities[1].choice = "Nota antiga da vocação";
+  delete s.abilities[1].acquisition;
+  s.resources.pvCurrent = 1;
+  s.resources.pdCurrent = 0;
+  const before = structuredClone(s);
+  const u = await setup(t, { payload: s });
+  await u.open("guided-edit");
+  await u.fill("name", "Nome revisado");
+  u.root.querySelector('[data-step="8"]').click();
+  await tick();
+  await u.click("complete");
+  await u.api.flush();
+  assert.deepEqual(
+    u.row.payload.abilities.map((a) => a.choice),
+    before.abilities.map((a) => a.choice),
+  );
+  assert.deepEqual(u.row.payload.resources, before.resources);
+  assert.deepEqual(u.row.payload.skills, before.skills);
+  assert.deepEqual(u.row.payload.attributes, before.attributes);
+  assert.equal(u.row.payload.abilities[1].acquisition.origin, "legacy");
+});
+test("review: future acquisition without sheetExperience is recognised before adoption and remains exportable", async (t) => {
+  const s = {
+    name: "Arquivo futuro",
+    abilities: [{ id: "future", acquisition: { schema: 99 } }],
+  };
+  assert.equal(compatibility(s).compatible, false);
+  const u = await setup(t, { payload: s });
+  assert.deepEqual(u.api.payload, s);
+  assert.ok(u.root.querySelector("[data-preserved-export]"));
+  await u.api.flush();
+  assert.equal(u.row.revision, 1);
+  assert.equal(u.dom.window.localStorage.length, 0);
+});
+test("review: malformed contract containers and envelope versions fail closed rather than being normalised away", () => {
+  for (const value of [false, 0, "", [], { schema: 1, domains: false }]) {
+    const s = sample();
+    s.sheetExperience.contracts = value;
+    const before = structuredClone(s);
+    assert.equal(compatibility(s).compatible, false);
+    assert.throws(() => prepareProgressionWrite(s));
+    assert.deepEqual(s, before);
+  }
+  for (const value of [
+    false,
+    0,
+    "",
+    [],
+    { version: "future" },
+    { version: 0 },
+  ]) {
+    const s = sample();
+    s.sheetExperience = value;
+    const before = structuredClone(s);
+    assert.equal(compatibility(s).compatible, false);
+    assert.throws(() => prepareProgressionWrite(s));
+    assert.deepEqual(s, before);
+  }
+});
+test("review: additive write touches only contract/acquisition metadata, never existing payload fields or past history", () => {
+  const s = sample();
+  delete s.sheetExperience.contracts;
+  for (const a of s.abilities) delete a.acquisition;
+  delete s.sheetExperience.paranormal;
+  s.custom = { keep: ["a", { deep: 1 }] };
+  s.abilities[0].upgrades = [
+    { atLevel: 1, description: "Anterior", unknown: { keep: 1 } },
+  ];
+  s.sheetExperience.progression = [{ kind: "old", unknown: { keep: true } }];
+  const n = prepareProgressionWrite(s),
+    clean = structuredClone(n);
+  delete clean.sheetExperience.contracts;
+  for (const a of clean.abilities) {
+    delete a.acquisition;
+    for (const u of a.upgrades || []) delete u.acquisition;
+  }
+  assert.deepEqual(clean, s);
+  assert.deepEqual(prepareProgressionWrite(n), n);
+});
+test("review: size limit is checked again after additive metadata, before any database request", async () => {
+  const s = sample();
+  delete s.sheetExperience.contracts;
+  for (const a of s.abilities) delete a.acquisition;
+  const limit = 3 * 1024 * 1024;
+  s.notes = "x".repeat(limit - JSON.stringify(s).length - 20);
+  assert.ok(JSON.stringify(s).length < limit);
+  assert.ok(JSON.stringify(prepareProgressionWrite(s)).length > limit);
+  let calls = 0;
+  const repo = new SheetRepository({
+    context: () => ({ userId: "qa", campaignId: "c" }),
+    client: async () => {
+      calls++;
+      throw Error("unexpected database request");
+    },
+  });
+  await assert.rejects(
+    repo.save(s, { userId: "qa", campaignId: "c", revision: 1 }),
+    /grande/,
+  );
+  assert.equal(calls, 0);
+});
+
+// Same authenticated revision-CAS protocol as the pre-contract client. This is
+// a transport simulation, not a second production persistence implementation.
+function rollingClientFixture(payload) {
+  let row = {
+    user_id: "qa",
+    campaign_id: "rolling",
+    revision: 1,
+    payload: structuredClone(payload),
+  };
+  const client = {
+    from(table) {
+      assert.equal(table, "character_sheets");
+      let value,
+        filters = [];
+      const q = {
+        select() {
+          return q;
+        },
+        eq(k, v) {
+          filters.push([k, v]);
+          return q;
+        },
+        update(v) {
+          value = v;
+          return q;
+        },
+        async maybeSingle() {
+          if (!filters.every(([k, v]) => row[k] === v)) return { data: null };
+          if (value) {
+            row = { ...row, ...structuredClone(value) };
+            return { data: { revision: row.revision } };
+          }
+          return { data: structuredClone(row) };
+        },
+      };
+      return q;
+    },
+  };
+  const repo = new SheetRepository({
+    client: async () => client,
+    context: () => ({ userId: "qa", campaignId: "rolling" }),
+  });
+  const oldSave = async (payload, record) => {
+    const result = await client
+      .from("character_sheets")
+      .update({
+        payload: structuredClone(payload),
+        revision: record.revision + 1,
+      })
+      .eq("user_id", record.userId)
+      .eq("campaign_id", record.campaignId)
+      .eq("revision", record.revision)
+      .select("revision")
+      .maybeSingle();
+    if (!result.data)
+      throw Object.assign(Error("A ficha mudou em outra aba."), {
+        name: "SheetConflict",
+      });
+    return {
+      ...record,
+      payload: structuredClone(payload),
+      revision: result.data.revision,
+    };
+  };
+  return {
+    repo,
+    oldSave,
+    get row() {
+      return structuredClone(row);
+    },
+  };
+}
+test("review: pre-contract client already open cannot overwrite a newer evolution and retains its local draft", async (t) => {
+  const { SheetAutosave } = await import("../../quadro/sheet-autosave.js");
+  const s = sample();
+  delete s.sheetExperience.contracts;
+  for (const a of s.abilities) delete a.acquisition;
+  const f = rollingClientFixture(s),
+    oldRecord = await f.repo.load(),
+    oldDraft = advance(oldRecord.payload, {
+      from: 1,
+      attribute: "mente",
+      pv: 4,
+    });
+  const next = advance(oldRecord.payload, {
+    from: 1,
+    attribute: "mente",
+    pv: 3,
+  });
+  await f.repo.save(next, oldRecord);
+  const winner = f.row;
+  const dom = new JSDOM("", { url: "https://qa.test" });
+  t.after(() => dom.window.close());
+  const journal = new SheetDraftJournal(dom.window.localStorage, {
+    userId: "qa",
+    campaignId: "rolling",
+  });
+  journal.save(oldDraft, oldRecord.revision, 0);
+  const writer = new SheetAutosave({
+    record: oldRecord,
+    save: f.oldSave,
+    delay: 9999,
+  });
+  t.after(() => writer.dispose());
+  writer.schedule(oldDraft);
+  assert.equal(await writer.flush(), false);
+  assert.equal(writer.conflict, true);
+  assert.deepEqual(f.row, winner);
+  assert.deepEqual(writer.pending, oldDraft);
+  assert.deepEqual(
+    journal.read().payload,
+    JSON.parse(JSON.stringify(oldDraft)),
+  );
+  assert.equal(winner.payload.level, 2);
+});
+test("review: old compatible client may write first after deployment; new client adopts metadata without retroactive gains", async () => {
+  const s = sample();
+  delete s.sheetExperience.contracts;
+  for (const a of s.abilities) delete a.acquisition;
+  const f = rollingClientFixture(s),
+    record = await f.repo.load();
+  const oldSaved = await f.oldSave(
+    { ...record.payload, notes: "Nota do cliente anterior" },
+    record,
+  );
+  assert.equal(oldSaved.payload.sheetExperience.contracts, undefined);
+  const current = await f.repo.load(),
+    saved = await f.repo.save(current.payload, current),
+    clean = structuredClone(saved.payload);
+  delete clean.sheetExperience.contracts;
+  for (const a of clean.abilities) delete a.acquisition;
+  assert.deepEqual(clean, oldSaved.payload);
+  assert.equal(saved.revision, 3);
+});
+test("review: CAS alone is not a server-side client-version gate; future rules require an explicit rollout policy", async () => {
+  const s = sample();
+  s.sheetExperience.contracts.domains.vocation.version = 99;
+  const f = rollingClientFixture(s),
+    record = await f.repo.load();
+  await assert.rejects(f.repo.save(record.payload, record), /incompatível/);
+  const old = await f.oldSave(
+    {
+      ...record.payload,
+      notes: "Simulação de cliente sem triagem de contratos",
+    },
+    record,
+  );
+  assert.equal(old.revision, 2);
+  assert.equal(
+    old.payload.sheetExperience.contracts.domains.vocation.version,
+    99,
+  );
+});
+test("review: Espadachim effects fit one opaque vocation contract with 1/5 milestones and no executable grants", () => {
+  const s = sample(),
+    before = structuredClone(s);
+  s.sheetExperience.contracts.vocation = {
+    schema: 1,
+    id: "espadachim",
+    version: "1.1",
+    milestones: [
+      {
+        id: "danca",
+        characterLevel: 1,
+        abilityRefs: ["danca", "vorazes", "guarda"],
+        consumesTraining: false,
+      },
+      {
+        id: "controle",
+        characterLevel: 5,
+        abilityRefs: ["tecnica"],
+        consumesTraining: false,
+      },
+    ],
+    choices: {},
+    state: { posture: "defensive" },
+    requirements: { proficiencies: ["katana"] },
+    effects: {
+      offensive: {
+        attacks: 2,
+        damageDie: "RB",
+        fightStepDelta: -1,
+        incomingDirectAttackDamage: 2,
+      },
+      defensive: { guardUsesPerRound: 1 },
+      technical: { pd: 2, usesPerRound: 1, requiresSuccessfulManeuver: true },
+    },
+    replacement: { status: "pending-b3" },
+  };
+  const n = prepareProgressionWrite(s);
+  assert.deepEqual(
+    n.sheetExperience.contracts.vocation,
+    s.sheetExperience.contracts.vocation,
+  );
+  assert.deepEqual(n.abilities, before.abilities);
+  assert.deepEqual(data(n).training, data(before).training);
+  assert.deepEqual(n.resources, before.resources);
+  assert.deepEqual(
+    n.sheetExperience.progression,
+    before.sheetExperience.progression,
+  );
+  assert.throws(
+    () => validateVocationContract([s.sheetExperience.contracts.vocation]),
+    /incompatível/,
+  );
+});
+test("review: an unassigned legacy initial ability cannot silently be granted a second time during re-edit", () => {
+  const s = sample();
+  delete s.abilities[0].vulcanSlot;
+  delete s.abilities[0].acquisition;
+  const before = structuredClone(s);
+  assert.throws(() => startingAbilities(s), /sem vínculo inicial comprovado/);
+  assert.deepEqual(s, before);
+  assert.equal(s.abilities.filter((a) => a.catalogId === "impeto").length, 1);
+});
+test("review: a missing slot marker with an existing initial-grant key is restored without another acquisition", () => {
+  const s = sample(),
+    before = structuredClone(s.abilities[0]);
+  delete s.abilities[0].vulcanSlot;
+  const n = startingAbilities(s);
+  assert.deepEqual(n.abilities[0], before);
+  assert.equal(n.abilities.filter((a) => a.catalogId === "impeto").length, 1);
+  assert.equal(n.abilities.length, s.abilities.length);
+});

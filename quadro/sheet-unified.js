@@ -1,6 +1,6 @@
 // One active sheet experience. Adoption adds the current catalogue without
 // recalculating existing attributes, resources, inventory, levels or skill dice.
-import {normalize,newCharacter,RULES,ABILITIES,PROFILE_INFO,VOCATIONS,isVulcan,startingAbilities,data} from './sheet-vulcan.js?v=505';
+import {normalize,newCharacter,RULES,ABILITIES,PROFILE_INFO,VOCATIONS,isVulcan,data} from './sheet-vulcan.js?v=505';
 const key=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toLowerCase();
 export function unifiedSheet(source){
  if(!source)return newCharacter();
@@ -21,8 +21,7 @@ export function unifiedSheet(source){
   else if(v&&match.id===v.ability.id)a.vulcanSlot='vocation';
  }
  // Opening an archived sheet must not grant missing historical benefits.
- // startingAbilities creates only missing profile/vocation entries. Existing IDs,
- // upgraded state and unrelated custom abilities remain in place.
+ // Existing IDs, upgraded state and unrelated custom abilities remain in place.
  for(const k of ['attributes','resources','inventory','skills','aptidoes','level','nex','portrait','occupation'])s[k]=structuredClone(original[k]);
  return normalize(s);
 }
