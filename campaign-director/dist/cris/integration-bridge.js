@@ -1,4 +1,4 @@
-import {SheetRepository} from './quadro/sheet-store.js?v=501';
+import {SheetRepository} from './quadro/sheet-store.js?v=510';
 import {BoardLibrary,archiveIdFrom} from './board-library.js?v=328';
 import {BoardAssets} from './board-assets.js?v=328';
 // CRIS bridge: identity and private persistence come from Supabase, not local credentials.
@@ -13,6 +13,7 @@ async function resolveIdentity(){
  identity={userId:a.user.id,username:a.profile?.username,name:p.data?.display_name||a.profile?.username||'AGENTE',clearance:p.data?.clearance||'NÍVEL DE ACESSO: 04',role:a.profile?.is_operator?'master':'agent',isMaster:!!a.profile?.is_operator};return identity;
 }
 function queued(kind,fn){const current=kind==='sheet'?sheetQueue:boardQueue;const next=current.catch(()=>{}).then(fn);if(kind==='sheet')sheetQueue=next;else boardQueue=next;return next;}
+function assertSheetContext(captured){if(!captured.userId||!captured.campaignId||captured.userId!==identity?.userId||captured.campaignId!==campaignId)throw Error('A conta ou campanha mudou. Reabra a ficha.');}
 const sheetRepository=new SheetRepository({client,context:()=>({userId:identity?.userId,campaignId})});
 export const CRISBridge={
  get identity(){return identity;},get archiveId(){return archiveIdFrom(globalThis.location?.search||'');},
@@ -22,6 +23,10 @@ get campaignId(){return campaignId;},get directorURL(){return directorBase.href;
  async login(username,password){try{const a=await account();await a.signIn(username,password);return await resolveIdentity();}catch(e){const err=new Error(sdk?.accountError(e)||'Falha ao entrar. Tente novamente.');throw err;}},
  async logout(){await Promise.allSettled([sheetQueue,boardQueue]);const a=await account();await a.signOut();identity=null;library=null;boardAssets=null;boardRevision=0;sheetRevision=0;},
  async requireIdentity(){const id=await this.restore();if(!id){localStorage.setItem('cris_quadro_retorno',location.href);location.replace(new URL('./',import.meta.url).href);return null;}return id;},
+ async vocationCapability(){const captured={userId:identity?.userId,campaignId},c=await client();assertSheetContext(captured);const r=await c.rpc('op2_vocation_capability',{p_campaign_id:captured.campaignId});if(r.error)throw r.error;assertSheetContext(captured);return r.data;},
+ async enableVocations(enabled){const captured={userId:identity?.userId,campaignId},c=await client();assertSheetContext(captured);const r=await c.rpc('op2_vocation_enable',{p_campaign_id:captured.campaignId,p_enabled:enabled});if(r.error)throw r.error;assertSheetContext(captured);return r.data;},
+ async vocationRequests(){const captured={userId:identity?.userId,campaignId},c=await client();assertSheetContext(captured);const r=await c.from('character_sheets').select('user_id,payload,revision').eq('campaign_id',captured.campaignId);if(r.error)throw r.error;assertSheetContext(captured);return (r.data||[]).filter(r=>r.payload?.sheetExperience?.vocationRequest);},
+ async vocationTransition(row,resolutions,confirm=false){const captured={userId:identity?.userId,campaignId},c=await client();if(captured.userId!==identity?.userId||captured.campaignId!==campaignId)throw Error('A conta mudou.');const r=await c.rpc('op2_vocation_transition',{p_campaign_id:campaignId,p_user_id:row.user_id,p_expected_revision:row.revision,p_request_id:row.payload.sheetExperience.vocationRequest.id,p_resolutions:resolutions,p_confirm:confirm});if(r.error)throw r.error;if(captured.userId!==identity?.userId||captured.campaignId!==campaignId)throw Error('A conta mudou.');return r.data;},
  async loadSheetRecord(){const row=await sheetRepository.load();sheetRevision=row.revision;return row;},
  async loadSheet(){return (await this.loadSheetRecord()).payload;},
  saveSheetRecord(value,record){const captured=structuredClone(record),payload=structuredClone(value);return queued('sheet',async()=>{const row=await sheetRepository.save(payload,captured);sheetRevision=row.revision;return row;});},

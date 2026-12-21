@@ -1,10 +1,11 @@
+import {SPECIALIZED_VOCATIONS,validateAssociation,vocationState} from './sheet-vocations.js?v=510';
 // Additive contracts for the existing JSONB sheet. This module grants no powers,
 // learns no rituals and executes no specialised vocation mechanics.
 import {
   ABILITIES,
   VOCATIONS,
   PROFILE_INFO,
-} from "./sheet-vulcan-catalog.js?v=503";
+} from "./sheet-vulcan-catalog.js?v=510";
 const freeze = (o) => {
   if (o && typeof o === "object") {
     Object.values(o).forEach(freeze);
@@ -61,7 +62,7 @@ const definitions = {
   mundane: [MUNDANE_V8],
   paranormal: [PARANORMAL_V1],
   abilities: [ABILITY_V8],
-  vocation: [VOCATION_V8],
+  vocation: [VOCATION_V8, freeze({id:"reescritos-vocations",version:1,vocations:SPECIALIZED_VOCATIONS})],
 };
 // JSONB does not preserve object-key order. Arrays remain ordered rule data.
 const canonical = (value) =>
@@ -172,7 +173,7 @@ export function compatibility(sheet) {
     ])
       if (a.acquisition) validateAcquisition(a.acquisition, sheet);
     if (meta == null) return { compatible: true };
-    if (meta.version !== undefined && meta.version !== 1)
+    if (meta.version !== undefined && meta.version !== 1 && !(meta.version===2&&vocationState(sheet)))
       throw new SheetIncompatibility("ficha");
     if (meta.vulcan?.schema !== undefined && meta.vulcan.schema !== 1)
       throw new SheetIncompatibility("ficha");
@@ -376,6 +377,7 @@ export function prepareProgressionWrite(source) {
 }
 // Structural contract only: no association, unlocking or replacement is executed.
 export function validateVocationContract(v) {
+  if(v?.schema===2)return validateAssociation(v);
   if (
     v.schema !== 1 ||
     typeof v.id !== "string" ||
