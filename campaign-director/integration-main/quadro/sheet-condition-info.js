@@ -9,4 +9,4 @@ const extra={
  inconsciente:{duration:'Outro ser pode gastar uma ação para acordar o personagem. A fonte também prevê acordar de forma livre, com redução de um passo em todos os testes pela rodada.',interactions:'Confira com o mestre se o efeito que causou a inconsciência permite esse despertar.'},
  vulneravel:{interactions:'Cada acúmulo aumenta o dado de dano extra em um passo. O dado-base do resumo existente aguarda conferência visual do símbolo na fonte.'}
 };
-export function conditionInfo(definition){return {effect:definition.description,duration:'Conforme o efeito que aplicou a condição; não há duração universal confirmada para esta definição.',...extra[definition.id]};}
+export function conditionInfo(definition){return {effect:definition.description,duration:'Duração conforme o efeito aplicado.',...extra[definition.id]};}
