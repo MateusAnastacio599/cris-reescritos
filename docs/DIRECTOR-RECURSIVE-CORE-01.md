@@ -71,3 +71,34 @@ Em execuções preliminares, o teste inalterado `cinematic-remote.test.js`, “f
 - Homologação automatizada da Etapa 1 concluída; revisão visual real e revisão humana do PR permanecem pendentes. Não interpretar a suíte como homologação das etapas futuras.
 
 Produção, roteiros reais, personagens, campanhas, NEX, recursos, autorizações, vocações e serviços remotos não foram modificados. Entrega somente por PR em rascunho, sem merge ou deploy.
+
+## Homologação complementar do PR #69 — 22/12/2026
+
+Conferência inicial: PR #69 aberto, em rascunho e sem merge; head `71df4099f5757285789fd4a9c89c1703005b955b`. A `main` continua em `50719ee`. O tree local testado coincide com o tree desse head (`de7651c655e36c4e963bf5de657c84d36711390a`). Esta atualização acrescenta somente evidência, teste e fixture de homologação; não altera código de execução do Director, LIVE, Cinematics ou schema.
+
+| Solicitação | Resultado e limite da evidência |
+| --- | --- |
+| Visual desktop, colunas e recolhíveis | **Bloqueado em navegador real.** `chromium --version` novamente falhou com `exec: /usr/lib/chromium/chromium: not found`. `/usr/lib/chromium` é um link para `/opt/codex/browsers/chromium`, que não existe. Sem capturas nem inspeção visual real. |
+| Rolagem e restauração de foco | **Rolagem real pendente.** Os testes de DOM verificam os endereços e offsets da seleção após editar/mover/desfazer/refazer, mas usam jsdom sem layout. Não comprovam visibilidade do caret ou posição da viewport no navegador. |
+| Abrir, editar e recarregar cópia legada | **Aprovado em Node + jsdom, com recarga entre processos.** Uma cópia fictícia de Café des Lilas passa pelo `BlockEditor` atual; sua edição é salva e aberta por um processo novo. Isso não equivale a recarregar uma aba real. |
+| Persistência isolada | **Aprovada em arquivo local temporário.** Node Web Storage nativo grava em disco, sem mock de `localStorage`. Outro processo lê o arquivo e um terceiro importa o backup em outro arquivo de armazenamento. Nuvem/Supabase e sincronização entre dispositivos continuam não homologados. |
+| Limitações | Navegador real indisponível; sem homologação visual, de rolagem real, de mídia/IndexedDB ou de nuvem. Nenhum ambiente remoto foi provisionado ou utilizado. |
+
+O novo teste `editor-legacy-disk.test.js` cria um diretório temporário e executa três processos independentes, usando Node **v24.24.0** com `--experimental-webstorage --localstorage-file=...`:
+
+1. **write — PASS:** salva uma campanha exclusivamente fictícia, edita o corpo literal v1 e um filho de recolhível já suportado dentro de coluna, executa desfazer/refazer, persiste pelo `saveState` real e exporta backup de texto.
+2. **reload — PASS:** lê o arquivo de armazenamento pelo `loadState` real, instancia novamente o editor e compara o documento completo com o resultado esperado.
+3. **import — PASS:** importa o backup pelo `importWorkspace` real em armazenamento vazio separado; uma importação inválida posterior é recusada sem sobrescrever o conteúdo salvo.
+
+As três fases confirmam o corpo v1 literal e seu formato original, as alterações no escopo correto, a preservação do marcador desconhecido e **zero disparos de cues**. A fixture original permanece intacta. O worker bloqueia `fetch`, não instancia transporte de nuvem e utiliza somente arquivos temporários, removidos ao final. Não inclui arquivos de áudio ou mídia no backup de homologação.
+
+Reprodução:
+
+```sh
+npm --prefix campaign-director ci
+node --test campaign-director/tests/editor-tree.test.js campaign-director/tests/editor-nested-dom.test.js campaign-director/tests/editor-legacy-disk.test.js
+```
+
+Resultado complementar: **18 testes aprovados, nenhum ignorado**, incluindo o teste novo com suas três fases de persistência. Se Node não oferecer Web Storage experimental, esse teste declara a limitação como `skip`; esta execução ofereceu o recurso e executou todas as fases.
+
+O PR permanece em rascunho para decisão de integração. A autorização recebida cobre esta homologação complementar, sem merge. A revisão visual real continua sendo uma pendência explícita; os resultados de DOM e disco não a substituem.
