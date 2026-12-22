@@ -58,7 +58,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/grimoire-stack"
           umask 077
-          supabase status --stack grimoire-activation-01 -o json > "$RUNNER_TEMP/grimoire-status.json"
+          supabase status --stack grimoire-activation-01 --env > "$RUNNER_TEMP/grimoire-status.json"
           cd "$GITHUB_WORKSPACE"
           node tools/op2-grimoire-activation/ci-run.mjs "$RUNNER_TEMP/grimoire-status.json" "$RUNNER_TEMP/grimoire-result.json"
       - name: Sanitized result summary

@@ -2,7 +2,8 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-const raw=JSON.parse(await readFile(process.argv[2],'utf8'));
+const text=await readFile(process.argv[2],'utf8');
+const raw=text.trim().startsWith('{')?JSON.parse(text):Object.fromEntries(text.split('\n').filter(l=>/^[A-Z_]+=/.test(l)).map(l=>{const i=l.indexOf('=');const v=l.slice(i+1);return [l.slice(0,i),v.startsWith('\"')?JSON.parse(v):v];}));
 const status=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k.toUpperCase(),v]));
 const env={...process.env,QA_SUPABASE_URL:status.API_URL,QA_DATABASE_URL:status.DB_URL,QA_ANON_KEY:status.ANON_KEY,QA_SERVICE_KEY:status.SERVICE_ROLE_KEY,QA_DISPOSABLE_STACK:'grimoire-activation-01',QA_SYNTHETIC:'1'};
 for(const key of ['API_URL','DB_URL','ANON_KEY','SERVICE_ROLE_KEY'])assert(status[key],'Missing local stack output '+key);
