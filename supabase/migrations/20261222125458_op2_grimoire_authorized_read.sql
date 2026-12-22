@@ -67,7 +67,7 @@ begin
  if not found then raise exception 'RITUAL_NOT_FOUND';end if;
  if audience<>'campaign' then
   begin target:=audience::uuid;exception when invalid_text_representation then raise exception 'INVALID_READ_PERMISSION';end;
-  if not exists(select 1 from public.campaign_members where campaign_id=c and user_id=target) and not exists(select 1 from public.campaigns where id=c and owner_id=target) then raise exception 'READER_NOT_IN_CAMPAIGN';end if;
+  if allow_read and not exists(select 1 from public.campaign_members where campaign_id=c and user_id=target) and not exists(select 1 from public.campaigns where id=c and owner_id=target) then raise exception 'READER_NOT_IN_CAMPAIGN';end if;
  elsif r.exclusive_character_key is not null and allow_read then raise exception 'EXCLUSIVE_REQUIRES_NAMED_READER';end if;
  if allow_read then
   if not exists(select 1 from cris_private.op2_ritual_versions where catalog_key=r.catalog_key and ritual_id=r.ritual_id and code='BASICO' and source_enabled) then raise exception 'BASIC_NOT_APPROVED_FOR_READ';end if;
