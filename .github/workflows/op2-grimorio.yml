@@ -31,7 +31,6 @@ jobs:
     timeout-minutes: 25
     env:
       SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
-      SUPABASE_HOME: ${{ runner.temp }}/grimoire-supabase
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +38,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Set isolated stack home
+        run: echo "SUPABASE_HOME=$RUNNER_TEMP/grimoire-supabase" >> "$GITHUB_ENV"
       - name: Install pinned QA dependencies and official CLI
         run: |
           npm ci --prefix tools/op2-grimoire-activation --ignore-scripts
