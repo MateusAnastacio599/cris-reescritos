@@ -1,6 +1,6 @@
-# SHEET-UX-REFINEMENT-03 — checkpoint de planejamento
+# SHEET-UX-REFINEMENT-03 — implementação e checkpoint
 
-Estado em 22/12/2026: investigação iniciada; implementação de UI ainda não executada. Retomada agendada para 14h20 (America/Sao_Paulo). Branch: `feature/sheet-ux-refinement-03`, baseada na main `8e271ac` (PR #64 integrado). Este checkpoint não é homologação nem entrega funcional concluída.
+Estado inicial em 22/12/2026: investigação iniciada; implementação de UI ainda não executada. Retomada agendada para 14h20 (America/Sao_Paulo). Branch: `feature/sheet-ux-refinement-03`, baseada na main `8e271ac` (PR #64 integrado). Este checkpoint não é homologação nem entrega funcional concluída.
 
 ## Evidências das capturas e do código
 
@@ -67,3 +67,40 @@ Navegador real: desktop e mobile vertical, inclusive menor largura; menu junto a
 ## Limites deste checkpoint
 
 Somente este plano foi acrescentado. Nenhuma UI, regra, migration, ficha real ou campanha foi modificada. Nenhum teste de implementação foi alegado como aprovado; a reprodução acima usou dados descartáveis. O PR deve permanecer em rascunho, sem merge ou publicação, para continuar na retomada.
+
+
+## Retomada e resultado — 22/12/2026
+
+Remoto conferido pelo conector GitHub: main `8e271ac8652e52ff66e5dab8f1128251c35984b6`, PR #64 integrado, PR #65 aberto em rascunho, branch `feature/sheet-ux-refinement-03` no checkpoint `56c93621546d83d4a1cbea35c6c531c451fe005d`. Working tree inicialmente limpo. `git fetch origin` falhou com certificado autoassinado; nenhuma verificação TLS foi desativada. A leitura e a atualização autorizada do PR usam o conector GitHub.
+
+### Implementação
+
+- O hamburger mobile ocupa um slot ao lado do sino no cabeçalho, sem posição fixa sobre a app bar. Sidebar respeita altura do cabeçalho e safe area. Hub e ficha usam o mesmo controlador de menus transitórios: seleção, clique fora, Escape, navegação e popstate fecham; Escape/Voltar devolvem foco. Abrir outro menu transfere a entrada temporária do histórico. Notificações mantêm dialog, conteúdo, funções e autorizações; sua abertura fecha menus concorrentes.
+- Ações da ficha: visualizar, retomar/editar por etapas, evoluir e regras rápidas. Aparência, máximos, importação/exportação/exclusão ficam em gerenciamento. O acesso separado a Vocação foi retirado do menu; a edição de vocação encaminha à etapa 2. Consulta paranormal permanece na app bar. Títulos recebem foco ao mudar de tela.
+- Edição concluída abre como salva. Snapshots dos campos impedem coleta de valores apenas por navegação. Comparação de conteúdo ignora exclusivamente a etapa e a marca local de edição, preservando escolhas, associações e extensões desconhecidas. Navegar, sair ou concluir sem mudança não cria revisão/evento/journal. Editar/reverter volta ao estado limpo. Mudanças reais seguem locais até confirmação; criação mantém rascunhos reais, e CAS, recuperação, conflito e preservação de recursos continuam existentes.
+- Solicitação de vocação feita na edição por etapas fica no rascunho até **Concluir alterações**, conforme a orientação já existente na etapa. Não concede benefício antes da aprovação. Capabilities, revisão do mestre, RPCs, marcos e concessões protegidas de B3 não foram modificados.
+- Condições ativas separadas do catálogo pesquisável. Cada definição tem consulta expansível, efeito, acúmulos, duração/término e interações documentadas, origem homebrew, versão e página. Novos registros guardam referência da definição e contexto. Dano contínuo exige tipo informado e soma acúmulos apenas ao mesmo tipo; registros antigos sem tipo não são convertidos. Acúmulos podem ser ajustados explicitamente; não há dano ou penalidade automáticos.
+- Lesões/traumas têm consulta dos registros e formulário livre na mesma tela, incluindo edição. Campos desconhecidos e fonte dos registros anteriores são conservados. Condições com identificador anterior desconhecido também podem ser reabertas/preservadas, sem inventar definição. Nenhuma tabela alternativa de consequências foi importada como oficial.
+
+### Fontes novamente conferidas
+
+| Fonte | Conferência desta retomada | Limite |
+| --- | --- | --- |
+| Ordem Paranormal II — Alpha v1.1, sobreviventes | Página 26 lida integralmente: o próprio texto define ferimentos/traumas como simplificados. | Não contém ali as tabelas completas pretendidas. |
+| Homebrews de ORDEM II — VULCAN, v8 | Páginas 99–101 de condições e 103–107 de regras opcionais/lesões/traumas lidas. | Lesões e traumas são explicitamente alternativas às regras do playtest; não são fonte oficial dessas tabelas. |
+| Busca em arquivos salvos e web | Sem documento oficial beta/agentes completo identificado e conferido. Resultados de terceiros não foram adotados como regra. | Lacuna de identificação permanece; ausência de resultado não comprova inexistência. |
+
+A leitura com imagens de página não devolveu renderizações. Os símbolos de dados do VULCAN continuam ambíguos na extração textual: os resumos com dados já existentes não foram reescritos com valores supostos. A consulta informa a ressalva para Dano Contínuo/Vulnerável. Não foi aplicado qualquer ajuste automático de máximos, recuperação ou penalidade de lesão/trauma. PDFs privados permanecem fora do Git.
+
+### Validação e limitações
+
+Os testes usam fichas descartáveis e bridge/localStorage/CAS simulados. Há regressões específicas para navegação/conclusão sem escrita, edição/reversão, rascunho real, preservação de metadados, condições/contexto/acúmulos, tipos de dano, edição de registros e histórico/foco/coordenação dos menus. A ficha especializada B3 também percorre todas as etapas sem gerar revisão nem alterar concessões ou recursos.
+
+A tentativa de navegador real em `http://localhost:8765/sheet-qa.html` retornou `ERR_CONNECTION_REFUSED`. Ao adquirir a aba para verificar a falha, a política de URL do navegador negou acesso. A tentativa foi encerrada; não houve troca de rota, túnel, certificado, CDP alternativo ou contorno. **Não há homologação visual desta entrega**, nem captura nova apresentada como evidência. JSDOM/popstate não equivalem a Android/PWA/iOS físicos, teclado, safe areas reais ou Supabase autenticado.
+
+NEX, Grimório, recursos, B3 e autorização continuam cobertos pelas regressões existentes. Nenhuma migration/SQL, dependência, campanha ou personagem real foi alterado. Sem merge, deploy ou publicação. Apenas o PR #65 deve ser atualizado e permanecer em rascunho.
+
+
+Resultado final local: **992/992 testes**, `check.mjs`, `check-integration.mjs` e `git diff --check` aprovados. Pacote estático: **419 arquivos**, **1.616 referências**, nenhuma ausência; hashes e rotas aprovados. Os checks foram executados localmente, sem deploy. Detalhes em `campaign-director/docs/validation/sheet-ux-refinement-03/validation.json`.
+
+A ancestralidade da main conferida inclui #61 (`8a459d0`), #62 (`9763144`), #63 (`e16c84a`) e #64 (`8e271ac`). Os outros PRs em rascunho encontrados na busca de abertos não pertencem a esta entrega e não foram modificados.

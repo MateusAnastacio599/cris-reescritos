@@ -35,3 +35,15 @@
 @media(prefers-reduced-motion:reduce){.sv-options>.sb-vocation{transition:none}}
 
 .su-sheet .sv-options .sv-tag{font:500 10px/1.5 var(--su-body);color:#cebd98}.su-sheet .sv-options .sv-card-heading{display:flex;flex-direction:row}
+/* Contextual records keep the cinematic palette and existing controls. */
+.su-condition-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:18px 0 26px}
+.su-condition-catalog>details,.vs-condition-panel>section>article,.vs-condition-panel>.vs-condition{border:1px solid var(--su-line,#41324d);border-radius:10px;padding:14px;background:#100e16b8;margin-bottom:12px;min-width:0;overflow-wrap:anywhere}
+.su-condition-catalog summary{display:flex;gap:10px;align-items:flex-start;cursor:pointer;list-style:none}
+.su-condition-catalog summary svg{width:22px;height:22px;flex:none}
+.su-condition-catalog summary span{display:grid;gap:6px;font-weight:600}
+.su-condition-catalog summary small{font-weight:400;line-height:1.45;color:#baadc7}
+.su-condition-catalog form,.vs-condition-panel>form,.vs-condition form{display:grid;gap:12px;margin-top:14px}
+.su-condition-facts{display:grid;gap:6px;font-size:14px;line-height:1.5}
+.su-condition-facts dt{font-weight:600}.su-condition-facts dd{margin:0 0 8px;color:#c9bdd4}
+.su-condition-catalog [hidden]{display:none}
+.su-menu{max-height:calc(100dvh - 140px - env(safe-area-inset-bottom));overflow:auto}
