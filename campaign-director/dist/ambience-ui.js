@@ -1,7 +1,7 @@
-import {uid,clone} from './storage.js?v=webm01';
+import {uid,clone} from './storage.js?v=richsceneblocks01';
 import {icon} from './icons.js';
-import {fadeFields,readFades} from './fade-ui.js';
-import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js';
+import {fadeFields,readFades} from './fade-ui.js?v=richsceneblocks01';
+import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js?v=richsceneblocks01';
 
 export class AmbienceUI {
   constructor(ctx){this.ctx=ctx;this.selectedId=null;}

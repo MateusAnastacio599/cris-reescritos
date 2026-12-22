@@ -1,4 +1,4 @@
-import {openForm,field,option,esc,$,$$} from './ui.js';
+import {openForm,field,option,esc,$,$$} from './ui.js?v=richsceneblocks01';
 
 export function musicSummary(scene,state){
   const m=scene.music||(scene.musicAssetId?{mode:'play',assetId:scene.musicAssetId}:{mode:'keep'});

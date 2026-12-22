@@ -1,6 +1,6 @@
-import {uid} from './storage.js?v=webm01';
+import {uid} from './storage.js?v=richsceneblocks01';
 import {icon} from './icons.js';
-import {$,$$,esc,openForm,field,toast} from './ui.js';
+import {$,$$,esc,openForm,field,toast} from './ui.js?v=richsceneblocks01';
 
 /** Lista oficial do player: IDs e capas sem chave; títulos completam ao tocar. */
 export class YouTubeLibrary {

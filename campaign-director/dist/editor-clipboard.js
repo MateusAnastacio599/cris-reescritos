@@ -1,5 +1,5 @@
-import {parseBlocks,inlineHTML,renderReadBlocks} from './markdown.js';
-import {isTextBlock} from './editor-text-runs.js';
+import {parseBlocks,inlineHTML,renderReadBlocks} from './markdown.js?v=richsceneblocks01';
+import {isTextBlock} from './editor-text-runs.js?v=richsceneblocks01';
 
 const textBlocksMime='application/x-cris-text-blocks+json';
 
@@ -38,7 +38,7 @@ export function clipboardBlocks({html='',text=''}){
   function inline(node){
     if(node.nodeType===3)return node.textContent.replace(/\u00a0/g,' ');if(node.nodeType!==1||skip.has(node.tagName))return '';
     if(node.tagName==='BR')return '\n';if(['UL','OL','TABLE'].includes(node.tagName))return '';
-    let value=[...node.childNodes].map(inline).join('');if(['STRONG','B'].includes(node.tagName)||Number(node.style.fontWeight)>=600)value=`**${value}**`;if(['EM','I'].includes(node.tagName)||node.style.fontStyle==='italic')value=`*${value}*`;if(['S','STRIKE','DEL'].includes(node.tagName))value=`~~${value}~~`;if(node.tagName==='CODE')value='`'+value+'`';return value;
+    let value=[...node.childNodes].map(inline).join('');if(['STRONG','B'].includes(node.tagName)||Number(node.style.fontWeight)>=600)value=`**${value}**`;if(['EM','I'].includes(node.tagName)||node.style.fontStyle==='italic')value=`*${value}*`;if(['S','STRIKE','DEL'].includes(node.tagName))value=`~~${value}~~`;if(node.tagName==='U')value='<!--cris:u-->'+value+'<!--/cris:u-->';if(node.tagName==='CODE')value='`'+value+'`';return value;
   }
   function walk(parent){
     let pending='';const flush=()=>{if(pending.trim()){blocks.push({type:'paragraph',text:pending.trim()});pending='';}};

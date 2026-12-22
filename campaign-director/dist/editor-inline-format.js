@@ -1,8 +1,8 @@
 import {colorAttributes,scriptColors} from './editor-colors.js';
-import {blocksToMarkdown,editableToMarkdown,inlineHTML,parseBlocks} from './markdown.js';
+import {blocksToMarkdown,editableToMarkdown,inlineHTML,parseBlocks} from './markdown.js?v=richsceneblocks01';
 
-const inlineTags={A:null,B:'bold',STRONG:'bold',I:'italic',EM:'italic',S:'strike',STRIKE:'strike',DEL:'strike',CODE:'code',SPAN:null};
-const markTags={bold:'strong',italic:'em',strike:'s',code:'code'};
+const inlineTags={A:null,B:'bold',STRONG:'bold',I:'italic',EM:'italic',U:'underline',S:'strike',STRIKE:'strike',DEL:'strike',CODE:'code',SPAN:null};
+const markTags={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'};
 const palette=new Set(scriptColors.map(([color])=>color));
 
 // An internal link and a line break each occupy one unit, just as in the editor's caret model.
@@ -84,8 +84,8 @@ export function preservesMarkdownBlock(block,text){
 
 // Build every edit off-document. Commit only if the existing format can round-trip the complete selection.
 export function formatTextFields(fields,parts,pages,command,value){
-  if(!['bold','italic','crisInk','crisHighlight'].includes(command))return null;
-  const emphasis=command==='bold'||command==='italic';
+  if(!['bold','italic','underline','crisInk','crisHighlight'].includes(command))return null;
+  const emphasis=command==='bold'||command==='italic'||command==='underline';
   if(!emphasis&&!palette.has(value))return null;
   const partitioned=fields.map((field,i)=>{
     const items=segments(field);

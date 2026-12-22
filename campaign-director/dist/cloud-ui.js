@@ -1,9 +1,9 @@
-import {getMedia} from './storage.js?v=directorcinematic02-webm01';
-import {sha256} from './cloud-workspace.js?v=sessionreliability01';
-import {$,esc,openForm,field,toast} from './ui.js';
+import {getMedia} from './storage.js?v=richsceneblocks01';
+import {sha256} from './cloud-workspace.js?v=richsceneblocks01';
+import {$,esc,openForm,field,toast} from './ui.js?v=richsceneblocks01';
 import {icon} from './icons.js';
 import {DirectorAccount,accountError} from './cloud-account.js';
-import {WorkspaceSync} from './workspace-sync.js?v=sessionreliability01';
+import {WorkspaceSync} from './workspace-sync.js?v=richsceneblocks01';
 import {crisHome} from './hub-links.js';
 
 export class CloudUI{

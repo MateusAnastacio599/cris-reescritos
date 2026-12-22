@@ -2,7 +2,7 @@ import {StudioGestures} from './cinematic-studio-gestures.js?v=studioux02';
 import {generateVideoFallback} from './cinematic-video-import.js?v=autofallback01';
 import {readStudioNumber,setStudioNumber} from './cinematic-studio-units.js?v=studioux02';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
-import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=studioux02';
+import {layerRows,confirmStudio} from './cinematic-studio-ui.js?v=richsceneblocks01';
 import {CINEMATIC_ASSETS,FOG_VIDEO_ASSET} from './cinematic-assets.js?v=directorcinematic02';
 import {newEffect} from './cinematic-direction-model.js?v=directorcinematic02';
 import {defaultWindow} from './cinematic-timing.js?v=directorcinematic02';
@@ -13,7 +13,7 @@ import {cinematicImages,imageKey,cinematicDimensions,loadCinematicMedia} from '.
 import {loadComposition,fitComposition,positionCinematicLayer} from './cinematic-composition.js?v=mobilefit01-webm01';
 import {ANCHORS,bounded,safeCameraPose} from './cinematic-direction-model.js?v=directorcinematic02';
 import {checkCinematicVideo} from './cinematic-video.js?v=directorcinematic02-webm01';
-import {$,esc} from './ui.js';
+import {$,esc} from './ui.js?v=richsceneblocks01';
 
 export class CinematicLayersEditor{
   constructor(root,{background,onChange,onError,onSelect=()=>{},generateFallback=generateVideoFallback}){

@@ -1,4 +1,4 @@
-import {blocksToMarkdown,parseBlocks} from './markdown.js';
+import {blocksToMarkdown,parseBlocks} from './markdown.js?v=richsceneblocks01';
 
 function normalize(value){
   if(Array.isArray(value))return value.map(normalize);

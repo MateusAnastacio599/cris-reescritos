@@ -1,8 +1,8 @@
-import {blockPath} from './editor-tree.js';
-import {blocksToMarkdown} from './markdown.js';
+import {blockPath} from './editor-tree.js?v=richsceneblocks01';
+import {blocksToMarkdown} from './markdown.js?v=richsceneblocks01';
 import {scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
-import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js';
-import {planColumnRemoval} from './editor-column-removal.js';
+import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js?v=richsceneblocks01';
+import {planColumnRemoval} from './editor-column-removal.js?v=richsceneblocks01';
 
 export const EDITOR_SURFACE = '[data-editor-surface]';
 
@@ -34,6 +34,7 @@ export function editableColumnsHTML(layout,index) {
           `<label>Colunas ${i+1} e ${i+2} <input type="range" step="1" data-column-slider="${i}"><output data-column-widths="${i}"></output></label>`
         ).join('')}</div>
         <div class="script-column-options-actions">
+          ${layout.version!==2?'<button type="button" data-upgrade-columns>Usar editor completo nas colunas</button>':''}
           ${three?'':'<button type="button" data-add-column>Adicionar terceira coluna</button>'}
           <button type="button" data-unpack-columns>Desagrupar colunas</button>
           ${three?'':'<button type="button" data-unpack-columns>Remover coluna e desagrupar</button>'}
@@ -65,24 +66,25 @@ export class ColumnLayouts {
   attach(Editor) {
     const root=this.editor;
     for(const container of root.el.querySelectorAll('[data-columns-layout]')){
+      if(!root.owns(container))continue;
       const index=+container.dataset.columnsLayout,layout=root.blocks[index];
       const editors=[...container.querySelectorAll('[data-column-editor]')].map((surface,column)=>{
         const track=layout.columns[column];
-        const activate=editor=>{root.active=index;root.activeChild=null;root.columnEditor=editor;};
+        const activate=editor=>{root.active=index;root.activeChild=null;root.columnEditor=editor;root.options.columnContext?.activate(root);};
         const editor=new Editor(surface,{
           ...root.options,blocks:track.blocks,openToggles:root.openToggles,
           scopePath:[...(root.scopePath??[]),index,'columns',column,'blocks'],
           columnContext:{
-            activate,
+            activate,allowColumns:layout.version===2,canUseType:type=>layout.version===2||root.canUseType(type)&&!['disclosure','character','interest','gallery','image'].includes(type)&&type!=='clue'&&type!=='todo',
             validate:blocks=>{
               const candidate=structuredClone(root.blocks);
               candidate[index].columns[column].blocks=blocks;
-              blocksToMarkdown(candidate);
+              (root.options.columnContext?.validate??blocksToMarkdown)(candidate);
             },
             presentation:()=>root.rememberPresentation(),
-            changed:(editor,typing)=>{
+            changed:(editor,typing,scope)=>{
               activate(editor);
-              root.changed(typing,{layout:index,column,block:editor.active,child:editor.activeChild,cell:editor.activeCell,toggleField:editor.activeToggleField});
+              root.changed(typing,scope??{path:[...editor.scopePath,...blockPath(editor.active,editor.activeChild)],cell:editor.activeCell,toggleField:editor.activeToggleField});
             },
             remember:bookmark=>this.remember(index,column,bookmark),
             undo:direction=>root.undo(direction),
@@ -112,15 +114,18 @@ export class ColumnLayouts {
       container.addEventListener('dragleave',event=>{
         if(this.drag?.marker?.contains(event.target)&&!this.drag.marker.contains(event.relatedTarget))this.clearMarker();
       });
+      options.querySelector('[data-upgrade-columns]')?.addEventListener('click',()=>{
+        this.remember(index,0);root.treeEdit({kind:'splice',scope:[],at:index,remove:1,insert:[{...layout,version:2}]});root.active=index;root.activeChild=null;root.changed(false,{path:[...root.scopePath,index]});root.render({index});
+      });
       this.resizeControls(container,index,layout.columns,editors);
-      container.querySelector('[data-add-column]')?.addEventListener('click',()=>{
+      options.querySelector('[data-add-column]')?.addEventListener('click',()=>{
         this.remember(index,1);
         if(addColumn(layout.columns)){
           layout.columns[2].blocks.push({type:'paragraph',text:''});
           this.commit({layout:index,column:2,block:0,offset:0});
         }
       });
-      container.querySelectorAll('[data-remove-column]').forEach(button=>button.addEventListener('click',()=>{
+      options.querySelectorAll('[data-remove-column]').forEach(button=>button.addEventListener('click',()=>{
         this.remember(index,+button.dataset.removeColumn);
         const address=removeColumn(layout.columns,+button.dataset.removeColumn);
         if(address)this.commit({layout:index,...address});
@@ -143,9 +148,9 @@ export class ColumnLayouts {
         root.activeChild=null;
         root.changed();root.render({index:root.active});
       };
-      container.querySelectorAll('[data-unpack-columns]').forEach(button=>button.addEventListener('click',()=>changeLayout('unpack')));
-      container.querySelector('[data-delete-columns]').addEventListener('click',()=>changeLayout('delete'));
-      container.querySelectorAll('[data-column-background]').forEach(select=>select.addEventListener('change',()=>{
+      options.querySelectorAll('[data-unpack-columns]').forEach(button=>button.addEventListener('click',()=>changeLayout('unpack')));
+      options.querySelector('[data-delete-columns]').addEventListener('click',()=>changeLayout('delete'));
+      options.querySelectorAll('[data-column-background]').forEach(select=>select.addEventListener('change',()=>{
         const column=+select.dataset.columnBackground,track=layout.columns[column];
         const color=toggleBackground(select.value);
         if(color===track.background)return;
@@ -160,9 +165,9 @@ export class ColumnLayouts {
   }
   resizeControls(container,index,columns,editors) {
     const root=this.editor,grid=container.querySelector('.script-column-grid');
-    const handles=[...grid.querySelectorAll('[data-column-divider]')];
-    const sliders=[...container.querySelectorAll('[data-column-slider]')];
-    const outputs=[...container.querySelectorAll('[data-column-widths]')];
+    const handles=[...grid.children].filter(child=>child.matches('[data-column-divider]'));
+    const sliders=[...container.querySelector('.script-columns-options').querySelectorAll('[data-column-slider]')];
+    const outputs=[...container.querySelector('.script-columns-options').querySelectorAll('[data-column-widths]')];
     const widths=()=>columns.map(column=>column.width);
     const show=values=>{
       grid.style.setProperty('--script-column-tracks',columnTracks(values,true));
@@ -221,9 +226,10 @@ export class ColumnLayouts {
   remember(layout,column,bookmark={}) {
     const editor=this.layouts.get(layout)?.[column];
     const scope={layout,column,block:bookmark.start??editor?.active??0,child:editor?.activeChild??null,cell:editor?.activeCell??null,toggleField:editor?.activeToggleField??null,...bookmark.scope};
-    this.editor.history.remember({...bookmark,scope,path:bookmark.path??[...(this.editor.scopePath??[]),...blockPath(scope.layout,null,scope)]});
+    this.editor.rememberBookmark({...bookmark,scope,path:bookmark.path??[...(this.editor.scopePath??[]),...blockPath(scope.layout,null,scope)]});
   }
   startDrag(event,layout,column,block) {
+    if(this.editor.blocks[layout]?.version===2){this.editor.rootEditor.startScopedDrag(event,this.layouts.get(layout)[column],block);return;}
     this.clearDrop();
     const value=this.editor.blocks[layout]?.columns[column]?.blocks[block];
     if(!isColumnBlock(value)||!event.dataTransfer){event.preventDefault();return;}
@@ -259,6 +265,7 @@ export class ColumnLayouts {
     return {marker:ownRow??bottom,edge:after?'after':'before',slot};
   }
   overDrag(event,layout,column) {
+    if(this.editor.rootEditor?.scopedDrag){this.editor.rootEditor.overScopedDrag(event,this.layouts.get(layout)[column]);return;}
     const target=this.dropTarget(event,layout,column);
     this.clearMarker();
     if(!target)return;
@@ -268,6 +275,7 @@ export class ColumnLayouts {
     target.marker.dataset.columnDrop=target.edge;
   }
   drop(event,layout,column) {
+    if(this.editor.rootEditor?.scopedDrag)return this.editor.rootEditor.dropScopedDrag(event,this.layouts.get(layout)[column]);
     // Even a refused internal drop must never fall through to native DOM insertion.
     if(!event.dataTransfer?.types.includes(this.editor.dragType+'-column'))return false;
     event.preventDefault();
@@ -291,7 +299,7 @@ export class ColumnLayouts {
   commit(scope) {
     const root=this.editor;
     root.active=scope.layout;root.activeChild=null;
-    root.changed(false,scope);
+    root.changed(false,{...scope,path:[...root.scopePath,...blockPath(scope.layout,null,scope)]});
     root.render();
     this.focus(scope);
     this.layouts.get(scope.layout)?.[scope.column]?.rememberDOMSelection();

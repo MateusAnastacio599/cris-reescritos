@@ -1,3 +1,4 @@
+import {exportScriptImages,readScriptBackup,requiresRichWorkspace} from './script-media.js?v=richsceneblocks01';
 import {validateCinematicCue} from './cinematic-cues.js?v=directorcinematic02-webm01';
 import {validateSceneCinematics} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,exportCinematicImages,readCinematicBackup} from './cinematic-media.js?v=directorcinematic02-webm01';
@@ -51,7 +52,7 @@ export function initialState() {
   };applySceneTextUpdate(state);return state;
 }
 export function validateState(s) {
-  if (!s || s.schemaVersion !== 3 || !Array.isArray(s.campaigns) || !s.campaigns.length || !Array.isArray(s.audioAssets) || !Array.isArray(s.playlists)) throw new Error('Este arquivo não é um backup CRIS Director V3.');
+  if (!s || ![3,4].includes(s.schemaVersion) || !Array.isArray(s.campaigns) || !s.campaigns.length || !Array.isArray(s.audioAssets) || !Array.isArray(s.playlists)) throw new Error('Este arquivo não é um backup CRIS Director V3.');
   const ids = new Set();
   const fades=value=>{if(['fadeIn','fadeOut'].some(key=>value[key]!==undefined&&(!Number.isFinite(value[key])||value[key]<0||value[key]>30)))throw new Error('Fade de áudio inválido: use de 0 a 30 segundos.');};
   const musicLoop=value=>{if(value?.loop!==undefined&&typeof value.loop!=='boolean')throw new Error('Repetição da música inválida.');};
@@ -115,14 +116,14 @@ export function validateState(s) {
   for(const key of ['musicFadeIn','musicFadeOut','spotifyFadeIn','spotifyFadeOut','effectFadeIn','effectFadeOut','ambientFadeIn','ambientFadeOut','stopFade'])s.settings[key]=Math.max(0,Math.min(30,Number(s.settings[key])||0));
   s.settings.autoAdvance=s.settings.autoAdvance!==false;
   s.settings.youtubeCompact=s.settings.youtubeCompact!==false;
-  s.ui = {...s.ui,...scriptDisplay(s.ui)}; return s;
+  s.ui = {...s.ui,...scriptDisplay(s.ui)};if(requiresRichWorkspace(s))s.schemaVersion=4; return s;
 }
 function initialDefaults(){return {master:.8,music:.7,ambience:.85,sfx:.85,crossfade:1.8,musicFadeIn:2.5,musicFadeOut:2.5,spotifyVolume:1,spotifyFadeIn:.7,spotifyFadeOut:.5,effectFadeIn:.06,effectFadeOut:.25,ambientFadeIn:.2,ambientFadeOut:.45,stopFade:.8,autoAdvance:true,youtubeCompact:true};}
 export function loadState() {
   try {const raw=localStorage.getItem(STORAGE_KEY);if(raw){const state=validateState(JSON.parse(raw));if(applySceneTextUpdate(state)){localStorage.setItem(STORAGE_KEY+':before-scene-update',raw);saveState(state);}return state;}} catch(error){console.warn('CRIS: dados salvos precisam de recuperação.',error);throw error;}
   return initialState();
 }
-export function saveState(state) {localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+export function saveState(state,storage=localStorage) {if(requiresRichWorkspace(state))state.schemaVersion=4;storage.setItem(STORAGE_KEY,JSON.stringify(state));}
 
 let dbPromise;
 function database() {
@@ -150,17 +151,19 @@ export async function resolveAsset(asset) {
 export function releaseAsset(id) {if(objectURLs.has(id)){URL.revokeObjectURL(objectURLs.get(id));objectURLs.delete(id);}}
 export async function exportWorkspace(state,includeMedia=true,images=cinematicImages) {
   const data={application:'CRIS Campaign Director',exportedAt:new Date().toISOString(),state:clone(state),media:{}};
+  if(requiresRichWorkspace(data.state))data.state.schemaVersion=4;
   if(includeMedia)for(const asset of state.audioAssets.filter(a=>a.provider==='upload')) {
     const blob=await getMedia(asset.id);if(!blob)throw new Error(`O áudio “${asset.name}” está ausente. Reimporte o arquivo antes de criar um backup completo.`);
     data.media[asset.id]=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});
   }
   if(includeMedia){
+    const scriptMedia=await exportScriptImages(data.state,images);if(Object.keys(scriptMedia).length)data.scriptMedia=scriptMedia;
     const imageMedia=await exportCinematicImages(data.state,images);
     if(Object.keys(imageMedia).length)data.cinematicMedia=imageMedia;
   }
   return new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
 }
-export async function importWorkspace(text,images=cinematicImages) {
+export async function importWorkspace(text,images=cinematicImages,{storage=localStorage}={}) {
   const data=JSON.parse(text);const validated=validateState(data.state);
   const blobs=[];
   for(const a of validated.audioAssets.filter(a=>a.provider==='upload')) {
@@ -169,9 +172,10 @@ export async function importWorkspace(text,images=cinematicImages) {
     blobs.push([a.id,new Blob([bytes],{type:value.slice(5,head).split(';')[0]})]);
   }
   const imageEntries=await readCinematicBackup(validated,data.cinematicMedia,images);
+  const scriptEntries=await readScriptBackup(validated,data.scriptMedia,images);
   // Valida tudo antes de alterar o estado; arquivos existentes ficam preservados.
-  localStorage.setItem(STORAGE_KEY+':before-import',localStorage.getItem(STORAGE_KEY)||'');
+  storage.setItem(STORAGE_KEY+':before-import',storage.getItem(STORAGE_KEY)||'');
   for(const [id,blob] of blobs){await putMedia(id,blob);releaseAsset(id);}
-  await images.putAll(imageEntries);
-  saveState(validated);return validated;
+  await images.putAll([...imageEntries,...scriptEntries]);
+  saveState(validated,storage);return validated;
 }
