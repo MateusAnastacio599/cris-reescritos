@@ -1,4 +1,4 @@
-import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=513';
+import {mountVulcanSheet,characterCard} from './sheet-vulcan-ui.js?v=514';
 export {characterCard};
 export {portraitFromFile} from './sheet-media.js?v=512';
 export const mountSheetExperience=mountVulcanSheet;
