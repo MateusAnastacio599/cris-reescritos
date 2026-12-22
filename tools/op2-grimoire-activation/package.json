@@ -1,0 +1,1 @@
+{"name":"cris-grimoire-live-homologation","private":true,"type":"module","scripts":{"homologate":"node homologate.mjs"},"dependencies":{"pg":"8.16.3"}}
