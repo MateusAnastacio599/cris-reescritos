@@ -13,6 +13,7 @@ permissions:
   contents: read
 jobs:
   catalog:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,3 +24,57 @@ jobs:
       - run: npm --prefix tools/op2-grimorio test
       - run: npm --prefix campaign-director ci
       - run: npm --prefix campaign-director test
+
+  isolated-auth-rest:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SUPABASE_EXPERIMENTAL_STACK_ENABLED: '1'
+      SUPABASE_HOME: ${{ runner.temp }}/grimoire-supabase
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned QA dependencies and official CLI
+        run: |
+          npm ci --prefix tools/op2-grimoire-activation --ignore-scripts
+          npm install --prefix "$RUNNER_TEMP/grimoire-cli" --save-exact supabase@3.7.0
+          echo "$RUNNER_TEMP/grimoire-cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Initialize fresh disposable Docker stack
+        run: |
+          mkdir -p "$RUNNER_TEMP/grimoire-stack"
+          cd "$RUNNER_TEMP/grimoire-stack"
+          supabase --version
+          supabase init
+          supabase stack start --runtime docker --stack grimoire-activation-01 --exclude realtime,storage,functions,studio,mail,analytics,pooler --eager > "$RUNNER_TEMP/grimoire-start.log" 2>&1
+      - name: Record actual official service versions
+        run: docker ps --format '{{.Image}}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Run existing kit with real Auth and REST, synthetic content
+        run: |
+          cd "$RUNNER_TEMP/grimoire-stack"
+          umask 077
+          supabase status --stack grimoire-activation-01 -o json > "$RUNNER_TEMP/grimoire-status.json"
+          cd "$GITHUB_WORKSPACE"
+          node tools/op2-grimoire-activation/ci-run.mjs "$RUNNER_TEMP/grimoire-status.json" "$RUNNER_TEMP/grimoire-result.json"
+      - name: Sanitized result summary
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/grimoire-result.json" ]; then
+            cat "$RUNNER_TEMP/grimoire-result.json" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Stack/suite not completed. No Auth/PostgREST success claimed. Private 110 content: PENDING.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Destroy disposable stack and credentials
+        if: always()
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/grimoire-status.json" "$RUNNER_TEMP/grimoire-start.log" "$RUNNER_TEMP/grimoire-cleanup.log"' EXIT
+          if command -v supabase >/dev/null && [ -d "$RUNNER_TEMP/grimoire-stack" ]; then
+            cd "$RUNNER_TEMP/grimoire-stack"
+            supabase stack destroy --help > /dev/null
+            supabase stack destroy --stack grimoire-activation-01 --yes > "$RUNNER_TEMP/grimoire-cleanup.log" 2>&1
+          fi
+          rm -f "$RUNNER_TEMP/grimoire-status.json" "$RUNNER_TEMP/grimoire-start.log" "$RUNNER_TEMP/grimoire-cleanup.log"
