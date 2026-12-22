@@ -14,6 +14,7 @@ on:
       - "integration-bridge.js"
       - "campaign-director/tests/sheet-experience.test.js"
       - "campaign-director/tests/sheet-progression-contracts.test.js"
+      - "campaign-director/tests/sheet-vocations.test.js"
       - "campaign-director/tests/workspace.test.js"
       - ".github/workflows/sheet-experience-smoke.yml"
   workflow_dispatch:

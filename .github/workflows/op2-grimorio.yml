@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tools/op2-grimorio/**'
+      - 'tools/op2-vocations/**'
+      - 'quadro/sheet-vocations.js'
       - 'supabase/migrations/**'
       - 'docs/OP2-GRIMORIO-01.md'
       - '.github/workflows/op2-grimorio.yml'

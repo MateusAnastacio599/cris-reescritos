@@ -1,6 +1,6 @@
-import {PARANORMAL_V1,paranormalRules,assertCompatible,pinContracts,acquisition} from './sheet-contracts.js?v=509';
+import {PARANORMAL_V1,paranormalRules,assertCompatible,pinContracts,acquisition} from './sheet-contracts.js?v=510';
 // Reescritos house rules, v0.1. This is progression data for the existing sheet.
-import {makeSheetId} from './sheet-store.js?v=508';
+import {makeSheetId} from './sheet-store.js?v=510';
 export const PARANORMAL_RULES=PARANORMAL_V1;
 export const ELEMENTS=['Sangue','Morte','Conhecimento','Energia'];
 export const PARANORMAL_POWERS=[{id:'ritual-favorito',name:'Ritual Favorito',description:'Escolha um ritual conhecido. Sua PA diminui em 2; com Afinidade do mesmo elemento, a redução total passa a 4.'}];

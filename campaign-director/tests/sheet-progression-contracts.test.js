@@ -476,6 +476,10 @@ test("unrecognised older rule IDs and future legacy schemas do not become a new 
 test("the three existing sheet distribution surfaces contain identical contracts and integrations", () => {
   for (const file of [
     "sheet-contracts.js",
+    "sheet-vocations.js",
+    "sheet-vocation-ui.js",
+    "sheet-autosave.js",
+    "sheet-build.js",
     "sheet-vulcan.js",
     "sheet-paranormal.js",
     "sheet-store.js",

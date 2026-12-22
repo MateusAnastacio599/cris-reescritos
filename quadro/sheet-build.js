@@ -1,5 +1,6 @@
+import {isActiveAbility} from './sheet-vocations.js?v=510';
 // Structured player choices. Source attribution remains in the rule catalogue.
-import {ABILITIES,PROFILE_INFO} from './sheet-vulcan-catalog.js?v=507';
+import {ABILITIES,PROFILE_INFO} from './sheet-vulcan-catalog.js?v=510';
 const options=values=>values.map(v=>Array.isArray(v)?v:[v,v]);
 const property=options(['Aparada','Aprimorado (+2 dano)','Impetuoso','Técnico','Sequencial']);
 const elements=options(['Sangue','Morte','Conhecimento','Energia']);
@@ -24,7 +25,7 @@ export function choiceSpec(id,{upgraded=false,skills=[],profile='executor',tierI
 export function choiceSummary(id,values={},context={}){return choiceSpec(id,{...context,values}).filter(f=>f.options.some(([k])=>k===values[f.key])).map(f=>f.label+': '+f.options.find(([k])=>k===values[f.key])[1]).join(' · ');}
 export function checkChoices(id,values={},context={}){for(const f of choiceSpec(id,{...context,values}))if(!f.options.some(([k])=>k===values[f.key]))throw Error('Escolha: '+f.label.toLowerCase()+'.');return values;}
 export function storedChoices(sheet,a){const c=sheet.sheetExperience.vulcan.choices,grant=sheet.abilities.find(g=>g.id===a.grantedAbilityId);return {...(grant?{relatedAbility:grant.catalogId}:{}),...(a.catalogId==='vocation-militar'?{military:c.military}:{}),...(a.catalogId==='vocation-dedicado'?{dedicatedSkill:c.dedicatedSkill}:{}),...(a.catalogId==='vocation-explorador'?{relatedAbility:c.extraAbility}:{}),...c.byAbility?.[a.catalogId]};}
-export function applyChoiceSummary(sheet,skills){for(const a of sheet.abilities){const values=storedChoices(sheet,a);if(Object.values(values).some(Boolean)){const summary=choiceSummary(a.catalogId,values,{skills,profile:sheet.profile,upgraded:a.upgraded,tierIndex:[1,4,7,10].filter(n=>n<=sheet.level).length-1});if(summary)a.choice=summary;}}return sheet;}
+export function applyChoiceSummary(sheet,skills){for(const a of sheet.abilities){if(!isActiveAbility(a))continue;const values=storedChoices(sheet,a);if(Object.values(values).some(Boolean)){const summary=choiceSummary(a.catalogId,values,{skills,profile:sheet.profile,upgraded:a.upgraded,tierIndex:[1,4,7,10].filter(n=>n<=sheet.level).length-1});if(summary)a.choice=summary;}}return sheet;}
 // Applying a new build preserves spent resources and manually adjusted maximums.
 export function preserveResourceDelta(base,draft,derive){const out=structuredClone(draft),before=derive(base),after=derive(draft);for(const key of ['pv','pd']){const delta=after[key+'Max']-before[key+'Max'];out.resources[key+'Max']=Math.max(0,base.resources[key+'Max']+delta);out.resources[key+'Current']=Math.max(0,base.resources[key+'Current']+delta);}return out;}
 export const recommendedSkill=(name,suggestions=[])=>{const clean=s=>s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/aptidao|[()·]/g,'').trim();return suggestions.some(s=>clean(name).includes(clean(s))||clean(s).includes(clean(name)));};
