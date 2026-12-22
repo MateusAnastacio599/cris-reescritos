@@ -1,3 +1,4 @@
+import {walkBlocks} from './editor-tree.js';
 import {protectColorMarkup,serializeColor,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
 import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js';
 
@@ -62,8 +63,9 @@ export function parseBlocks(markdown) {
     const toggle = raw.match(/^<!--cris:toggle:v1 (.+)-->$/);
     if(toggle){
       try {
-        const {title, text: content, background} = JSON.parse(toggle[1]);
-        if(typeof title==='string' && typeof content==='string'){
+        const data=JSON.parse(toggle[1]);
+        const {title, text: content, background} = data??{};
+        if(typeof title==='string' && typeof content==='string'&&Object.keys(data).every(key=>['title','text','background'].includes(key))){
           const block={type:'toggle',title,text:content};
           const color=toggleBackground(background);
           if(color)block.background=color;
@@ -107,7 +109,17 @@ export function parseBlocks(markdown) {
 }
 const lineEscape=value=>String(value??'').replace(/\n/g,'<br>');
 const tableEscape=value=>lineEscape(value).replace(/\|/g,'\\|');
-export function blocksToMarkdown(blocks){return blocks.map(b=>{
+const persistedFields={
+  paragraph:['text'],h1:['text'],h2:['text'],h3:['text'],quote:['text'],list:['text'],note:['text'],divider:['text'],
+  numbered:['text','number'],todo:['text','checked'],cue:['text','triggerId'],clue:['text','itemId','campaignId','action'],
+  table:['text','headers','rows','align'],columns:['columns'],
+};
+export function blocksToMarkdown(blocks){
+  walkBlocks(blocks,block=>{
+    const keys=block.type==='toggle'?['title','background',...('blocks' in block?['blocks']:['text'])]:persistedFields[block.type];
+    if(!keys||Object.keys(block).some(key=>key!=='type'&&!keys.includes(key)))throw new TypeError('O documento contém dados desconhecidos que não podem ser descartados.');
+  });
+  return blocks.map(b=>{
   const prefix={h1:'# ',h2:'## ',h3:'### ',quote:'> ',list:'- '};
   if(b.type==='columns'){
     if(!validColumns(b.columns,validColumnContent))throw new TypeError('Estrutura de colunas inválida.');

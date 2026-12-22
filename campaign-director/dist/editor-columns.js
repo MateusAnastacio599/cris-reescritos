@@ -1,3 +1,5 @@
+import {blockPath} from './editor-tree.js';
+import {blocksToMarkdown} from './markdown.js';
 import {scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
 import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js';
 import {planColumnRemoval} from './editor-column-removal.js';
@@ -69,11 +71,18 @@ export class ColumnLayouts {
         const activate=editor=>{root.active=index;root.activeChild=null;root.columnEditor=editor;};
         const editor=new Editor(surface,{
           ...root.options,blocks:track.blocks,openToggles:root.openToggles,
+          scopePath:[...(root.scopePath??[]),index,'columns',column,'blocks'],
           columnContext:{
             activate,
+            validate:blocks=>{
+              const candidate=structuredClone(root.blocks);
+              candidate[index].columns[column].blocks=blocks;
+              blocksToMarkdown(candidate);
+            },
+            presentation:()=>root.rememberPresentation(),
             changed:(editor,typing)=>{
               activate(editor);
-              root.changed(typing,{layout:index,column,block:editor.active,child:editor.activeChild,cell:editor.activeCell});
+              root.changed(typing,{layout:index,column,block:editor.active,child:editor.activeChild,cell:editor.activeCell,toggleField:editor.activeToggleField});
             },
             remember:bookmark=>this.remember(index,column,bookmark),
             undo:direction=>root.undo(direction),
@@ -211,7 +220,8 @@ export class ColumnLayouts {
   }
   remember(layout,column,bookmark={}) {
     const editor=this.layouts.get(layout)?.[column];
-    this.editor.history.remember({scope:{layout,column,block:editor?.active??0,child:editor?.activeChild??null,cell:editor?.activeCell??null},...bookmark});
+    const scope={layout,column,block:bookmark.start??editor?.active??0,child:editor?.activeChild??null,cell:editor?.activeCell??null,toggleField:editor?.activeToggleField??null,...bookmark.scope};
+    this.editor.history.remember({...bookmark,scope,path:bookmark.path??[...(this.editor.scopePath??[]),...blockPath(scope.layout,null,scope)]});
   }
   startDrag(event,layout,column,block) {
     this.clearDrop();
@@ -284,6 +294,7 @@ export class ColumnLayouts {
     root.changed(false,scope);
     root.render();
     this.focus(scope);
+    this.layouts.get(scope.layout)?.[scope.column]?.rememberDOMSelection();
   }
   focus(scope,bookmark) {
     const editor=this.layouts.get(scope.layout)?.[scope.column];

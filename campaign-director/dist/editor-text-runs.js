@@ -1,3 +1,4 @@
+import {editTree} from './editor-tree.js';
 import {editableToMarkdown} from './markdown.js';
 
 const textTypes = new Set(['paragraph', 'h1', 'h2', 'h3', 'list', 'numbered', 'quote', 'note']);
@@ -119,7 +120,7 @@ export function replaceTextBlocks(blocks, parts, text = '') {
   const {start, end, before, after} = parts;
   if (start > end || !blocks[start] || !blocks[end] || !blocks.slice(start, end + 1).every(isTextBlock)) return null;
   const keep = start !== end && !before && !text && after ? end : start;
-  blocks.splice(start, end - start + 1, {...blocks[keep], text:before + text + after});
+  editTree(blocks,{kind:'splice',scope:[],at:start,remove:end-start+1,insert:[{...blocks[keep],text:before+text+after}]});
   return {index:start, prefix:before + text};
 }
 
@@ -132,6 +133,6 @@ export function pasteTextBlocks(blocks, parts, pasted) {
   const index = start + entries.length - 1, last = entries.at(-1);
   const prefix = typeof last.text === 'string' ? last.text : '';
   if (after) entries.push({...blocks[end], text:after});
-  blocks.splice(start, end - start + 1, ...entries);
+  editTree(blocks,{kind:'splice',scope:[],at:start,remove:end-start+1,insert:entries});
   return {index, prefix, special:!isTextBlock(last)};
 }
