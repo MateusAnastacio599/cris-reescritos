@@ -1,6 +1,6 @@
-import {isActiveAbility} from './sheet-vocations.js?v=510';
+import {isActiveAbility} from './sheet-vocations.js?v=511';
 // Structured player choices. Source attribution remains in the rule catalogue.
-import {ABILITIES,PROFILE_INFO} from './sheet-vulcan-catalog.js?v=510';
+import {ABILITIES,PROFILE_INFO} from './sheet-vulcan-catalog.js?v=511';
 const options=values=>values.map(v=>Array.isArray(v)?v:[v,v]);
 const property=options(['Aparada','Aprimorado (+2 dano)','Impetuoso','Técnico','Sequencial']);
 const elements=options(['Sangue','Morte','Conhecimento','Energia']);

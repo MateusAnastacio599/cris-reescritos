@@ -1,5 +1,5 @@
-import {vocationState,VOCATION_PROTOCOL} from './sheet-vocations.js?v=510';
-import {prepareProgressionWrite} from './sheet-contracts.js?v=510';
+import {vocationState,VOCATION_PROTOCOL} from './sheet-vocations.js?v=511';
+import {prepareProgressionWrite} from './sheet-contracts.js?v=511';
 // Sheet identifiers must work in HTTP LAN previews as well as HTTPS/PWA.
 // randomUUID is secure-context-only, whereas getRandomValues works in HTTP contexts.
 // Never replace cryptographic randomness with Math.random.
