@@ -33,7 +33,7 @@ test('Playable02: journey shows current values, future milestones, saved sacrifi
 });
 test('Playable02: journey restores its destination and step on reopening; back to sheet is predictable',async t=>{
  const u=await setup(t,{initialUI:{tab:'paranormal',paranormalStep:2}});assert.equal(u.root.dataset.mode,'paranormal');assert.equal(u.root.querySelector('[data-paranormal-step]').dataset.paranormalStep,'2');
- assert.deepEqual(u.api.viewState,{tab:'paranormal',scroll:{},paranormalStep:2});await u.click('play');assert.equal(u.root.dataset.mode,'play');assert.equal(u.api.viewState.tab,'skills');assert.ok(u.root.querySelector('.vs-skill-table'));
+ assert.deepEqual(u.api.viewState,{tab:'paranormal',scroll:{},paranormalStep:2});await u.open('appearance');await u.submit('appearance');assert.equal(u.root.dataset.mode,'paranormal');assert.equal(u.root.querySelector('[data-paranormal-step]').dataset.paranormalStep,'2');await u.click('play');assert.equal(u.root.dataset.mode,'play');assert.equal(u.api.viewState.tab,'skills');assert.ok(u.root.querySelector('.vs-skill-table'));
 });
 test('Playable02: legacy resource reconciliation still previews without modifying spent resources',async t=>{
  const s=sample();delete s.sheetExperience.paranormal;s.nex=30;s.resources.pvCurrent=1;s.resources.pdCurrent=0;
