@@ -1,4 +1,5 @@
-import {mountSheetExperience} from './quadro/sheet-experience.js?v=512';
+import {transientMenu} from './quadro/menu-controller.js?v=513';
+import {mountSheetExperience} from './quadro/sheet-experience.js?v=513';
 import {playCrisMedia, readOutput, saveOutput, setMediaOutput} from './media-output.js?v=337';
 import {mountCaseBoards} from './case-boards.js?v=501';
 import {CRISBridge} from './integration-bridge.js?v=512';
@@ -73,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const archive = document.getElementById('caseArchive');
       if (archive) archive.textContent = 'Não foi possível carregar as investigações. Reabra o CRIS para tentar novamente.';
     });
-    import('./notifications.js?v=338').then(({mountNotifications})=>mountNotifications({bridge:CRISBridge,identity:agent})).catch(()=>{});
+    import('./notifications.js?v=339').then(({mountNotifications})=>mountNotifications({bridge:CRISBridge,identity:agent})).catch(()=>{});
 
     login.classList.add('authenticated');
 
@@ -143,22 +144,14 @@ document.addEventListener('DOMContentLoaded', () => {
      MENU
      ========================================================= */
 
-  menuToggle.addEventListener('click', () => {
-    const open = sidebar.classList.toggle('open');
-
-    menuToggle.setAttribute(
-      'aria-expanded',
-      String(open)
-    );
-  });
-
-  document.querySelectorAll('.nav a').forEach(link => {
-    link.addEventListener('click', () => {
-      sidebar.classList.remove('open');
-      menuToggle.setAttribute('aria-expanded', 'false');
-    });
-  });
-
+  const globalMenu=transientMenu({document,trigger:menuToggle,panel:sidebar,onChange:open=>sidebar.classList.toggle('open',open)});
+  menuToggle.setAttribute('aria-label','Menu do CRIS');
+  menuToggle.addEventListener('click',e=>{e.stopPropagation();globalMenu.toggle();});
+  document.querySelectorAll('.nav a').forEach(link=>link.addEventListener('click',e=>{
+    if(!globalMenu.opened)return;
+    e.preventDefault();globalMenu.close({afterClose:()=>{location.href=link.href;}});
+  }));
+  document.addEventListener('click',e=>{if(e.target.closest('.cris-notification-trigger'))globalMenu.close();});
 
   /* =========================================================
      ENCERRAR SESSÃO

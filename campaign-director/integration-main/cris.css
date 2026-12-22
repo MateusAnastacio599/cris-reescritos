@@ -1261,10 +1261,10 @@ h2 {
      Sempre acima da interface */
   .menu-toggle {
     display: block;
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 1000;
+    position: static;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
   }
 
 
@@ -3661,3 +3661,11 @@ body.master-access .board-launch-button { background: #21152f; border-color: #6f
 .cris-output-level{display:grid;grid-template-columns:auto minmax(70px,1fr) 4ch;align-items:center;gap:10px;margin-block:10px;color:#d6c3e6;font:12px/1.4 "Courier New",monospace}
 .cris-output-level input{width:100%;min-width:0;min-height:32px;accent-color:#a477cd}
 .cris-output-level output{text-align:right;font-variant-numeric:tabular-nums}
+
+/* SHEET-UX-REFINEMENT-03: keep navigation next to notifications, above the sheet. */
+@media(max-width:900px){
+ .topbar{grid-template-columns:minmax(0,1fr) 42px 42px;grid-template-areas:"brand notices menu" "agent agent agent";gap:8px}
+ .topbar .menu-toggle{position:static;inset:auto;width:42px;height:42px;min-width:0;padding:10px;align-self:center}
+ .topbar .menu-toggle b{display:none}
+ .sidebar{top:110px;max-height:calc(100dvh - 110px - env(safe-area-inset-bottom));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}

@@ -59,7 +59,7 @@ test('Playable02: permission, connection and catalogue-version failures have act
  for(const error of [denied,offline,version]){const html=grimoirePage({error});assert.doesNotMatch(html,/sg-diagnostic|<form|migration|op2_grimoire/);assert.match(html,/grimoire-retry/);}
 });
 test('Playable02: vocation cards share a single searchable list with current choice and friendly disabled state',async t=>{
- const u=await setup(t);await u.open('vocations');assert.match(u.root.querySelector('.sv-current').textContent,/Cientista/);
+ const u=await setup(t);await u.open('guided-edit');u.root.querySelector('[data-step="2"]').click();await tick();assert.match(u.root.querySelector('.sv-current').textContent,/Cientista/);
  const grid=u.root.querySelector('.sv-options');assert.equal(grid.querySelectorAll('[data-vocation-kind=traditional]').length,33);assert.equal(grid.querySelectorAll('[data-vocation-kind=specialized]').length,1);assert.equal(u.root.querySelectorAll('.sv-options').length,1);
  assert.equal(u.root.querySelector('[data-action=request-vocation]').disabled,true);assert.doesNotMatch(u.root.querySelector('.sv-page').textContent,/trigger|RPC|RLS|migration|op2_vocation/);
  const q=u.root.querySelector('[data-vocation-search]');q.value='Acrobata';q.dispatchEvent(new u.dom.window.Event('input'));assert.equal([...grid.querySelectorAll('[data-vocation-row]')].filter(n=>!n.hidden).length,1);

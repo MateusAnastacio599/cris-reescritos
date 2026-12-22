@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-22",
+  "delivery": "SHEET-UX-REFINEMENT-03",
+  "main": "8e271ac8652e52ff66e5dab8f1128251c35984b6",
+  "checkpoint": "56c93621546d83d4a1cbea35c6c531c451fe005d",
+  "pr": 65,
+  "tests": {
+    "total": 992,
+    "passed": 992,
+    "failed": 0,
+    "runtime": "node:test + JSDOM; disposable fixtures; simulated bridge/CAS"
+  },
+  "checks": {
+    "modules": true,
+    "integration": true,
+    "diff": true,
+    "staticPackage": {
+      "files": 419,
+      "references": 1616,
+      "missing": [],
+      "hashesAndRoutes": true
+    }
+  },
+  "browser": {
+    "attempted": true,
+    "passed": false,
+    "firstError": "ERR_CONNECTION_REFUSED on localhost:8765/sheet-qa.html",
+    "inspection": "URL policy denied access while acquiring failed tab",
+    "stoppedWithoutWorkaround": true,
+    "newScreenshots": false
+  },
+  "notValidated": [
+    "real visual layout",
+    "Android/PWA/iOS hardware",
+    "physical keyboard and safe areas",
+    "authenticated Supabase"
+  ],
+  "sources": {
+    "officialConfirmed": "Alpha v1.1 survivors, page 26, simplified rules",
+    "adoptedHomebrew": "VULCAN v8, pages 99-101; alternative injuries/traumas pages 103-107",
+    "completeOfficialConsequenceTables": "not identified and verified",
+    "pageImageGlyphs": "renderings unavailable; ambiguous existing die symbols not newly inferred"
+  },
+  "remoteDataMutations": false,
+  "remoteMigrations": false,
+  "merge": false,
+  "deploy": false
+}
