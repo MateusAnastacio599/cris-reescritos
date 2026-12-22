@@ -1,3 +1,4 @@
+import {editTree} from './editor-tree.js';
 import {toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
 
 export const MIN_COLUMN_WIDTH = 20;
@@ -63,8 +64,7 @@ export function columnBlockDestination(columns,from,index,to,slot=columns[to]?.b
 export function moveColumnBlock(columns,from,index,to,slot) {
   const destination=columnBlockDestination(columns,from,index,to,slot);
   if(destination===null)return null;
-  const [block]=columns[from].blocks.splice(index,1);
-  columns[to].blocks.splice(destination,0,block);
+  editTree([{type:'columns',columns}],{kind:'move',from:[0,'columns',from,'blocks',index],scope:[0,'columns',to,'blocks'],at:slot??columns[to].blocks.length});
   return destination;
 }
 

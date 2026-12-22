@@ -1,3 +1,4 @@
+import {editTree,blockPath,blockAt,walkBlocks} from './editor-tree.js';
 import {recolorRange,scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
 import {parseBlocks,blocksToMarkdown,inlineHTML,editableToMarkdown,renderTable,isRichToggle,TOGGLE_CHILD_TYPES,escapeHTML as esc} from './markdown.js';
 import {BLOCK_TYPES,newBlock,splitBlocks,EditorHistory} from './editor-model.js?v=directorcinematic02';
@@ -16,6 +17,7 @@ export class BlockEditor {
   constructor(element,options){
     this.el=element;this.options=options;this.blocks=options.blocks??parseBlocks(options.markdown);
     this.active=0;this.activeChild=null;this.columnEditor=null;
+    this.scopePath=options.scopePath??[];
     this.surfaceId=++nextSurface;this.el.dataset.editorSurface=String(this.surfaceId);
     this.dragType='text/cris-block-'+this.surfaceId;
     this.openToggles=options.openToggles??new WeakSet();
@@ -36,8 +38,57 @@ export class BlockEditor {
   serialize(){return blocksToMarkdown(this.blocks);}
   changed(typing=false,scope=null){
     if(this.options.columnContext){this.options.columnContext.changed(this,typing);return;}
-    this.history.record(this.blocks,this.active,typing,Date.now(),this.activeChild,scope);
+    const address=scope??(this.activeCell||this.activeToggleField?{path:blockPath(this.active,this.activeChild),cell:this.activeCell??null,toggleField:this.activeToggleField??null}:null);
+    this.history.record(this.blocks,this.active,typing,Date.now(),this.activeChild,address);
+    this.rememberPresentation();
     this.options.onChange(this.serialize());
+  }
+  treeEdit(edit){
+    return editTree(this.blocks,edit,{validate:this.options.columnContext?.validate??blocksToMarkdown});
+  }
+  rememberDOMSelection(){
+    const selection=getSelection();
+    if(!selection?.rangeCount)return;
+    const range=selection.getRangeAt(0);
+    const fieldFor=node=>this.fieldFor(node)??(node.nodeType===1?node:node.parentElement)?.closest('[data-toggle-field]');
+    const first=fieldFor(range.startContainer),last=fieldFor(range.endContainer);
+    if(!first||!last||!this.owns(first)||!this.owns(last)||this.protectedSelection(range))return;
+    const offset=(field,node,n)=>{const prefix=range.cloneRange();prefix.selectNodeContents(field);prefix.setEnd(node,n);return textUnits(prefix.cloneContents());};
+    this.rememberBookmark({path:[...(this.scopePath??[]),...blockPath(+first.dataset.block,childIndex(first))],
+      start:+first.dataset.block,end:+last.dataset.block,
+      startOffset:offset(first,range.startContainer,range.startOffset),endOffset:offset(last,range.endContainer,range.endOffset),
+      child:childIndex(first),cell:isCell(first)?{row:+first.dataset.cellRow,col:+first.dataset.cellCol}:null,
+      toggleField:first.dataset.toggleField,backward:selection.anchorNode===range.endContainer&&selection.anchorOffset===range.endOffset});
+  }
+  restorePath(path,bookmark){
+    if(!Array.isArray(path)||!this.el)return false;
+    try{blockAt(this.blocks,path);}catch{return false;}
+    let expand=false;
+    for(let n=1;n<=path.length;n++){
+      let block;try{block=blockAt(this.blocks,path.slice(0,n));}catch{continue;}
+      if(block.type==='toggle'&&(n<path.length||bookmark?.toggleField==='text')&&!this.openToggles.has(block)){
+        this.openToggles.add(block);expand=true;
+      }
+    }
+    if(expand)this.render();
+    const fields=[...this.el.querySelectorAll('[data-block-path]')];
+    const field=fields.find(field=>field.dataset.blockPath===JSON.stringify(path)&&
+      (bookmark?.toggleField?field.dataset.toggleField===bookmark.toggleField:!field.dataset.toggleField)&&
+      (!bookmark?.cell||+field.dataset.cellRow===bookmark.cell.row&&+field.dataset.cellCol===bookmark.cell.col));
+    if(!field)return false;
+    const editor=this.columns?.editorAt(field)??this;
+    editor.options.columnContext?.activate(editor);
+    editor.restoreBookmark(bookmark,{index:+field.dataset.block,child:childIndex(field),cell:bookmark?.cell,toggleField:bookmark?.toggleField,offset:bookmark?.offset??null});
+    return true;
+  }
+  expandedPaths(){
+    const paths=[];
+    walkBlocks(this.blocks,(block,path)=>{if(this.openToggles.has(block))paths.push(path);});
+    return paths;
+  }
+  rememberPresentation(){
+    if(this.options.columnContext){this.options.columnContext.presentation?.();return;}
+    this.history.presentation(this.expandedPaths());
   }
   owns(node){
     const element=node?.nodeType===1?node:node?.parentElement;
@@ -47,7 +98,7 @@ export class BlockEditor {
   canUseType(type){return !this.options.columnContext||isColumnBlockType(type);}
   rememberBookmark(bookmark){
     if(this.options.columnContext)this.options.columnContext.remember(bookmark);
-    else this.history.remember(bookmark);
+    else this.history.remember({...bookmark,path:bookmark.path??blockPath(bookmark.start??this.active,this.activeChild)});
   }
   syncField(field){
     const b=this.blocks[+field?.dataset.block];
@@ -99,10 +150,9 @@ export class BlockEditor {
       '<button type="button" class="column-write" data-start-column>Escreva aqui…</button>':'')+`<button type="button" class="add-block-line" data-add="${this.blocks.length-1}">${icon('plus')} Adicionar bloco <span>/</span></button>`;
     let typedShortcut=null,verifyRun=false;
     this.el.onbeforeinput=e=>{
+      if(!e.inputType?.startsWith('history'))this.rememberDOMSelection();
       verifyRun=!e.cancelable;
       if(e.cancelable&&this.protectedSelection()){e.preventDefault();return;}
-      // Native typing inside a column still belongs to the scene history.
-      if(this.options.columnContext&&!e.inputType?.startsWith('history'))this.rememberBookmark({});
       if(e.target.matches('.editor-text-run')&&this.editRunInput(e)){e.preventDefault();return;}
       if(childIndex(e.target)!==null&&e.cancelable&&!e.isComposing){
         if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();this.undo(e.inputType==='historyUndo'?-1:1);return;}
@@ -125,12 +175,13 @@ export class BlockEditor {
     this.el.oninput=e=>{
       typedShortcut=null;
       const key=e.target.dataset.toggleField;
+      this.activeToggleField=key??null;
       if(key){
         this.active=+e.target.dataset.block;
         this.activeChild=null;
         const text=e.target.innerText;
         this.blocks[this.active][key]=key==='title'?text.replace(/\n+/g,' '):text;
-        this.changed(true);return;
+        this.changed(true);this.rememberDOMSelection();return;
       }
       const run=e.target.matches('.editor-text-run')?e.target:null;
       const field=run?runField(getSelection()?.focusNode):e.target.closest('[data-block]');
@@ -143,10 +194,12 @@ export class BlockEditor {
       if(field){
         this.active=+field.dataset.block;
         this.activeChild=childIndex(field);
+        this.activeCell=isCell(field)?{row:+field.dataset.cellRow,col:+field.dataset.cellCol}:null;
         const block=this.blocks[this.active];
         if(this.activeChild===null&&e.inputType==='insertText'&&block?.type==='paragraph'&&writingShortcuts.has(block.text)&&field.textContent===block.text)typedShortcut={field,marker:block.text};
       }
       this.changed(!e.inputType?.startsWith('format'));
+      this.rememberDOMSelection();
     };
     this.el.onfocusin=e=>{
       if(this.options.columnContext)this.options.columnContext.activate(this);else this.columnEditor=null;
@@ -156,6 +209,7 @@ export class BlockEditor {
       if(!field)return;
       this.active=+field.dataset.block;this.activeChild=childIndex(field);
       this.activeCell=isCell(field)?{row:+field.dataset.cellRow,col:+field.dataset.cellCol}:null;
+      this.activeToggleField=field.dataset.toggleField??null;
       const block=this.blocks[this.active];
       this.options.onActive?.(block.type,!isRichToggle(block));
     };
@@ -164,7 +218,7 @@ export class BlockEditor {
       const childMenu=e.target.closest('[data-child-menu]');
       if(childMenu){this.active=+childMenu.dataset.parent;this.activeChild=+childMenu.dataset.childMenu;this.menu(childMenu,'child');return;}
       const addChild=e.target.closest('[data-add-child]');
-      if(addChild){this.active=+addChild.dataset.addChild;const children=this.blocks[this.active].blocks;children.push(newBlock());this.finishChildEdit(children.length-1,0);return;}
+      if(addChild){this.active=+addChild.dataset.addChild;const children=this.blocks[this.active].blocks;this.treeEdit({kind:'splice',scope:[this.active,'blocks'],at:children.length,insert:[newBlock()]});this.finishChildEdit(children.length-1,0);return;}
       const toggle=e.target.closest('[data-toggle-button]');
       if(toggle){
         const index=+toggle.dataset.toggleButton;
@@ -174,6 +228,7 @@ export class BlockEditor {
         toggle.setAttribute('aria-expanded',String(open));
         toggle.setAttribute('aria-label',open?'Recolher bloco':'Expandir bloco');
         toggle.closest('.script-toggle').querySelector('.script-toggle-content').hidden=!open;
+        this.rememberPresentation();
         return;
       }
       const add=e.target.closest('[data-add]');if(add){this.active=+add.dataset.add;this.activeChild=null;this.menu(add,'add');return;}
@@ -229,18 +284,22 @@ export class BlockEditor {
         return;
       }
       e.preventDefault();
-      const target=+row.dataset.blockRow,[b]=this.blocks.splice(+from,1);
-      this.blocks.splice(target,0,b);this.active=target;this.activeChild=null;this.changed();this.render({index:target});
+      const target=+row.dataset.blockRow;
+      this.treeEdit({kind:'move',from:[+from],scope:[],at:target+Number(target>+from)});this.active=target;this.activeChild=null;this.changed();this.render({index:target});
     };
     for(const name of ['beforeinput','input','focusin','click','change','paste','keydown','compositionstart','copy','cut','dragstart','dragenter','dragover','drop']){
       const handler=this.el['on'+name];
       this.el['on'+name]=event=>{if(this.owns(event.target))handler(event);};
+    }
+    for(const field of this.el.querySelectorAll('[data-block]')){
+      if(this.owns(field))field.dataset.blockPath=JSON.stringify([...(this.scopePath??[]),...blockPath(+field.dataset.block,childIndex(field))]);
     }
     this.columns?.attach(BlockEditor);
     if(focus!==null)this.focus(typeof focus==='number'?{index:focus}:focus);
   }
   focus({index=this.active,offset=null,cell=null,child=null,toggleField}={}){
     this.active=Math.max(0,Math.min(index,this.blocks.length-1));this.activeChild=child;
+    this.activeCell=cell;this.activeToggleField=toggleField??null;
     if(this.blocks[this.active]?.type==='columns'&&this.columns?.focus({layout:this.active,column:0,block:0}))return;
     let field=this.ownField(`[data-block="${this.active}"]${child!==null?`[data-child="${child}"]`:cell?`[data-cell-row="${cell.row}"][data-cell-col="${cell.col}"]`:toggleField?`[data-toggle-field="${toggleField}"]`:''}`);
     if(field?.hasAttribute('data-run-field')){
@@ -253,8 +312,8 @@ export class BlockEditor {
       if(bounds.bottom<Math.max(0,pane?.top??0)||bounds.top>Math.min(innerHeight,pane?.bottom??innerHeight))field.scrollIntoView({block:'nearest'});
       return;
     }
-    if(field?.dataset.toggleField&&offset===null){field.focus();return;}
-    if(!field){(this.ownField(`[data-block-menu="${this.active}"]`)??this.el.querySelector('.add-block-line'))?.focus();return;}field.focus();const selection=getSelection(),range=document.createRange();range.selectNodeContents(field);range.collapse(false);
+    if(field?.dataset.toggleField&&offset===null){field.focus({preventScroll:true});return;}
+    if(!field){(this.ownField(`[data-block-menu="${this.active}"]`)??this.el.querySelector('.add-block-line'))?.focus({preventScroll:true});return;}field.focus({preventScroll:true});const selection=getSelection(),range=document.createRange();range.selectNodeContents(field);range.collapse(false);
     if(offset!==null){const walker=document.createTreeWalker(field,4);let node,left=offset;while(node=walker.nextNode()){if(left<=node.textContent.length){range.setStart(node,left);range.collapse(true);break;}left-=node.textContent.length;}if(offset===0){range.setStart(field,0);range.collapse(true);}}
     selection.removeAllRanges();selection.addRange(range);
   }
@@ -371,6 +430,7 @@ export class BlockEditor {
     this.activeChild=child;
     this.changed();
     this.render({index:this.active,child,offset});
+    if(this.el)this.rememberDOMSelection();
   }
   editChildBoundary(field,inputType){
     if(!['insertParagraph','deleteContentBackward','deleteContentForward'].includes(inputType))return false;
@@ -381,7 +441,10 @@ export class BlockEditor {
     const empty=!field.textContent&&!field.querySelector('[data-markdown]')&&field.childNodes.length<=1;
     this.active=index;
     if(inputType==='insertParagraph'){
-      this.finishChildEdit(splitBlocks(children,child,child,empty?'':before,empty?'':after).index,0);
+      const draft=structuredClone(children);
+      const focus=splitBlocks(draft,child,child,empty?'':before,empty?'':after);
+      this.treeEdit({kind:'splice',scope:[index,'blocks'],at:0,remove:children.length,insert:draft});
+      this.finishChildEdit(focus.index,0);
       return true;
     }
     if(!collapsed)return false;
@@ -389,8 +452,7 @@ export class BlockEditor {
       if(!child)return true;
       const previous=children[child-1],offset=this.plainLength(previous.text);
       if(!empty&&previous.type!==children[child].type){this.focus({index,child:child-1});return true;}
-      previous.text+=children[child].text;
-      children.splice(child,1);
+      this.treeEdit({kind:'splice',scope:[index,'blocks'],at:child-1,remove:2,insert:[{...previous,text:previous.text+children[child].text}]});
       this.finishChildEdit(child-1,offset);
       return true;
     }
@@ -476,11 +538,11 @@ export class BlockEditor {
     if(e.key===' '&&parts.collapsed&&!parts.after){const shortcuts={'-':'list','*':'list','1.':'numbered','[]':'todo','[ ]':'todo','---':'divider'},type=shortcuts[field.textContent];if(type&&this.canUseType(type)){e.preventDefault();b.text='';this.setType(type);}}
   }
   plainLength(markdown){const box=document.createElement('div');box.innerHTML=inlineHTML(markdown,this.options.pages);return box.textContent.length;}
-  add(index,type='paragraph'){if(!this.canUseType(type))return;const block=newBlock(type,this.options.triggers);this.blocks.splice(index,0,block);if(isRichToggle(block))this.openToggles.add(block);this.active=index;this.activeChild=null;this.changed();this.render({index,offset:0});if(type==='clue')this.options.onRequestClue?.(index);}
+  add(index,type='paragraph'){if(!this.canUseType(type))return;const block=newBlock(type,this.options.triggers);this.treeEdit({kind:'splice',scope:[],at:index,insert:[block]});if(isRichToggle(block))this.openToggles.add(this.blocks[index]);this.active=index;this.activeChild=null;this.changed();this.render({index,offset:0});if(type==='clue')this.options.onRequestClue?.(index);}
   setType(type){
     if(this.columnEditor){this.columnEditor.setType(type);return;}
     const prior=this.blocks[this.active];if(!prior||prior.type==='columns'||!BLOCK_TYPES[type]||isRichToggle(prior)||!this.canUseType(type))return;
-    if(this.options.columnContext&&prior.type===type)return;
+    if(prior.type===type)return;
     if(type==='richToggle'){
       if(!TOGGLE_CHILD_TYPES.includes(prior.type))return;
       const block=newBlock(type);
@@ -491,7 +553,7 @@ export class BlockEditor {
     else if(prior.type==='table'&&type!=='table')this.blocks[this.active]={...newBlock(type,this.options.triggers),text:[prior.headers,...prior.rows].map(r=>r.join(' · ')).join('\n')};
     else if(prior.type==='toggle'&&type!=='toggle')this.blocks[this.active]={...newBlock(type,this.options.triggers),text:[prior.title,prior.text].filter(Boolean).join('\n')};
     else if(this.options.columnContext)this.blocks[this.active]={...newBlock(type,this.options.triggers),text:prior.text};
-    else this.blocks[this.active]={...newBlock(type,this.options.triggers),...prior,type};
+    else this.blocks[this.active]={...newBlock(type,this.options.triggers),text:prior.text};
     this.activeChild=null;this.changed();this.render({index:this.active,offset:0});if(type==='clue')this.options.onRequestClue?.(this.active);
   }
   undo(direction){
@@ -502,9 +564,14 @@ export class BlockEditor {
     const children=entry.blocks[index]?.blocks;
     const child=children?.length&&(entry.child!=null||stayInChild)?Math.min(entry.child??this.activeChild,children.length-1):null;
     this.blocks=entry.blocks;
+    for(const path of entry.openPaths??[]){try{this.openToggles.add(blockAt(this.blocks,path));}catch{/* Removed disclosure. */}}
     if(child!==null)this.openToggles.add(this.blocks[index]);
     this.options.onChange(this.serialize());
     const bookmark=entry.bookmark,scope=bookmark?.scope??entry.scope;
+    if(this.el){
+      this.render();
+      if(this.restorePath(bookmark?.path??entry.path,bookmark??scope))return;
+    }
     if(scope){
       this.render();
       if(this.columns.focus(scope,bookmark))return;
@@ -514,6 +581,15 @@ export class BlockEditor {
   }
   restoreBookmark(bookmark,fallback){
     this.focus(bookmark?.start!==undefined?{...fallback,index:bookmark.start,offset:bookmark.startOffset}:fallback);
+    if(bookmark?.start!==undefined&&bookmark.start===bookmark.end){
+      const child=fallback.child??bookmark.child;
+      const selector=`[data-block="${bookmark.start}"]${child!=null?`[data-child="${child}"]`:fallback.cell?`[data-cell-row="${fallback.cell.row}"][data-cell-col="${fallback.cell.col}"]`:fallback.toggleField?`[data-toggle-field="${fallback.toggleField}"]`:''}`;
+      const field=this.ownField(selector);
+      if(field){
+        const start=pointAt(field,bookmark.startOffset??0),end=pointAt(field,bookmark.endOffset??bookmark.startOffset??0);
+        getSelection().setBaseAndExtent(...(bookmark.backward?end:start),...(bookmark.backward?start:end));
+      }
+    }
     if(bookmark?.start!==undefined&&bookmark.start!==bookmark.end){
       const first=this.ownField(`[data-run-field][data-block="${bookmark.start}"]`);
       const last=this.ownField(`[data-run-field][data-block="${bookmark.end}"]`);
@@ -621,7 +697,7 @@ export class BlockEditor {
       blocks[0].text=before+blocks[0].text;
       const last=blocks.at(-1),offset=this.plainLength(last.text);
       last.text+=after;
-      children.splice(child,1,...blocks);
+      this.treeEdit({kind:'splice',scope:[this.active,'blocks'],at:child,remove:1,insert:blocks});
       this.finishChildEdit(child+blocks.length-1,offset);
       return;
     }
@@ -734,6 +810,7 @@ export class BlockEditor {
     this.changed(false,{layout:index,column:0,block:0});this.render({index});
   }
   menu(anchor,mode){
+    this.rememberDOMSelection();
     const index=this.active,block=this.blocks[index];
     const childMenu=mode==='child';
     const canTransform=mode!=='edit'||!isRichToggle(block);
@@ -744,7 +821,7 @@ export class BlockEditor {
       return `<button type="button" data-toggle-color="${color}"${toggleBackgroundAttribute(color)} aria-label="${label}" title="${label}" aria-pressed="${color===(block.background??'none')}"></button>`;
     }).join('')}</div></div>` : '';
     document.getElementById('blockPopover')?.remove();const menu=document.createElement('div');menu.id='blockPopover';menu.className='block-popover searchable-block-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',canTransform?'Inserir ou transformar bloco':'Menu do Recolhível');
-    menu.innerHTML=(canTransform?'<label class="block-menu-search">'+icon('search')+'<input type="search" placeholder="Buscar bloco…" aria-label="Buscar tipo de bloco"></label>':'')+colors+(canTransform?'<div class="block-menu-results"></div>':'')+(childMenu?'<hr><button type="button" class="danger-text" data-remove-child>Excluir bloco interno</button>':mode==='edit'?'<hr><button type="button" data-move="-1">↑ Mover para cima</button><button type="button" data-move="1">↓ Mover para baixo</button><button type="button" data-duplicate>Duplicar bloco</button><button type="button" class="danger-text" data-remove>Excluir bloco</button>':'');document.body.append(menu);
+    menu.innerHTML=(canTransform?'<label class="block-menu-search">'+icon('search')+'<input type="search" placeholder="Buscar bloco…" aria-label="Buscar tipo de bloco"></label>':'')+colors+(canTransform?'<div class="block-menu-results"></div>':'')+(childMenu?'<hr><button type="button" data-move-child="-1">↑ Mover para cima</button><button type="button" data-move-child="1">↓ Mover para baixo</button><button type="button" class="danger-text" data-remove-child>Excluir bloco interno</button>':mode==='edit'?'<hr><button type="button" data-move="-1">↑ Mover para cima</button><button type="button" data-move="1">↓ Mover para baixo</button><button type="button" data-duplicate>Duplicar bloco</button><button type="button" class="danger-text" data-remove>Excluir bloco</button>':'');document.body.append(menu);
     if(mode==='edit'&&this.options.columnContext){
       menu.insertAdjacentHTML('beforeend',this.options.columnContext.destinations().map(column=>
         `<button type="button" data-move-column="${column}">Mover para coluna ${column+1}</button>`
@@ -786,16 +863,22 @@ export class BlockEditor {
       if(childMenu){
         const children=block.blocks,child=+anchor.dataset.childMenu;
         if(type&&TOGGLE_CHILD_TYPES.includes(type)){
-          children[child].type=type;
+          this.treeEdit({kind:'splice',scope:[index,'blocks'],at:child,remove:1,insert:[{...children[child],type}]});
           this.finishChildEdit(child);
+        }else if(button.dataset.moveChild){
+          const target=child+Number(button.dataset.moveChild);
+          if(target>=0&&target<children.length){
+            const focus=this.moveFocus(index);
+            this.treeEdit({kind:'move',from:[index,'blocks',child],scope:[index,'blocks'],at:target+Number(target>child)});
+            this.finishChildEdit(target,focus.offset??null);
+          }
         }else if(button.hasAttribute('data-remove-child')){
-          children.splice(child,1);
-          if(!children.length)children.push(newBlock());
+          this.treeEdit({kind:'splice',scope:[index,'blocks'],at:child,remove:1,insert:children.length===1?[newBlock()]:[]});
           this.finishChildEdit(Math.min(child,children.length-1),0);
         }
         menu.remove();return;
       }
-      if(type)mode==='add'?this.add(this.active+1,type):this.setType(type);if(button.dataset.move){const target=this.active+Number(button.dataset.move);if(target>=0&&target<this.blocks.length){[this.blocks[this.active],this.blocks[target]]=[this.blocks[target],this.blocks[this.active]];this.active=target;this.changed();this.render({index:target});}}if(button.hasAttribute('data-duplicate')){this.blocks.splice(this.active+1,0,structuredClone(this.blocks[this.active]));this.active++;this.changed();this.render({index:this.active});}if(button.hasAttribute('data-remove')){this.blocks.splice(this.active,1);if(!this.blocks.length&&!this.options.columnContext)this.blocks.push(newBlock());this.active=Math.max(0,this.active-1);this.changed();this.render({index:this.active});}menu.remove();};
+      if(type)mode==='add'?this.add(this.active+1,type):this.setType(type);if(button.dataset.move){const target=this.active+Number(button.dataset.move);if(target>=0&&target<this.blocks.length){this.treeEdit({kind:'move',from:[this.active],scope:[],at:target+Number(target>this.active)});this.active=target;this.changed();this.render({index:target});}}if(button.hasAttribute('data-duplicate')){this.treeEdit({kind:'splice',scope:[],at:this.active+1,insert:[this.blocks[this.active]]});this.active++;this.changed();this.render({index:this.active});}if(button.hasAttribute('data-remove')){this.treeEdit({kind:'splice',scope:[],at:this.active,remove:1,insert:this.blocks.length===1&&!this.options.columnContext?[newBlock()]:[]});this.active=Math.max(0,this.active-1);this.changed();this.render({index:this.active});}menu.remove();};
     menu.onkeydown=e=>{
       const buttons=[...menu.querySelectorAll('button:not(:disabled)')];
       if(e.key==='Escape'){
