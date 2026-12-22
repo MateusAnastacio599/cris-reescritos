@@ -1,11 +1,11 @@
-import {SPECIALIZED_VOCATIONS,validateAssociation,vocationState} from './sheet-vocations.js?v=510';
+import {SPECIALIZED_VOCATIONS,validateAssociation,vocationState} from './sheet-vocations.js?v=511';
 // Additive contracts for the existing JSONB sheet. This module grants no powers,
 // learns no rituals and executes no specialised vocation mechanics.
 import {
   ABILITIES,
   VOCATIONS,
   PROFILE_INFO,
-} from "./sheet-vulcan-catalog.js?v=510";
+} from "./sheet-vulcan-catalog.js?v=511";
 const freeze = (o) => {
   if (o && typeof o === "object") {
     Object.values(o).forEach(freeze);

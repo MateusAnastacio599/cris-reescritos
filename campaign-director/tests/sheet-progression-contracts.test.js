@@ -478,6 +478,8 @@ test("the three existing sheet distribution surfaces contain identical contracts
     "sheet-contracts.js",
     "sheet-vocations.js",
     "sheet-vocation-ui.js",
+    "sheet-grimoire.js",
+    "sheet-grimoire.css",
     "sheet-autosave.js",
     "sheet-build.js",
     "sheet-vulcan.js",
