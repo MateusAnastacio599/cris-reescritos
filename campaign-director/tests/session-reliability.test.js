@@ -12,7 +12,19 @@ test('manual recovery retries only a failed participant, reuses verified cache a
   assert.notEqual(peer.attemptSid,oldSid);assert.equal(peer.retries,1);assert.equal(f.host.active,run);assert.equal(run.startAt,startAt);assert.equal(b.calls.play,1);assert.equal(peer.metrics.reusedBytes,bg.blob.size);
   assert.equal(f.packets.filter(p=>p.to==='player-0'&&p.m.lane==='cinematic'&&p.m.kind==='chunk').length,chunks);
   await f.host.handle(peer,{kind:'failure',sid:oldSid,code:'media-transfer-failed'});assert.equal(peer.status,'apresentando');
-  assert.equal(f.host.retryParticipant('player-1'),false);f.host.stop(true);await until(()=>!a.client.pending&&!b.client.pending);assert.equal(peer.status,'encerrado');assert.equal(f.host.retryParticipant('player-0'),false);
+  assert.equal(f.host.retryParticipant('player-1'),false);
+  // Local teardown precedes delivery of the terminal state to the host. Hold
+  // those acknowledgements to exercise that gap without relying on timer order.
+  const confirmations=[];
+  for(const client of f.clients){const send=client.b.send;client.b.send=m=>{
+   if(m.cinematic===1&&m.kind==='state'&&m.status==='encerrado')confirmations.push(()=>send(m));else send(m);
+  };}
+  f.host.stop(true);
+  await until(()=>confirmations.length===f.clients.length&&!a.client.pending&&!b.client.pending);
+  assert.ok(f.clients.every(c=>f.host.peers.get(c.a).status==='encerrando'));
+  for(const confirm of confirmations)confirm();
+  await until(()=>f.clients.every(c=>f.host.peers.get(c.a).status==='encerrado'));
+  assert.equal(peer.status,'encerrado');assert.equal(f.host.retryParticipant('player-0'),false);
  }finally{f.close();}
 });
 test('decoding ready and transport ACK never fabricate a first frame, including legacy metrics',async()=>{
