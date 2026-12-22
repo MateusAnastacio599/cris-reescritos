@@ -1,4 +1,4 @@
-import {SheetRepository} from './quadro/sheet-store.js?v=511';
+import {SheetRepository} from './quadro/sheet-store.js?v=512';
 import {BoardLibrary,archiveIdFrom} from './board-library.js?v=328';
 import {BoardAssets} from './board-assets.js?v=328';
 // CRIS bridge: identity and private persistence come from Supabase, not local credentials.

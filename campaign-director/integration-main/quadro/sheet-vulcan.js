@@ -1,11 +1,11 @@
-import {vocationState,specializedDefinition,activeAbilities,isActiveAbility,requestedVocation} from './sheet-vocations.js?v=511';
-import {MUNDANE_V8,mundaneRules,resolveDomain,assertCompatible,pinContracts,preserveAcquisitions,acquisition} from './sheet-contracts.js?v=511';
-import {newParanormal,paranormalResources,validateParanormal} from './sheet-paranormal.js?v=511';
-import {choiceSummary,checkChoices,applyChoiceSummary} from './sheet-build.js?v=511';
+import {vocationState,specializedDefinition,activeAbilities,isActiveAbility,requestedVocation} from './sheet-vocations.js?v=512';
+import {MUNDANE_V8,mundaneRules,resolveDomain,assertCompatible,pinContracts,preserveAcquisitions,acquisition} from './sheet-contracts.js?v=512';
+import {newParanormal,paranormalResources,validateParanormal} from './sheet-paranormal.js?v=512';
+import {choiceSummary,checkChoices,applyChoiceSummary} from './sheet-build.js?v=512';
 import {emptySheet,SHEET_DICE,SHEET_SKILLS,SHEET_APTITUDES} from '../sheet-model.js';
-import {makeSheetId} from './sheet-store.js?v=511';
-import {VULCAN_SOURCE,PROFILE_INFO,VOCATIONS,ABILITIES,PROFILE_ABILITIES,CONDITIONS} from './sheet-vulcan-catalog.js?v=511';
-import {ITEMS,WEAPON_PROPERTIES,ARMOR_PROPERTIES} from './sheet-vulcan-items.js?v=511';
+import {makeSheetId} from './sheet-store.js?v=512';
+import {VULCAN_SOURCE,PROFILE_INFO,VOCATIONS,ABILITIES,PROFILE_ABILITIES,CONDITIONS} from './sheet-vulcan-catalog.js?v=512';
+import {ITEMS,WEAPON_PROPERTIES,ARMOR_PROPERTIES} from './sheet-vulcan-items.js?v=512';
 
 export {VULCAN_SOURCE,PROFILE_INFO,VOCATIONS,ABILITIES,CONDITIONS,ITEMS,WEAPON_PROPERTIES,ARMOR_PROPERTIES};
 export const ATTRIBUTES={fisico:'Físico',mente:'Mente',emocao:'Emoção'};

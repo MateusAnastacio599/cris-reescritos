@@ -16,6 +16,8 @@ on:
       - "campaign-director/tests/sheet-progression-contracts.test.js"
       - "campaign-director/tests/sheet-vocations.test.js"
       - "campaign-director/tests/sheet-playable.test.js"
+      - "campaign-director/tests/sheet-playable-02.test.js"
+      - "campaign-director/tests/sheet-test-support.mjs"
       - "campaign-director/tests/workspace.test.js"
       - ".github/workflows/sheet-experience-smoke.yml"
   workflow_dispatch:

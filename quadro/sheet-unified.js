@@ -1,6 +1,6 @@
 // One active sheet experience. Adoption adds the current catalogue without
 // recalculating existing attributes, resources, inventory, levels or skill dice.
-import {normalize,newCharacter,RULES,ABILITIES,PROFILE_INFO,VOCATIONS,isVulcan,data} from './sheet-vulcan.js?v=511';
+import {normalize,newCharacter,RULES,ABILITIES,PROFILE_INFO,VOCATIONS,isVulcan,data} from './sheet-vulcan.js?v=512';
 const key=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toLowerCase();
 export function unifiedSheet(source){
  if(!source)return newCharacter();
