@@ -22,7 +22,7 @@ import {setupYouTubeWindow} from './youtube-window.js';
 import {loadState,saveState,initialState,makePage,makeScene,uid,clone,exportWorkspace,importWorkspace,STORAGE_KEY} from './storage.js?v=documentpolish01';
 import {AudioEngine,formatTime} from './audio-engine.js?v=documentpolish01';
 import {parseBlocks,renderReadBlocks,blocksToMarkdown} from './markdown.js?v=documentpolish01';
-import {BlockEditor} from './editor.js?v=documentpolish01';
+import {BlockEditor} from './editor.js?v=historyrepair01';
 import {LibraryUI} from './library-ui.js?v=documentpolish01';
 import {AmbienceUI} from './ambience-ui.js?v=documentpolish01';
 import {musicSummary,openSceneMusic} from './music-ui.js?v=documentpolish01';

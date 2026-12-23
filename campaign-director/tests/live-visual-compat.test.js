@@ -27,7 +27,7 @@ test('published graph refreshes Director UX modules and retains the compatible v
  }
  assert.ok(read('../dist/cris/quadro/index.html').includes('../../cinematic.css?v=liveperformance02'));
  assert.match(read('../../quadro/board-live.js'),/cinematic:4,cinematicBuild:LIVE_BUILD/);
- assert.match(read('../dist/index.html'),/app.js\?v=documentpolish01/);
+ assert.match(read('../dist/index.html'),/app.js\?v=historyrepair01/);
  assert.match(read('../dist/cinematic.css'),/cinematic-studio.css\?v=studioux02/);
  // No new service worker asset cache or data purge is needed to update modules.
  assert.doesNotMatch(read('../../sw.js'),/caches\.|addEventListener\(['"]fetch/);
@@ -61,5 +61,5 @@ test('every affected module parent refreshes its dependency URL through both ent
  const changed=new Set([resolve(dist,'cinematic-video.js')]);let prior;
  do{prior=changed.size;for(const [path,refs]of edges)if(refs.some(r=>changed.has(r.target)))changed.add(path);}while(prior!==changed.size);
  assert.ok(changed.has(resolve(dist,'index.html')));assert.ok(changed.has(resolve(board,'index.html')));
- for(const [path,refs]of edges)for(const ref of refs)if(changed.has(ref.target))assert.ok(ref.value.endsWith('?v=documentpolish01')||ref.value.endsWith('?v=richsceneblocks01')||ref.value.endsWith('?v=liveperformance02')||ref.value.endsWith('?v=liveperformance01')||(['app.js','cinematic-editor.js','cinematic-campaign-cover.js'].includes(ref.target.split('/').at(-1))&&ref.value.endsWith('?v=atmospheric01'))||ref.value.endsWith('-webm01')||ref.value.endsWith('?v=webm01')||ref.value.endsWith('-autofallback01')||ref.value.endsWith('?v=autofallback01')||ref.value.endsWith('?v=studioux02')||ref.value.endsWith('?v=sessionreliability01'),path+' -> '+ref.value);
+ for(const [path,refs]of edges)for(const ref of refs)if(changed.has(ref.target))assert.ok(ref.value.endsWith('?v=historyrepair01')||ref.value.endsWith('?v=documentpolish01')||ref.value.endsWith('?v=richsceneblocks01')||ref.value.endsWith('?v=liveperformance02')||ref.value.endsWith('?v=liveperformance01')||(['app.js','cinematic-editor.js','cinematic-campaign-cover.js'].includes(ref.target.split('/').at(-1))&&ref.value.endsWith('?v=atmospheric01'))||ref.value.endsWith('-webm01')||ref.value.endsWith('?v=webm01')||ref.value.endsWith('-autofallback01')||ref.value.endsWith('?v=autofallback01')||ref.value.endsWith('?v=studioux02')||ref.value.endsWith('?v=sessionreliability01'),path+' -> '+ref.value);
 });
