@@ -1,8 +1,8 @@
-import {ScriptImageViewer} from './image-viewer.js?v=documentpolish01';
-import {parseBlocks,blocksToMarkdown} from './markdown.js?v=documentpolish01';
+import {ScriptImageViewer} from './image-viewer.js?v=carddetails01';
+import {parseBlocks,blocksToMarkdown} from './markdown.js?v=carddetails01';
 import {blockAt} from './editor-tree.js?v=documentpolish01';
-import {pointAvailable} from './scene-blocks-model.js?v=documentpolish01';
-import {ScriptImages} from './script-media.js?v=documentpolish01';
+import {pointAvailable} from './scene-blocks-model.js?v=carddetails01';
+import {ScriptImages} from './script-media.js?v=carddetails01';
 const expanded=new Map();
 
 // Master-only reading controls. No LIVE transport, cue execution or public projection.

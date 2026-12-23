@@ -1,4 +1,4 @@
-import {validateScriptImage} from './script-media.js?v=documentpolish01';
+import {validateScriptImage} from './script-media.js?v=carddetails01';
 export class ScriptImageViewer{
  constructor(images){this.images=images;this.serial=0;this.unbind=[];}
  bind(root){

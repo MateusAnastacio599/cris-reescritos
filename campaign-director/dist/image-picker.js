@@ -1,4 +1,4 @@
-import {importImageURL} from './image-url-import.js?v=documentpolish01';
+import {importImageURL} from './image-url-import.js?v=carddetails01';
 let activePicker;
 export function openImagePicker({multiple=false,initialUrl='',onFiles,onURL,fetcher}={}){
  activePicker?.close();const previous=document.activeElement,dialog=document.createElement('dialog');dialog.className='script-image-picker';dialog.setAttribute('aria-label','Adicionar ou substituir imagem');

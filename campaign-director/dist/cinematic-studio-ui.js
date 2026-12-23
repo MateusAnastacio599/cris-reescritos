@@ -1,4 +1,4 @@
-import {$,esc} from './ui.js?v=documentpolish01';
+import {$,esc} from './ui.js?v=carddetails01';
 import {icon} from './icons.js';
 import {EFFECT_TYPES,validEffect} from './cinematic-direction-model.js?v=directorcinematic02';
 const lockIcon='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 11h12v10H6ZM8 11V7a4 4 0 0 1 8 0v4"/></svg>';

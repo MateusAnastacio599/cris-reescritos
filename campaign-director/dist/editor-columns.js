@@ -1,8 +1,8 @@
 import {blockPath} from './editor-tree.js?v=documentpolish01';
-import {blocksToMarkdown} from './markdown.js?v=documentpolish01';
+import {blocksToMarkdown} from './markdown.js?v=carddetails01';
 import {scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
 import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js?v=documentpolish01';
-import {planColumnRemoval} from './editor-column-removal.js?v=documentpolish01';
+import {planColumnRemoval} from './editor-column-removal.js?v=carddetails01';
 
 export const EDITOR_SURFACE = '[data-editor-surface]';
 

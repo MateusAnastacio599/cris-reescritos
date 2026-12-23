@@ -1,5 +1,5 @@
 import {publicImageURL} from './image-url-policy.js?v=documentpolish01';
-import {validateScriptImage} from './script-media.js?v=documentpolish01';
+import {validateScriptImage} from './script-media.js?v=carddetails01';
 const MAX_BYTES=8*1024*1024;
 export async function importImageURL(value,{fetcher=globalThis.fetch,signal}={}){
  const url=publicImageURL(value),controller=new AbortController();

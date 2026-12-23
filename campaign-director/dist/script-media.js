@@ -1,5 +1,5 @@
-import {isSceneBlock} from './scene-blocks-model.js?v=documentpolish01';
-import {parseBlocks} from './markdown.js?v=documentpolish01';
+import {isSceneBlock} from './scene-blocks-model.js?v=carddetails01';
+import {parseBlocks} from './markdown.js?v=carddetails01';
 import {walkBlocks} from './editor-tree.js?v=documentpolish01';
 import {cinematicImages,imageKey,cinematicDimensions} from './cinematic-media.js?v=directorcinematic02-webm01';
 
@@ -10,7 +10,8 @@ export function requiredWorkspaceVersion(state){
   if(scene.markdown?.includes('<!--cris:u-->'))version=Math.max(version,4);
   walkBlocks(parseBlocks(scene.markdown),b=>{
    if(isSceneBlock(b))version=Math.max(version,4);
-   if(b.type==='group'||Object.hasOwn(b,'sourceUrl')||modern.has(b.background)||b.columns?.some(col=>modern.has(col.background))||typeof b.text==='string'&&/<!--cris:color:(?:gray|brown|orange|pink):|<!--cris:color:[a-z]+:(?:gray|brown|orange|pink)-->/g.test(b.text))version=5;
+   if(b.type==='character'&&Object.hasOwn(b,'portrayal')||b.type==='interest'&&Object.hasOwn(b,'icon'))version=Math.max(version,6);
+   if(b.type==='group'||Object.hasOwn(b,'sourceUrl')||modern.has(b.background)||b.columns?.some(col=>modern.has(col.background))||typeof b.text==='string'&&/<!--cris:color:(?:gray|brown|orange|pink):|<!--cris:color:[a-z]+:(?:gray|brown|orange|pink)-->/g.test(b.text))version=Math.max(version,5);
   });
  }
  return version;

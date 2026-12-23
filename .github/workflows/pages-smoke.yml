@@ -12,6 +12,8 @@ on:
       - "campaign-director/tests/fixtures/document-polish-release.json"
       - "campaign-director/tests/director-document-polish.test.js"
       - "campaign-director/tests/editor-history-repair.test.js"
+      - "campaign-director/tests/director-card-details.test.js"
+      - "campaign-director/tests/fixtures/card-details-release.json"
       - "campaign-director/tests/fixtures/history-repair-release.json"
       - ".github/workflows/pages.yml"
       - ".github/workflows/pages-smoke.yml"

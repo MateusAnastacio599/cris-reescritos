@@ -1,4 +1,4 @@
-import {exportScriptImages,readScriptBackup,requiredWorkspaceVersion} from './script-media.js?v=documentpolish01';
+import {exportScriptImages,readScriptBackup,requiredWorkspaceVersion} from './script-media.js?v=carddetails01';
 import {validateCinematicCue} from './cinematic-cues.js?v=directorcinematic02-webm01';
 import {validateSceneCinematics} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,exportCinematicImages,readCinematicBackup} from './cinematic-media.js?v=directorcinematic02-webm01';
@@ -52,7 +52,7 @@ export function initialState() {
   };applySceneTextUpdate(state);return state;
 }
 export function validateState(s) {
-  if (!s || ![3,4,5].includes(s.schemaVersion) || !Array.isArray(s.campaigns) || !s.campaigns.length || !Array.isArray(s.audioAssets) || !Array.isArray(s.playlists)) throw new Error('Este arquivo não é um backup CRIS Director V3.');
+  if (!s || ![3,4,5,6].includes(s.schemaVersion) || !Array.isArray(s.campaigns) || !s.campaigns.length || !Array.isArray(s.audioAssets) || !Array.isArray(s.playlists)) throw new Error('Este arquivo não é um backup CRIS Director V3.');
   const ids = new Set();
   const fades=value=>{if(['fadeIn','fadeOut'].some(key=>value[key]!==undefined&&(!Number.isFinite(value[key])||value[key]<0||value[key]>30)))throw new Error('Fade de áudio inválido: use de 0 a 30 segundos.');};
   const musicLoop=value=>{if(value?.loop!==undefined&&typeof value.loop!=='boolean')throw new Error('Repetição da música inválida.');};
