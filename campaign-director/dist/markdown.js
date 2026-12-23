@@ -1,8 +1,8 @@
-import {isSceneBlock,validSceneBlock,sceneFields} from './scene-blocks-model.js?v=richsceneblocks01';
-import {readSceneBlock} from './scene-blocks-view.js?v=richsceneblocks01';
-import {walkBlocks} from './editor-tree.js?v=richsceneblocks01';
-import {protectColorMarkup,serializeColor,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
-import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js?v=richsceneblocks01';
+import {isSceneBlock,validSceneBlock,sceneFields} from './scene-blocks-model.js?v=documentpolish01';
+import {readSceneBlock} from './scene-blocks-view.js?v=documentpolish01';
+import {walkBlocks} from './editor-tree.js?v=documentpolish01';
+import {protectColorMarkup,serializeColor,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
+import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js?v=documentpolish01';
 
 const decodeURIComponentSafe=value=>{try{return decodeURIComponent(value);}catch{return value;}};
 export const escapeHTML = value => String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));

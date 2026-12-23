@@ -1,16 +1,21 @@
-import {isSceneBlock} from './scene-blocks-model.js?v=richsceneblocks01';
-import {parseBlocks} from './markdown.js?v=richsceneblocks01';
-import {walkBlocks} from './editor-tree.js?v=richsceneblocks01';
+import {isSceneBlock} from './scene-blocks-model.js?v=documentpolish01';
+import {parseBlocks} from './markdown.js?v=documentpolish01';
+import {walkBlocks} from './editor-tree.js?v=documentpolish01';
 import {cinematicImages,imageKey,cinematicDimensions} from './cinematic-media.js?v=directorcinematic02-webm01';
 
-export function requiresRichWorkspace(state){
- let rich=false;
+export function requiredWorkspaceVersion(state){
+ let version=Math.max(3,Number(state.schemaVersion)||3);
+ const modern=new Set(['gray','brown','orange','pink']);
  for(const c of state.campaigns??[])for(const p of c.pages??[])for(const scene of p.scenes??[]){
-  if(scene.markdown?.includes('<!--cris:u-->'))rich=true;
-  walkBlocks(parseBlocks(scene.markdown),b=>{if(isSceneBlock(b))rich=true;});
+  if(scene.markdown?.includes('<!--cris:u-->'))version=Math.max(version,4);
+  walkBlocks(parseBlocks(scene.markdown),b=>{
+   if(isSceneBlock(b))version=Math.max(version,4);
+   if(b.type==='group'||Object.hasOwn(b,'sourceUrl')||modern.has(b.background)||b.columns?.some(col=>modern.has(col.background))||typeof b.text==='string'&&/<!--cris:color:(?:gray|brown|orange|pink):|<!--cris:color:[a-z]+:(?:gray|brown|orange|pink)-->/g.test(b.text))version=5;
+  });
  }
- return rich;
+ return version;
 }
+export function requiresRichWorkspace(state){return requiredWorkspaceVersion(state)>3;}
 export function scriptMediaReferences(state){
  const refs=new Map();
  for(const c of state.campaigns??[])for(const p of c.pages??[])for(const scene of p.scenes??[]){

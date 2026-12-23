@@ -1,4 +1,4 @@
-import {newSceneBlock} from '../../dist/scene-blocks-model.js';
+import {newSceneBlock} from '../../dist/scene-blocks-model.js?v=documentpolish01';
 export const demoCampaignId='qa-cafe-des-lilas-rich';
 const node=(type,props)=>({...newSceneBlock(type),...props});
 const p=text=>({type:'paragraph',text});
@@ -14,6 +14,8 @@ export function cafeDesLilasRich(images={}){
    node('disclosure',{title:'Um detalhe durante a conversa',blocks:[p('Um copo vibra sobre o balcão.'),{type:'cue',text:'Louça e sino da porta',triggerId:'cafe-sfx'}]}),
   ]}),
  ]});
+ colette.initialOpen=true;
+ colette.blocks.splice(6,0,node('group',{title:'Luc e Íris',blocks:[p('— Inclusive, eu cheguei a ver os dois juntos. O Luc pagou um café para ela uma vez.'),p('Acreditava que Luc estivesse interessado nela. Não sabe se havia algo além disso.')]}),node('group',{title:'Rotina de Íris',blocks:[p('Frequentava o café desde o início do mês. Era reservada e passava bastante tempo olhando pela janela.'),p('<!--cris:color:green:none-->♧ Novo ponto de interesse: Mesa de Íris<!--/cris:color-->')]}),node('group',{title:'Hospedagem',blocks:[p('Já viu Íris entrando no edifício vizinho.'),p('— Acho que ela estava hospedada ali do lado. Vocês podem perguntar para Giselle.')]}));
  const hugo=node('character',{title:'Hugo Mercier',age:'23',role:'Atendente',description:'Descontraído, prestativo e indiscreto.',imageId:images.hugo||'',blocks:[
   {type:'h3',text:'Uma conversa entre pedidos'},p('<!--cris:color:purple:none-->Ele tenta manter o café funcionando.<!--/cris:color--> Olha para Colette antes de falar de Luc.'),
   p('“A moça da janela? Ela ficava desenhando no guardanapo.”'),
@@ -23,7 +25,7 @@ export function cafeDesLilasRich(images={}){
   triggers:[{id:'cafe-ambience',name:'Ambiente Cafeteria',assetId:'asset-room',volume:.5},{id:'cafe-sfx',name:'Sino da porta',assetId:'asset-bell',volume:.5}],
   blocks:[p('*Um pequeno sino toca acima da porta quando vocês entram. O cheiro de café toma conta do ambiente. Algumas mesas estão ocupadas.*'),
    {type:'cue',text:'Ambiente Cafeteria',triggerId:'cafe-ambience'},
-   node('gallery',{title:'Pessoas',layout:'list',blocks:[colette,hugo]}),
+   {type:'columns',version:2,columns:[{width:55,blocks:[colette]},{width:45,blocks:[hugo]}]},
    node('gallery',{title:'Pontos de interesse',layout:'grid',blocks:[
     node('interest',{title:'Balcão',description:'O movimento do café passa por aqui.',imageId:images.cafe||'',initialAvailable:true,blocks:[p('Pedidos, contas e conversas entre clientes. Colette observa o salão enquanto atende.')]}),
     node('interest',{title:'Quadro de avisos',description:'Cartazes e pequenos anúncios do bairro.',imageId:images.board||'',initialAvailable:true,blocks:[p('Um espaço para o mestre registrar o que os jogadores examinam.')]}),

@@ -1,5 +1,5 @@
-import {colorAttributes,scriptColors} from './editor-colors.js';
-import {blocksToMarkdown,editableToMarkdown,inlineHTML,parseBlocks} from './markdown.js?v=richsceneblocks01';
+import {colorAttributes,scriptColors} from './editor-colors.js?v=documentpolish01';
+import {blocksToMarkdown,editableToMarkdown,inlineHTML,parseBlocks} from './markdown.js?v=documentpolish01';
 
 const inlineTags={A:null,B:'bold',STRONG:'bold',I:'italic',EM:'italic',U:'underline',S:'strike',STRIKE:'strike',DEL:'strike',CODE:'code',SPAN:null};
 const markTags={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'};

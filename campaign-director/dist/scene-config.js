@@ -1,11 +1,11 @@
-import {standaloneClueAction} from './clue-blocks.js?v=richsceneblocks01';
-import {uid} from './storage.js?v=richsceneblocks01';
+import {standaloneClueAction} from './clue-blocks.js?v=documentpolish01';
+import {uid} from './storage.js?v=documentpolish01';
 import {icon} from './icons.js';
-import {fadeFields,readFades} from './fade-ui.js?v=richsceneblocks01';
-import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js?v=richsceneblocks01';
-import {formatTime} from './audio-engine.js?v=richsceneblocks01';
-import {editCue} from './cue-editor.js?v=richsceneblocks01';
-import {openSceneMusic,musicSummary} from './music-ui.js?v=richsceneblocks01';
+import {fadeFields,readFades} from './fade-ui.js?v=documentpolish01';
+import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js?v=documentpolish01';
+import {formatTime} from './audio-engine.js?v=documentpolish01';
+import {editCue} from './cue-editor.js?v=documentpolish01';
+import {openSceneMusic,musicSummary} from './music-ui.js?v=documentpolish01';
 
 /** CRUD de direção sonora, sem acoplar o editor ou a navegação ao AudioEngine. */
 export function openSceneConfig(ctx,tab='layers') {

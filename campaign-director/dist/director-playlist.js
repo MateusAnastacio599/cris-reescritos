@@ -1,4 +1,4 @@
-import {esc,toast} from './ui.js?v=richsceneblocks01';
+import {esc,toast} from './ui.js?v=documentpolish01';
 import {icon} from './icons.js';
 import {parseSpotify} from './spotify-auth.js';
 import {playlistReadError} from './spotify-playlists.js';

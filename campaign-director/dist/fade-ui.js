@@ -1,4 +1,4 @@
-import {field} from './ui.js?v=richsceneblocks01';
+import {field} from './ui.js?v=documentpolish01';
 
 export function fadeFields(value={},hint='Vazio usa o padrão do áudio. 0 desativa o fade.'){
   value??={};

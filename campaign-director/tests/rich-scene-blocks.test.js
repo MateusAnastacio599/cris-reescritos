@@ -155,7 +155,7 @@ test('gallery upload, reorder, replace/remove and backup retain media bytes and 
  const restored=await importWorkspace(JSON.stringify(data),target,{storage:{getItem:k=>isolated.get(k)??null,setItem:(k,v)=>isolated.set(k,v)}});
  assert.equal(localStorage.getItem(STORAGE_KEY),'normal workspace sentinel');assert.ok(target.values.has(id));assert.equal(restored.schemaVersion,4);
  data.scriptMedia[id].base64='AAAA';const prior=isolated.get(STORAGE_KEY);await assert.rejects(importWorkspace(JSON.stringify(data),target,{storage:{getItem:k=>isolated.get(k),setItem:(k,v)=>isolated.set(k,v)}}));assert.equal(isolated.get(STORAGE_KEY),prior);
- const current=s.editor.containers.children.get(0);current.el.querySelector('[data-remove-image="0"]').click();assert.equal(s.editor.blocks[0].blocks[0].imageId,'');s.editor.undo(-1);assert.equal(s.editor.blocks[0].blocks[0].imageId,id);
+ const current=s.editor.containers.children.get(0);current.el.querySelector('[data-scene-menu="0"]').click();s.w.document.querySelector('[data-remove-image="0"]').click();assert.equal(s.editor.blocks[0].blocks[0].imageId,'');s.editor.undo(-1);assert.equal(s.editor.blocks[0].blocks[0].imageId,id);
 },[block('gallery')]));
 
 test('underline shares the inline serializer and workspace capability fence protects old clients',()=>domTest(s=>{
@@ -194,7 +194,7 @@ test('the actual Café des Lilas demo controls create, present, save, reopen and
   const saved=demo.markdown;s.w.document.querySelector('#read').click();assert.equal(s.w.document.querySelectorAll('#script .scene-character').length,3);
   s.w.document.querySelector('#reopen').click();assert.equal(demo.markdown,saved);
   await s.w.document.querySelector('#export').onclick();assert.equal(downloaded.name,'cafe-des-lilas-demonstracao.json');
-  const backup=JSON.parse(await downloaded.blob.text());assert.equal(backup.state.schemaVersion,4);assert.equal(Object.keys(backup.scriptMedia).length,4);
+  const backup=JSON.parse(await downloaded.blob.text());assert.equal(backup.state.schemaVersion,5);assert.equal(Object.keys(backup.scriptMedia).length,4);
   assert.equal(localStorage.getItem(STORAGE_KEY),'existing workspace must stay unchanged');
  }finally{demo.close();}
 },[]));

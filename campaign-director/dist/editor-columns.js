@@ -1,8 +1,8 @@
-import {blockPath} from './editor-tree.js?v=richsceneblocks01';
-import {blocksToMarkdown} from './markdown.js?v=richsceneblocks01';
-import {scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
-import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js?v=richsceneblocks01';
-import {planColumnRemoval} from './editor-column-removal.js?v=richsceneblocks01';
+import {blockPath} from './editor-tree.js?v=documentpolish01';
+import {blocksToMarkdown} from './markdown.js?v=documentpolish01';
+import {scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
+import {isColumnBlock,addColumn,removeColumn,columnBlockDestination,moveColumnBlock,columnTracks,resizedWidths,MIN_COLUMN_WIDTH} from './editor-columns-model.js?v=documentpolish01';
+import {planColumnRemoval} from './editor-column-removal.js?v=documentpolish01';
 
 export const EDITOR_SURFACE = '[data-editor-surface]';
 
@@ -11,15 +11,11 @@ export function editableColumnsHTML(layout,index) {
   const dividers=layout.columns.slice(0,-1).map((_,i)=>
     `<div class="script-column-divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Ajustar colunas ${i+1} e ${i+2}" data-column-divider="${i}"></div>`
   );
-  const options=layout.columns.map((column,i)=>{
-    const target=i===0?2:i;
-    return `<div class="script-column-options-row">
-      <label>Coluna ${i+1}<select data-column-background="${i}" aria-label="Fundo da coluna ${i+1}">${scriptColors.map(([color,label])=>
-        `<option value="${color}"${color===(column.background??'none')?' selected':''}>${color==='none'?'Sem fundo':label}</option>`
-      ).join('')}</select></label>
-      ${three?`<button type="button" data-remove-column="${i}">Transferir para coluna ${target} e remover</button>`:''}
-    </div>`;
-  });
+  const options=layout.columns.map((column,i)=>`<details class="column-settings-entry"><summary>Coluna ${i+1}<span class="column-color-dot" data-palette-color="${column.background||'none'}"></span></summary><div>
+    <div class="column-color-grid" role="group" aria-label="Fundo da coluna ${i+1}">${scriptColors.map(([color,label])=>`<button type="button" data-column-color="${color}" data-column-id="${i}" data-palette-color="${color}" aria-label="${label}" title="${label}" aria-pressed="${color===(column.background||'none')}"><span aria-hidden="true">${color==='none'?'∅':''}</span></button>`).join('')}</div>
+    <div class="column-order-actions"><button type="button" data-column-move="-1" data-column-id="${i}"${i===0?' disabled':''}>← Mover à esquerda</button><button type="button" data-column-move="1" data-column-id="${i}"${i===layout.columns.length-1?' disabled':''}>Mover à direita →</button></div>
+    <button type="button" data-remove-column="${i}">${three?'Transferir conteúdo e remover':'Transferir conteúdo e desagrupar'}</button>
+   </div></details>`);
   const groups=layout.columns.map((column,i)=>
     `<section class="script-column" aria-label="Coluna ${i+1}"${toggleBackgroundAttribute(column.background)}>
       <div class="script-column-editor" data-column-editor="${i}"></div>
@@ -27,17 +23,17 @@ export function editableColumnsHTML(layout,index) {
   );
   return `<section class="editor-block script-columns script-columns-edit" data-block-row="${index}" data-columns-layout="${index}" aria-label="Layout de colunas">
     <details class="script-columns-options">
-      <summary>Opções das colunas</summary>
+      <summary aria-label="Menu das colunas" title="Colunas">⋯</summary>
       <div class="script-columns-menu">
         ${options.join('')}
-        <div class="script-column-widths">${dividers.map((_,i)=>
+        <details class="script-column-widths"><summary>Proporções e acessibilidade</summary>${dividers.map((_,i)=>
           `<label>Colunas ${i+1} e ${i+2} <input type="range" step="1" data-column-slider="${i}"><output data-column-widths="${i}"></output></label>`
-        ).join('')}</div>
+        ).join('')}</details>
         <div class="script-column-options-actions">
           ${layout.version!==2?'<button type="button" data-upgrade-columns>Usar editor completo nas colunas</button>':''}
           ${three?'':'<button type="button" data-add-column>Adicionar terceira coluna</button>'}
           <button type="button" data-unpack-columns>Desagrupar colunas</button>
-          ${three?'':'<button type="button" data-unpack-columns>Remover coluna e desagrupar</button>'}
+
           <button type="button" data-delete-columns>Excluir layout</button>
         </div>
         <span role="status" data-column-status></span>
@@ -75,7 +71,7 @@ export class ColumnLayouts {
           ...root.options,blocks:track.blocks,openToggles:root.openToggles,
           scopePath:[...(root.scopePath??[]),index,'columns',column,'blocks'],
           columnContext:{
-            activate,allowColumns:layout.version===2,canUseType:type=>layout.version===2||root.canUseType(type)&&!['disclosure','character','interest','gallery','image'].includes(type)&&type!=='clue'&&type!=='todo',
+            activate,allowColumns:layout.version===2,canUseType:type=>layout.version===2||root.canUseType(type)&&!['disclosure','character','interest','gallery','image','group'].includes(type)&&type!=='clue'&&type!=='todo',
             validate:blocks=>{
               const candidate=structuredClone(root.blocks);
               candidate[index].columns[column].blocks=blocks;
@@ -127,6 +123,7 @@ export class ColumnLayouts {
       });
       options.querySelectorAll('[data-remove-column]').forEach(button=>button.addEventListener('click',()=>{
         this.remember(index,+button.dataset.removeColumn);
+        if(layout.columns.length===2){changeLayout('unpack');return;}
         const address=removeColumn(layout.columns,+button.dataset.removeColumn);
         if(address)this.commit({layout:index,...address});
       }));
@@ -150,16 +147,17 @@ export class ColumnLayouts {
       };
       options.querySelectorAll('[data-unpack-columns]').forEach(button=>button.addEventListener('click',()=>changeLayout('unpack')));
       options.querySelector('[data-delete-columns]').addEventListener('click',()=>changeLayout('delete'));
-      options.querySelectorAll('[data-column-background]').forEach(select=>select.addEventListener('change',()=>{
-        const column=+select.dataset.columnBackground,track=layout.columns[column];
-        const color=toggleBackground(select.value);
-        if(color===track.background)return;
-        this.remember(index,column);
+      options.querySelectorAll('[data-column-color]').forEach(button=>button.addEventListener('click',event=>{
+        event.stopPropagation();const column=+button.dataset.columnId,track=layout.columns[column],color=toggleBackground(button.dataset.columnColor);
+        if(color===track.background)return;this.remember(index,column);
         const section=editors[column].el.closest('.script-column');
-        if(color){track.background=color;section.dataset.toggleBackground=color;}
-        else{delete track.background;delete section.dataset.toggleBackground;}
-        root.active=index;root.activeChild=null;
-        root.changed(false,{layout:index,column,block:editors[column].active});
+        if(color){track.background=color;section.dataset.toggleBackground=color;}else{delete track.background;delete section.dataset.toggleBackground;}
+        const entry=button.closest('.column-settings-entry');entry.querySelectorAll('[data-column-color]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));entry.querySelector('.column-color-dot').dataset.paletteColor=color||'none';
+        root.active=index;root.activeChild=null;root.changed(false,{path:[...root.scopePath,index,'columns',column,'blocks',editors[column].active]});
+      }));
+      options.querySelectorAll('[data-column-move]').forEach(button=>button.addEventListener('click',()=>{
+        const from=+button.dataset.columnId,to=from+Number(button.dataset.columnMove);if(to<0||to>=layout.columns.length)return;
+        this.remember(index,from);const [track]=layout.columns.splice(from,1);layout.columns.splice(to,0,track);this.commit({layout:index,column:to,block:0,offset:0});
       }));
     }
   }

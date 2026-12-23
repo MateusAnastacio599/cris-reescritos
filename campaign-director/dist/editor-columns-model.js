@@ -1,5 +1,5 @@
-import {editTree} from './editor-tree.js?v=richsceneblocks01';
-import {toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
+import {editTree} from './editor-tree.js?v=documentpolish01';
+import {toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
 
 export const MIN_COLUMN_WIDTH = 20;
 const allowed = new Set(['paragraph','h1','h2','h3','list','numbered','quote','note','toggle','table','cue','divider']);

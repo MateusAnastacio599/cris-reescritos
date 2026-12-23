@@ -1,5 +1,5 @@
-import {parseBlocks,inlineHTML,renderReadBlocks} from './markdown.js?v=richsceneblocks01';
-import {isTextBlock} from './editor-text-runs.js?v=richsceneblocks01';
+import {parseBlocks,inlineHTML,renderReadBlocks} from './markdown.js?v=documentpolish01';
+import {isTextBlock} from './editor-text-runs.js?v=documentpolish01';
 
 const textBlocksMime='application/x-cris-text-blocks+json';
 

@@ -1,4 +1,4 @@
-import {resolveAsset} from './storage.js?v=richsceneblocks01';
+import {resolveAsset} from './storage.js?v=documentpolish01';
 import {PlaylistOrder} from './playlist-order.js';
 const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,Number(n)||0));
 

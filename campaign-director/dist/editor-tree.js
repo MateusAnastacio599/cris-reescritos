@@ -5,7 +5,7 @@ const index = value => Number.isSafeInteger(value)&&value>=0;
 const starts = (path,prefix) => prefix.every((part,i)=>path[i]===part);
 
 export function containerScopes(block) {
-  if(['toggle','disclosure','character','interest','gallery'].includes(block?.type)&&Array.isArray(block.blocks))return [['blocks']];
+  if(['toggle','disclosure','character','interest','gallery','group'].includes(block?.type)&&Array.isArray(block.blocks))return [['blocks']];
   if(block?.type==='columns'&&Array.isArray(block.columns))return block.columns.map((_,i)=>['columns',i,'blocks']);
   return []; // Unknown nodes are opaque. Do not infer containers from their properties.
 }

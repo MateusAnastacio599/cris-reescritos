@@ -1,6 +1,6 @@
 export const scriptColors = [
-  ['none', 'Padrão'], ['red', 'Vermelho'], ['yellow', 'Amarelo'],
-  ['green', 'Verde'], ['blue', 'Azul'], ['purple', 'Roxo']
+  ['none','Padrão'],['gray','Cinza'],['brown','Marrom'],['orange','Laranja'],['yellow','Amarelo'],
+  ['green','Verde'],['blue','Azul'],['purple','Roxo'],['pink','Rosa'],['red','Vermelho']
 ];
 
 const palette = new Set(scriptColors.map(([color]) => color));

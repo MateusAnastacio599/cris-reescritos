@@ -1,23 +1,23 @@
 import {exportImageVariant} from './cinematic-image-variant.js?v=liveperformance01';
 import {prepareAtmosphericComposition} from './cinematic-campaign-cover.js?v=atmospheric01';
-import {StudioTimeline} from './cinematic-studio-timeline.js?v=richsceneblocks01';
+import {StudioTimeline} from './cinematic-studio-timeline.js?v=documentpolish01';
 import {StudioDevicePreview} from './cinematic-studio-preview.js?v=studioux02';
 import {readStudioNumber,setStudioNumber,mountStudioNumbers} from './cinematic-studio-units.js?v=studioux02';
-import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=richsceneblocks01';
+import {createStudioWorkspace,openStudioWorkspace} from './cinematic-workspace.js?v=documentpolish01';
 import {StudioMediaCards} from './cinematic-file-card.js?v=studioux01c-webm01';
-import {cinematicReferenceAudit,cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=richsceneblocks01';
+import {cinematicReferenceAudit,cinematicUsage,commitCinematicDeletion,reorderCinematic} from './cinematic-crud.js?v=documentpolish01';
 import {prepareCinematicImport} from './cinematic-import.js?v=studioux01a-webm01';
-import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,confirmStudio} from './cinematic-studio-ui.js?v=richsceneblocks01';
+import {ownsStudio,releaseStudio,numericInvalid,captureContext,restoreContext,arrangeStudio,confirmStudio} from './cinematic-studio-ui.js?v=documentpolish01';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
 const DIRECTION_KEYS=['camera','lighting','sceneDuration','backgroundVideo'];
-import {StudioProperties} from './cinematic-studio-properties.js?v=richsceneblocks01';
+import {StudioProperties} from './cinematic-studio-properties.js?v=documentpolish01';
 import {StudioHistory} from './cinematic-studio-history.js?v=directorcinematic02';
-import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=richsceneblocks01';
+import {CinematicLayersEditor} from './cinematic-layers-editor.js?v=documentpolish01';
 import {cinematicItems,CINEMATIC_MAX_ITEMS,CINEMATIC_MOTIONS,CINEMATIC_TYPES,CINEMATIC_DEFAULTS,canLoopCinematic,cinematicEnding,cinematicFades,cinematicTotal,checkCinematicImage,checkCinematicUpload,withCinematic,duplicateCinematic} from './cinematic-model.js?v=directorcinematic02';
 import {cinematicImages,imageKey,loadCinematicMedia,validateCompositionMedia} from './cinematic-media.js?v=directorcinematic02-webm01';
 import {mountMotionNotice} from './cinematic-motion.js?v=directorcinematic02';
 import {CinematicFrame} from './cinematic-frame.js?v=mobilefit01-webm01';
-import {$,esc,field,option} from './ui.js?v=richsceneblocks01';
+import {$,esc,field,option} from './ui.js?v=documentpolish01';
 
 export function openCinematic({scene,save,present,stop,subscribe,cloud=()=>({}),backup=async()=>{throw Error('Backup indisponível.');},recoverBackup=()=>{},recoveryList=()=>[],onDeleted=()=>{},openReference=()=>{},onClose=()=>{}}){
   if(document.querySelector('.cinematic-workspace')){document.querySelector('.cinematic-workspace').focus();return;}
