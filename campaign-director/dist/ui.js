@@ -1,7 +1,7 @@
-import {escapeHTML} from './markdown.js?v=documentpolish01';
+import {escapeHTML} from './markdown.js?v=carddetails01';
 import {icon} from './icons.js';
-import {watchSearchSelects} from './search-select.js?v=documentpolish01';
-export {configureAudioPickers} from './search-select.js?v=documentpolish01';
+import {watchSearchSelects} from './search-select.js?v=carddetails01';
+export {configureAudioPickers} from './search-select.js?v=carddetails01';
 let stopPickerWatch;
 export {$, $$};
 export const esc=escapeHTML;

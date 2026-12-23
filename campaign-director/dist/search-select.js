@@ -1,4 +1,4 @@
-import {escapeHTML as esc} from './markdown.js?v=documentpolish01';
+import {escapeHTML as esc} from './markdown.js?v=carddetails01';
 import {icon} from './icons.js';
 import {normalizeSearch} from './audio-search.js';
 

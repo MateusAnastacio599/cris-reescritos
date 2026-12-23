@@ -1,8 +1,8 @@
 import {cinematicItems} from './cinematic-model.js?v=directorcinematic02';
 import {validateCinematicCue} from './cinematic-cues.js?v=directorcinematic02-webm01';
-import {uid} from './storage.js?v=documentpolish01';
+import {uid} from './storage.js?v=carddetails01';
 import {icon} from './icons.js';
-import {$,$$,esc,openForm,option} from './ui.js?v=documentpolish01';
+import {$,$$,esc,openForm,option} from './ui.js?v=carddetails01';
 
 const types=[['cinematic-start','Iniciar cinematic'],['cinematic-stop','Encerrar cinematic'],['board-reveal','Revelar pista no quadro'],['board-hide','Ocultar pista no quadro'],['play','Tocar efeito'],['fade','Fade de camada'],['stop','Parar camada'],['music-play','Iniciar / trocar música'],['music-stop','Encerrar música'],['music-volume','Alterar volume da música'],['ambience','Ativar ambiente salvo'],['ambience-stop','Encerrar ambiente salvo'],['mix','Alterar canal do mixer'],['message','Mostrar lembrete ao mestre'],['navigate','Abrir página / cena']];
 export function editCue(ctx,cue,back){

@@ -1,9 +1,9 @@
-import {BlockEditor} from '../../dist/editor.js?v=historyrepair01';
-import {BLOCK_TYPES} from '../../dist/editor-model.js?v=documentpolish01';
-import {blocksToMarkdown,renderReadBlocks,parseBlocks} from '../../dist/markdown.js?v=documentpolish01';
-import {storeScriptImage} from '../../dist/script-media.js?v=documentpolish01';
-import {mountSceneReading} from '../../dist/script-scene-reading.js?v=documentpolish01';
-import {initialState,exportWorkspace,importWorkspace} from '../../dist/storage.js?v=documentpolish01';
+import {BlockEditor} from '../../dist/editor.js?v=carddetails01';
+import {BLOCK_TYPES} from '../../dist/editor-model.js?v=carddetails01';
+import {blocksToMarkdown,renderReadBlocks,parseBlocks} from '../../dist/markdown.js?v=carddetails01';
+import {storeScriptImage} from '../../dist/script-media.js?v=carddetails01';
+import {mountSceneReading} from '../../dist/script-scene-reading.js?v=carddetails01';
+import {initialState,exportWorkspace,importWorkspace} from '../../dist/storage.js?v=carddetails01';
 import {cafeDesLilasRich,demoCampaignId} from './cafe-des-lilas-rich.js';
 import {cinematicImages} from '../../dist/cinematic-media.js';
 const browserDownload=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};

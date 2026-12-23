@@ -1,10 +1,10 @@
 import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux02';
-import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=documentpolish01';
-import {renderBackgroundMedia} from './cinematic-background-editor.js?v=documentpolish01';
-import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=documentpolish01';
+import {numericInvalid,captureContext,restoreContext,editEffect} from './cinematic-studio-ui.js?v=carddetails01';
+import {renderBackgroundMedia} from './cinematic-background-editor.js?v=carddetails01';
+import {renderWindows,renderLights} from './cinematic-direction-editor.js?v=carddetails01';
 import {sceneSpan} from './cinematic-timing.js?v=directorcinematic02';
-import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=documentpolish01';
-import {$,esc,option} from './ui.js?v=documentpolish01';
+import {CinematicCameraEditor} from './cinematic-camera-editor.js?v=carddetails01';
+import {$,esc,option} from './ui.js?v=carddetails01';
 import {ANCHORS,changeLayerAnchor,newEffect,EFFECT_TYPES,EASINGS,lightingProfile,LIGHT_PROFILES} from './cinematic-direction-model.js?v=directorcinematic02';
 const input=(label,path,value,min,max,step=.01)=>`<label class="field"><span>${label}</span><input data-property="${path}" ${label==='Velocidade'?'data-studio-kind="multiplier"':''} type="number" value="${value}" min="${min}" max="${max}" step="${step}"></label>`;
 const toggle=(label,path,value)=>`<label class="check-field"><input data-property="${path}" type="checkbox" ${value?'checked':''}>${label}</label>`;

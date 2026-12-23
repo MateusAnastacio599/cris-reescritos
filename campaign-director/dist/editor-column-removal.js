@@ -1,4 +1,4 @@
-import {blocksToMarkdown,parseBlocks} from './markdown.js?v=documentpolish01';
+import {blocksToMarkdown,parseBlocks} from './markdown.js?v=carddetails01';
 
 function normalize(value){
   if(Array.isArray(value))return value.map(normalize);

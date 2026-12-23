@@ -1,9 +1,9 @@
-import {getMedia} from './storage.js?v=documentpolish01';
-import {sha256} from './cloud-workspace.js?v=documentpolish01';
-import {$,esc,openForm,field,toast} from './ui.js?v=documentpolish01';
+import {getMedia} from './storage.js?v=carddetails01';
+import {sha256} from './cloud-workspace.js?v=carddetails01';
+import {$,esc,openForm,field,toast} from './ui.js?v=carddetails01';
 import {icon} from './icons.js';
 import {DirectorAccount,accountError} from './cloud-account.js';
-import {WorkspaceSync} from './workspace-sync.js?v=documentpolish01';
+import {WorkspaceSync} from './workspace-sync.js?v=carddetails01';
 import {crisHome} from './hub-links.js';
 
 export class CloudUI{

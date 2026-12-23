@@ -8,13 +8,13 @@ export const isSceneBlock=b=>isSceneContainer(b)||b?.type==='image'||b?.type==='
 export const sceneFields={
  disclosure:['title','initialOpen','blocks','background'],
  group:['title','icon','blocks','background'],
- character:['title','age','role','description','imageId','sourceUrl','initialOpen','blocks','background'],
- interest:['title','description','imageId','sourceUrl','initialAvailable','discovered','initialOpen','blocks','background'],
+ character:['title','age','role','description','portrayal','imageId','sourceUrl','initialOpen','blocks','background'],
+ interest:['title','icon','description','imageId','sourceUrl','initialAvailable','discovered','initialOpen','blocks','background'],
  gallery:['title','layout','blocks','background'],image:['imageId','alt','caption','sourceUrl'],
 };
 export const imageReference=value=>typeof value==='string'&&(!value||/^image-[a-f0-9]{64}$/.test(value));
 export const pointAvailable=b=>b.discovered??b.initialAvailable;
-const textFields=['title','age','role','description','alt','caption','icon','sourceUrl'];
+const textFields=['title','age','role','description','alt','caption','icon','sourceUrl','portrayal'];
 const oldFields={paragraph:['text'],h1:['text'],h2:['text'],h3:['text'],list:['text'],quote:['text'],note:['text'],divider:['text'],
  numbered:['text','number'],todo:['text','checked'],cue:['text','triggerId'],clue:['text','itemId','campaignId','action'],table:['text','headers','rows','align']};
 

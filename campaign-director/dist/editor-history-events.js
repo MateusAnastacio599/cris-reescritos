@@ -8,7 +8,7 @@ export function bindEditorHistory(editor,signal){
   const toolbar=target.closest('.editor-toolbar,#editorSelectionToolbar');
   if(toolbar)return editor.el.closest('.document-card')?.contains(toolbar)||editor.el.contains(document.getSelection()?.anchorNode);
   const menu=target.closest('[data-editor-history-owner]');
-  return menu?.dataset.editorHistoryOwner===String(editor.surfaceId)&&!target.matches('.block-menu-search input');
+  return menu?.dataset.editorHistoryOwner===String(editor.surfaceId)&&!target.matches('input[type=search]');
  };
  const stop=event=>{if(event.cancelable)event.preventDefault();event.stopImmediatePropagation();};
  document.addEventListener('keydown',event=>{

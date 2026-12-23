@@ -1,5 +1,5 @@
-import {isSceneBlock,validSceneBlock,sceneFields} from './scene-blocks-model.js?v=documentpolish01';
-import {readSceneBlock} from './scene-blocks-view.js?v=documentpolish01';
+import {isSceneBlock,validSceneBlock,sceneFields} from './scene-blocks-model.js?v=carddetails01';
+import {readSceneBlock} from './scene-blocks-view.js?v=carddetails01';
 import {walkBlocks} from './editor-tree.js?v=documentpolish01';
 import {protectColorMarkup,serializeColor,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
 import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js?v=documentpolish01';

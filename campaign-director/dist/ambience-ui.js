@@ -1,7 +1,7 @@
-import {uid,clone} from './storage.js?v=documentpolish01';
+import {uid,clone} from './storage.js?v=carddetails01';
 import {icon} from './icons.js';
-import {fadeFields,readFades} from './fade-ui.js?v=documentpolish01';
-import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js?v=documentpolish01';
+import {fadeFields,readFades} from './fade-ui.js?v=carddetails01';
+import {$,$$,esc,openForm,field,option,confirmAction,toast} from './ui.js?v=carddetails01';
 
 export class AmbienceUI {
   constructor(ctx){this.ctx=ctx;this.selectedId=null;}

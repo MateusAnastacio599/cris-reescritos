@@ -1,6 +1,6 @@
-import {uid} from './storage.js?v=documentpolish01';
+import {uid} from './storage.js?v=carddetails01';
 import {icon} from './icons.js';
-import {$,$$,esc,openForm,field,toast} from './ui.js?v=documentpolish01';
+import {$,$$,esc,openForm,field,toast} from './ui.js?v=carddetails01';
 
 /** Lista oficial do player: IDs e capas sem chave; títulos completam ao tocar. */
 export class YouTubeLibrary {

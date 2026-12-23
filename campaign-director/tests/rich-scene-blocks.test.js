@@ -194,7 +194,7 @@ test('the actual Café des Lilas demo controls create, present, save, reopen and
   const saved=demo.markdown;s.w.document.querySelector('#read').click();assert.equal(s.w.document.querySelectorAll('#script .scene-character').length,3);
   s.w.document.querySelector('#reopen').click();assert.equal(demo.markdown,saved);
   await s.w.document.querySelector('#export').onclick();assert.equal(downloaded.name,'cafe-des-lilas-demonstracao.json');
-  const backup=JSON.parse(await downloaded.blob.text());assert.equal(backup.state.schemaVersion,5);assert.equal(Object.keys(backup.scriptMedia).length,4);
+  const backup=JSON.parse(await downloaded.blob.text());assert.equal(backup.state.schemaVersion,6);assert.equal(Object.keys(backup.scriptMedia).length,4);
   assert.equal(localStorage.getItem(STORAGE_KEY),'existing workspace must stay unchanged');
  }finally{demo.close();}
 },[]));

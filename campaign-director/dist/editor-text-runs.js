@@ -1,5 +1,5 @@
 import {editTree} from './editor-tree.js?v=documentpolish01';
-import {editableToMarkdown} from './markdown.js?v=documentpolish01';
+import {editableToMarkdown} from './markdown.js?v=carddetails01';
 
 const textTypes = new Set(['paragraph', 'h1', 'h2', 'h3', 'list', 'numbered', 'quote', 'note']);
 export const isTextBlock = block => textTypes.has(block?.type);

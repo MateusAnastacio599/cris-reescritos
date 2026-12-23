@@ -1,5 +1,5 @@
 import {cinematicImages} from './cinematic-media.js?v=directorcinematic02-webm01';
-import {scriptMediaReferences,validateScriptImage} from './script-media.js?v=documentpolish01';
+import {scriptMediaReferences,validateScriptImage} from './script-media.js?v=carddetails01';
 import {uploadCloudMedia} from './cloud-media-upload.js';
 
 // Uses the existing private Director namespace and immutable content-addressed blobs.
