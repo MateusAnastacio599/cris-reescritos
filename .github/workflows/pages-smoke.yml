@@ -9,6 +9,8 @@ on:
       - "campaign-director/tests/rich-scene-*.test.js"
       - "campaign-director/tests/fixtures/cafe-des-lilas-rich*"
       - "campaign-director/tests/fixtures/rich-scene-release.json"
+      - "campaign-director/tests/fixtures/document-polish-release.json"
+      - "campaign-director/tests/director-document-polish.test.js"
       - ".github/workflows/pages.yml"
       - ".github/workflows/pages-smoke.yml"
       - "campaign-director/scripts/build-pages-artifact.mjs"

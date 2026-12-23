@@ -1,8 +1,8 @@
-import {$,$$,esc,openForm,field,toast} from './ui.js?v=richsceneblocks01';
-import {uid} from './storage.js?v=richsceneblocks01';
+import {$,$$,esc,openForm,field,toast} from './ui.js?v=documentpolish01';
+import {uid} from './storage.js?v=documentpolish01';
 import {crisHome} from './hub-links.js';
-export {attachClue} from './clue-blocks.js?v=richsceneblocks01';
-import {attachClue} from './clue-blocks.js?v=richsceneblocks01';
+export {attachClue} from './clue-blocks.js?v=documentpolish01';
+import {attachClue} from './clue-blocks.js?v=documentpolish01';
 export async function openBoardClues(ctx,link,{onInsert}={}){
  try{await link.refresh();}catch(error){toast(error.message,true);return;}
  const target=ctx.scene(),campaign=link.campaign();let filter='',showAll=false;

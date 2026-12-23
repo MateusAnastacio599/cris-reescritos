@@ -1,6 +1,6 @@
-import {newSceneBlock} from './scene-blocks-model.js?v=richsceneblocks01';
-import {blockPath,editTree} from './editor-tree.js?v=richsceneblocks01';
-export const BLOCK_TYPES={paragraph:'Texto',h1:'Título 1',h2:'Título 2',h3:'Título 3',list:'Lista com marcadores',numbered:'Lista numerada',todo:'Lista de tarefas',table:'Tabela',quote:'Citação',note:'OFF CAM',toggle:'Recolhível',clue:'Pista do quadro',cue:'Cue de áudio / Cinematic',divider:'Divisória',richToggle:'Recolhível rico (legado)',disclosure:'Recolhível completo',character:'Card de personagem',interest:'Ponto de interesse',gallery:'Galeria',image:'Imagem'};
+import {newSceneBlock} from './scene-blocks-model.js?v=documentpolish01';
+import {blockPath,editTree} from './editor-tree.js?v=documentpolish01';
+export const BLOCK_TYPES={paragraph:'Texto',h1:'Título 1',h2:'Título 2',h3:'Título 3',list:'Lista com marcadores',numbered:'Lista numerada',todo:'Lista de tarefas',table:'Tabela',quote:'Citação',note:'OFF CAM',toggle:'Recolhível',clue:'Pista do quadro',cue:'Cue de áudio / Cinematic',divider:'Divisória',richToggle:'Recolhível rico (legado)',disclosure:'Recolhível completo',character:'Card de personagem',interest:'Ponto de interesse',gallery:'Galeria',image:'Imagem',group:'Grupo de informações'};
 export function newBlock(type='paragraph',triggers=[]){
   const sceneBlock=newSceneBlock(type);if(sceneBlock)return sceneBlock;
   if(type==='richToggle')return {type:'toggle',title:'',blocks:[newBlock()]};

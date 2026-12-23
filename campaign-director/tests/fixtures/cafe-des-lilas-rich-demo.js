@@ -1,9 +1,9 @@
-import {BlockEditor} from '../../dist/editor.js';
-import {BLOCK_TYPES} from '../../dist/editor-model.js';
-import {blocksToMarkdown,renderReadBlocks,parseBlocks} from '../../dist/markdown.js';
-import {storeScriptImage} from '../../dist/script-media.js';
-import {mountSceneReading} from '../../dist/script-scene-reading.js';
-import {initialState,exportWorkspace,importWorkspace} from '../../dist/storage.js';
+import {BlockEditor} from '../../dist/editor.js?v=documentpolish01';
+import {BLOCK_TYPES} from '../../dist/editor-model.js?v=documentpolish01';
+import {blocksToMarkdown,renderReadBlocks,parseBlocks} from '../../dist/markdown.js?v=documentpolish01';
+import {storeScriptImage} from '../../dist/script-media.js?v=documentpolish01';
+import {mountSceneReading} from '../../dist/script-scene-reading.js?v=documentpolish01';
+import {initialState,exportWorkspace,importWorkspace} from '../../dist/storage.js?v=documentpolish01';
 import {cafeDesLilasRich,demoCampaignId} from './cafe-des-lilas-rich.js';
 import {cinematicImages} from '../../dist/cinematic-media.js';
 const browserDownload=(blob,name)=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -15,7 +15,7 @@ const leaf=()=>{let current=editor;while(current?.columnEditor)current=current.c
 function save(value){markdown=value;storage.setItem(key,value);report('Cópia de demonstração salva neste navegador.');}
 function render(edit){
  editor?.destroy();reading?.close();editor=null;reading=null;editing=edit;
- canvas.classList.toggle('is-editing',edit);
+ canvas.classList.toggle('is-editing',edit);document.querySelector('.demo-controls').classList.toggle('demo-reading',!edit);
  if(edit)editor=new BlockEditor(canvas,{markdown,pages:[],images,triggers:scene.triggers,onChange:save,onCue:play,
   onClue:()=>report('Pista de teste consultada. Nenhum comando foi enviado ao quadro.'),
   onRequestClue:(i,current)=>{const b={type:'clue',text:'Pista de demonstração',itemId:'qa-clue',campaignId:'00000000-0000-4000-8000-000000000001',action:'reveal'};current.setClueBlock(i,b);},

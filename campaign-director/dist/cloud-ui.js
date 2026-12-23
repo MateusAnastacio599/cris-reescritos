@@ -1,9 +1,9 @@
-import {getMedia} from './storage.js?v=richsceneblocks01';
-import {sha256} from './cloud-workspace.js?v=richsceneblocks01';
-import {$,esc,openForm,field,toast} from './ui.js?v=richsceneblocks01';
+import {getMedia} from './storage.js?v=documentpolish01';
+import {sha256} from './cloud-workspace.js?v=documentpolish01';
+import {$,esc,openForm,field,toast} from './ui.js?v=documentpolish01';
 import {icon} from './icons.js';
 import {DirectorAccount,accountError} from './cloud-account.js';
-import {WorkspaceSync} from './workspace-sync.js?v=richsceneblocks01';
+import {WorkspaceSync} from './workspace-sync.js?v=documentpolish01';
 import {crisHome} from './hub-links.js';
 
 export class CloudUI{

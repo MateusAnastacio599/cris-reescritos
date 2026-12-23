@@ -1,12 +1,13 @@
-import {parseBlocks,blocksToMarkdown} from './markdown.js?v=richsceneblocks01';
-import {blockAt} from './editor-tree.js?v=richsceneblocks01';
-import {pointAvailable} from './scene-blocks-model.js?v=richsceneblocks01';
-import {ScriptImages} from './script-media.js?v=richsceneblocks01';
+import {ScriptImageViewer} from './image-viewer.js?v=documentpolish01';
+import {parseBlocks,blocksToMarkdown} from './markdown.js?v=documentpolish01';
+import {blockAt} from './editor-tree.js?v=documentpolish01';
+import {pointAvailable} from './scene-blocks-model.js?v=documentpolish01';
+import {ScriptImages} from './script-media.js?v=documentpolish01';
 const expanded=new Map();
 
 // Master-only reading controls. No LIVE transport, cue execution or public projection.
 export function mountSceneReading(root,{markdown,save,sceneKey='',images}={}){
- const media=new ScriptImages(images);void media.hydrate(root);
+ const media=new ScriptImages(images),viewer=new ScriptImageViewer(media.images);viewer.bind(root);void media.hydrate(root);
  for(const details of root.querySelectorAll('[data-scene-open-path]')){
   const key=sceneKey+':'+details.dataset.sceneOpenPath,initial=details.open,previous=expanded.get(key);
   if(previous&&previous.initial===initial)details.open=previous.open;
@@ -26,5 +27,5 @@ export function mountSceneReading(root,{markdown,save,sceneKey='',images}={}){
   b.checked=checkbox.checked;save(blocksToMarkdown(blocks));
  };
  root.addEventListener('click',click,true);root.addEventListener('change',change);
- return {close(){media.close();root.removeEventListener('click',click,true);root.removeEventListener('change',change);for(const details of root.querySelectorAll('[data-scene-open-path]'))details.ontoggle=null;}};
+ return {close(){viewer.destroy();media.close();root.removeEventListener('click',click,true);root.removeEventListener('change',change);for(const details of root.querySelectorAll('[data-scene-open-path]'))details.ontoggle=null;}};
 }

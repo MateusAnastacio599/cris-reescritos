@@ -1,18 +1,20 @@
-import {walkBlocks} from './editor-tree.js?v=richsceneblocks01';
-import {toggleBackground} from './editor-colors.js';
+import {publicImageURL} from './image-url-policy.js?v=documentpolish01';
+import {walkBlocks} from './editor-tree.js?v=documentpolish01';
+import {toggleBackground} from './editor-colors.js?v=documentpolish01';
 
-export const sceneContainerTypes=new Set(['disclosure','character','interest','gallery']);
+export const sceneContainerTypes=new Set(['disclosure','character','interest','gallery','group']);
 export const isSceneContainer=b=>sceneContainerTypes.has(b?.type);
 export const isSceneBlock=b=>isSceneContainer(b)||b?.type==='image'||b?.type==='columns'&&b.version===2;
 export const sceneFields={
  disclosure:['title','initialOpen','blocks','background'],
- character:['title','age','role','description','imageId','initialOpen','blocks','background'],
- interest:['title','description','imageId','initialAvailable','discovered','initialOpen','blocks','background'],
- gallery:['title','layout','blocks','background'],image:['imageId','alt','caption'],
+ group:['title','icon','blocks','background'],
+ character:['title','age','role','description','imageId','sourceUrl','initialOpen','blocks','background'],
+ interest:['title','description','imageId','sourceUrl','initialAvailable','discovered','initialOpen','blocks','background'],
+ gallery:['title','layout','blocks','background'],image:['imageId','alt','caption','sourceUrl'],
 };
 export const imageReference=value=>typeof value==='string'&&(!value||/^image-[a-f0-9]{64}$/.test(value));
 export const pointAvailable=b=>b.discovered??b.initialAvailable;
-const textFields=['title','age','role','description','alt','caption'];
+const textFields=['title','age','role','description','alt','caption','icon','sourceUrl'];
 const oldFields={paragraph:['text'],h1:['text'],h2:['text'],h3:['text'],list:['text'],quote:['text'],note:['text'],divider:['text'],
  numbered:['text','number'],todo:['text','checked'],cue:['text','triggerId'],clue:['text','itemId','campaignId','action'],table:['text','headers','rows','align']};
 
@@ -25,6 +27,7 @@ export function validSceneBlock(block){
   for(const k of textFields)if(k in b&&typeof b[k]!=='string')throw Error('Invalid text');
   if('text' in b&&typeof b.text!=='string')throw Error('Invalid text');
   if('background' in b&&b.background!=null&&!toggleBackground(b.background))throw Error('Invalid background');
+  if(b.sourceUrl){publicImageURL(b.sourceUrl);}
   if('imageId' in b&&!imageReference(b.imageId))throw Error('Invalid media');
   if(isSceneContainer(b)&&(!Array.isArray(b.blocks)||typeof b.title!=='string'))throw Error('Invalid container');
   if(['disclosure','character','interest'].includes(b.type)&&typeof b.initialOpen!=='boolean')throw Error('Invalid opening');
@@ -54,6 +57,7 @@ export function validSceneBlock(block){
 
 export function newSceneBlock(type){
  const paragraph=()=>({type:'paragraph',text:''});
+ if(type==='group')return {type,title:'',icon:'',background:'gray',blocks:[paragraph()]};
  if(type==='disclosure')return {type,title:'Recolhível',initialOpen:false,blocks:[paragraph()]};
  if(type==='character')return {type,title:'Novo personagem',age:'',role:'',description:'',imageId:'',initialOpen:false,blocks:[paragraph()]};
  if(type==='interest')return {type,title:'Novo ponto de interesse',description:'',imageId:'',initialAvailable:true,discovered:null,initialOpen:false,blocks:[paragraph()]};

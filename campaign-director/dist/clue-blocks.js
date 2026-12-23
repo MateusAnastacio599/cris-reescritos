@@ -1,5 +1,5 @@
-import {walkBlocks,scopeAt} from './editor-tree.js?v=richsceneblocks01';
-import {parseBlocks,blocksToMarkdown} from './markdown.js?v=richsceneblocks01';
+import {walkBlocks,scopeAt} from './editor-tree.js?v=documentpolish01';
+import {parseBlocks,blocksToMarkdown} from './markdown.js?v=documentpolish01';
 export function standaloneClueAction(scene,trigger){const cue=trigger?.cue&&(scene.cues||[]).find(c=>c.id===(trigger.cueId||trigger.id));const a=cue?.actions?.length===1?cue.actions[0]:null;return a&&['board-reveal','board-hide'].includes(a.type)&&!a.delay?a:null;}
 export function sceneClueBlocks(scene){const blocks=parseBlocks(scene.markdown);walkBlocks(blocks,(b,path)=>{if(b.type!=='cue')return;const a=standaloneClueAction(scene,scene.triggers.find(t=>t.id===b.triggerId));if(a)scopeAt(blocks,path.slice(0,-1))[path.at(-1)]={type:'clue',text:b.text,itemId:a.itemId,campaignId:a.boardCampaignId,action:a.type==='board-hide'?'hide':'reveal'};});return blocks;}
 

@@ -1,18 +1,19 @@
+import {ScriptImageViewer} from './image-viewer.js?v=documentpolish01';
 import {editorViewport} from './editor-viewport.js?v=richsceneblocks01';
-import {SceneBlockEditors,editableSceneBlock} from './scene-blocks-editor.js?v=richsceneblocks01';
-import {isSceneBlock,isSceneContainer,newSceneBlock} from './scene-blocks-model.js?v=richsceneblocks01';
-import {ScriptImages} from './script-media.js?v=richsceneblocks01';
-import {scopeAt} from './editor-tree.js?v=richsceneblocks01';
-import {editTree,blockPath,blockAt,walkBlocks} from './editor-tree.js?v=richsceneblocks01';
-import {recolorRange,scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
-import {parseBlocks,blocksToMarkdown,inlineHTML,editableToMarkdown,renderTable,isRichToggle,TOGGLE_CHILD_TYPES,escapeHTML as esc} from './markdown.js?v=richsceneblocks01';
-import {BLOCK_TYPES,newBlock,splitBlocks,EditorHistory} from './editor-model.js?v=richsceneblocks01';
-import {clipboardBlocks,readClipboardBlocks,writeTextBlocks} from './editor-clipboard.js?v=richsceneblocks01';
-import {formatTextFields,preservesMarkdownBlock} from './editor-inline-format.js?v=richsceneblocks01';
+import {SceneBlockEditors,editableSceneBlock} from './scene-blocks-editor.js?v=documentpolish01';
+import {isSceneBlock,isSceneContainer,newSceneBlock} from './scene-blocks-model.js?v=documentpolish01';
+import {ScriptImages} from './script-media.js?v=documentpolish01';
+import {scopeAt} from './editor-tree.js?v=documentpolish01';
+import {editTree,blockPath,blockAt,walkBlocks} from './editor-tree.js?v=documentpolish01';
+import {recolorRange,scriptColors,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js?v=documentpolish01';
+import {parseBlocks,blocksToMarkdown,inlineHTML,editableToMarkdown,renderTable,isRichToggle,TOGGLE_CHILD_TYPES,escapeHTML as esc} from './markdown.js?v=documentpolish01';
+import {BLOCK_TYPES,newBlock,splitBlocks,EditorHistory} from './editor-model.js?v=documentpolish01';
+import {clipboardBlocks,readClipboardBlocks,writeTextBlocks} from './editor-clipboard.js?v=documentpolish01';
+import {formatTextFields,preservesMarkdownBlock} from './editor-inline-format.js?v=documentpolish01';
 import {icon} from './icons.js';
-import {ColumnLayouts,EDITOR_SURFACE,editableColumnsHTML} from './editor-columns.js?v=richsceneblocks01';
-import {isColumnBlock,isColumnBlockType,newColumns} from './editor-columns-model.js?v=richsceneblocks01';
-import {isTextBlock,textRunMarkup,runField,readRunField,pointAt,runSelection,selectedTextBlocks,replaceTextBlocks,pasteTextBlocks,textUnits,intactTextRun} from './editor-text-runs.js?v=richsceneblocks01';
+import {ColumnLayouts,EDITOR_SURFACE,editableColumnsHTML} from './editor-columns.js?v=documentpolish01';
+import {isColumnBlock,isColumnBlockType,newColumns} from './editor-columns-model.js?v=documentpolish01';
+import {isTextBlock,textRunMarkup,runField,readRunField,pointAt,runSelection,selectedTextBlocks,replaceTextBlocks,pasteTextBlocks,textUnits,intactTextRun} from './editor-text-runs.js?v=documentpolish01';
 
 const writingShortcuts=new Map([['#','h1'],['##','h2'],['###','h3'],['>','disclosure']]);
 const isCell=field=>field?.dataset.cellRow!==undefined;
@@ -27,6 +28,7 @@ export class BlockEditor {
     this.surfaceEditors=options.surfaceEditors??new Map();this.options.surfaceEditors=this.surfaceEditors;this.surfaceEditors.set(this.el,this);
     this.scriptImages=options.scriptImages??new ScriptImages(options.images);this.options.scriptImages=this.scriptImages;
     this.closedToggles=options.closedToggles??new WeakSet();this.options.closedToggles=this.closedToggles;
+    if(this.rootEditor===this){this.imageViewer=new ScriptImageViewer(this.scriptImages.images);this.imageViewer.bind(this.el);}
     this.columns=new ColumnLayouts(this);this.containers=new SceneBlockEditors(this);
     this.surfaceId=++nextSurface;this.el.dataset.editorSurface=String(this.surfaceId);
     this.dragType='text/cris-block-'+this.surfaceId;
@@ -44,7 +46,7 @@ export class BlockEditor {
     }
     this.render();
   }
-  destroy(){this.containers?.destroy();this.columns?.destroy();this.surfaceEditors?.delete(this.el);if(this.rootEditor===this)this.scriptImages?.close();this.abort.abort();this.hideToolbar();document.getElementById('blockPopover')?.remove();}
+  destroy(){this.imageViewer?.destroy();this.containers?.destroy();this.columns?.destroy();this.surfaceEditors?.delete(this.el);if(this.rootEditor===this)this.scriptImages?.close();this.abort.abort();this.hideToolbar();document.getElementById('blockPopover')?.remove();}
   serialize(){return blocksToMarkdown(this.blocks);}
   changed(typing=false,scope=null){
     if(this.options.columnContext){this.options.columnContext.changed(this,typing,scope);return;}
@@ -238,6 +240,7 @@ export class BlockEditor {
       this.options.onActive?.(block.type,block.type!=='toggle'&&!isSceneContainer(block)&&block.type!=='image');
     };
     this.el.onclick=e=>{
+      const context=e.target.closest('[data-scene-menu]');if(context){this.active=+context.dataset.sceneMenu;this.activeChild=null;this.menu(context,'edit');return;}
       if(this.containers.click(e))return;
       if(e.target.closest('[data-start-column]')){this.writeInColumn();return;}
       const childMenu=e.target.closest('[data-child-menu]');
@@ -346,7 +349,7 @@ export class BlockEditor {
   focus({index=this.active,offset=null,cell=null,child=null,toggleField}={}){
     this.active=Math.max(0,Math.min(index,this.blocks.length-1));this.activeChild=child;
     this.activeCell=cell;this.activeToggleField=toggleField??null;
-    if(isSceneContainer(this.blocks[this.active])){const block=this.blocks[this.active];if(!this.isBlockOpen(block)&&block.type!=='gallery'){this.setBlockOpen(block,true);this.render();}const childEditor=this.containers?.children.get(this.active);if(childEditor){childEditor.options.columnContext.activate(childEditor);childEditor.focus({index:0,offset:offset??0});return;}}
+    if(isSceneContainer(this.blocks[this.active])){const block=this.blocks[this.active];if(!this.isBlockOpen(block)&&!['gallery','group'].includes(block.type)){this.setBlockOpen(block,true);this.render();}const childEditor=this.containers?.children.get(this.active);if(childEditor){childEditor.options.columnContext.activate(childEditor);childEditor.focus({index:0,offset:offset??0});return;}}
     if(this.blocks[this.active]?.type==='columns'&&this.columns?.focus({layout:this.active,column:0,block:0}))return;
     let field=this.ownField(`[data-block="${this.active}"]${child!==null?`[data-child="${child}"]`:cell?`[data-cell-row="${cell.row}"][data-cell-col="${cell.col}"]`:toggleField?`[data-toggle-field="${toggleField}"]`:''}`);
     if(field?.hasAttribute('data-run-field')){
@@ -783,7 +786,7 @@ export class BlockEditor {
       bar.setAttribute('aria-label','Formatar seleção');
       const choices=(channel,highlight)=>scriptColors.map(([color,label])=>{
         const name=highlight?(color==='none'?'Sem destaque':label+' suave'):label;
-        return `<button type="button" data-channel="${channel}" data-color="${color}"><span aria-hidden="true" data-cris-ink="${highlight?'none':color}" data-cris-highlight="${highlight?color:'none'}">A</span>${name}</button>`;
+        return `<button type="button" data-channel="${channel}" data-color="${color}" aria-label="${name}" title="${name}"><span aria-hidden="true" data-cris-ink="${highlight?'none':color}" data-cris-highlight="${highlight?color:'none'}">A</span>${name}</button>`;
       }).join('');
       bar.innerHTML='<button type="button" data-format="bold" title="Negrito (Ctrl+B)"><b>B</b></button><button type="button" data-format="italic" title="Itálico (Ctrl+I)"><em>I</em></button><button type="button" data-format="underline" title="Sublinhado (Ctrl+U)"><u>U</u></button><button type="button" data-format="strikeThrough" title="Tachado"><s>S</s></button><button type="button" data-format="code" title="Código">&lt;/&gt;</button><button type="button" data-link title="Link interno">'+icon('link')+'</button>'+
         `<button type="button" data-open-colors aria-expanded="false" aria-controls="scriptColors">Cor</button><div id="scriptColors" class="script-color-menu" hidden><div role="group" aria-label="Cor do texto"><strong>Cor do texto</strong>${choices('crisInk',false)}</div><div role="group" aria-label="Destaque"><strong>Destaque</strong>${choices('crisHighlight',true)}</div></div><span class="selection-status" role="status"></span>`;
@@ -869,10 +872,10 @@ export class BlockEditor {
     const canTransform=mode!=='edit'||!isRichToggle(block)&&!isSceneContainer(block)&&block?.type!=='image';
     const availableTypes=Object.entries(BLOCK_TYPES).filter(([type])=>!['toggle','richToggle'].includes(type)&&(mode==='add'||!newSceneBlock(type)||isTextBlock(block))).filter(([type])=>childMenu?TOGGLE_CHILD_TYPES.includes(type):
       this.canUseType(type)&&(type!=='richToggle'||mode==='add'||TOGGLE_CHILD_TYPES.includes(block?.type)));
-    const colors=mode==='edit'&&(block?.type==='toggle'||isSceneContainer(block)) ? `<div class="toggle-background-picker" role="group" aria-label="Fundo do Recolhível"><span>Fundo</span><div>${scriptColors.map(([color,name])=>{
+    const colors=mode==='edit'&&(block?.type==='toggle'||isSceneContainer(block)) ? `<details class="context-color-menu"><summary>Aparência</summary><div class="toggle-background-picker" role="group" aria-label="Fundo do Recolhível"><span>Fundo</span><div>${scriptColors.map(([color,name])=>{
       const label=color==='none'?'Sem fundo':name;
       return `<button type="button" data-toggle-color="${color}"${toggleBackgroundAttribute(color)} aria-label="${label}" title="${label}" aria-pressed="${color===(block.background??'none')}"></button>`;
-    }).join('')}</div></div>` : '';
+    }).join('')}</div></div></details>` : '';
     document.getElementById('blockPopover')?.remove();const menu=document.createElement('div');menu.id='blockPopover';menu.className='block-popover searchable-block-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',canTransform?'Inserir ou transformar bloco':'Menu do Recolhível');
     menu.innerHTML=(canTransform?'<label class="block-menu-search">'+icon('search')+'<input type="search" placeholder="Buscar bloco…" aria-label="Buscar tipo de bloco"></label>':'')+colors+(canTransform?'<div class="block-menu-results"></div>':'')+(childMenu?'<hr><button type="button" data-move-child="-1">↑ Mover para cima</button><button type="button" data-move-child="1">↓ Mover para baixo</button><button type="button" class="danger-text" data-remove-child>Excluir bloco interno</button>':mode==='edit'?'<hr><button type="button" data-move="-1">↑ Mover para cima</button><button type="button" data-move="1">↓ Mover para baixo</button><button type="button" data-duplicate>Duplicar bloco</button><button type="button" class="danger-text" data-remove>Excluir bloco</button>':'');document.body.append(menu);
     if(mode==='edit'&&this.options.columnContext){
@@ -894,8 +897,9 @@ export class BlockEditor {
       this.active=index;
       this.changed();
     });
-    const results=menu.querySelector('.block-menu-results'),search=menu.querySelector('input');
-    if(search){const update=()=>{results.innerHTML=availableTypes.filter(([type,label])=>(label+' '+type).toLocaleLowerCase().includes(search.value.toLocaleLowerCase())).map(([type,label])=>`<button type="button" data-type="${type}"><b>${({paragraph:'T',h1:'H₁',h2:'H₂',h3:'H₃',quote:'❞',note:'✦',toggle:'▸',richToggle:'▸',list:'•',numbered:'1.',todo:'☑',table:'▦',cue:'♫',clue:'◇',divider:'—',disclosure:'▾',character:'♙',interest:'◇',gallery:'▦',image:'▧'})[type]}</b>${label}</button>`).join('');
+    if(mode==='edit'&&isSceneBlock(block)&&block.type!=='columns'){this.containers.properties(menu,index);}
+    const results=menu.querySelector('.block-menu-results'),search=menu.querySelector('.block-menu-search input');
+    if(search){const update=()=>{results.innerHTML=availableTypes.filter(([type,label])=>(label+' '+type).toLocaleLowerCase().includes(search.value.toLocaleLowerCase())).map(([type,label])=>`<button type="button" data-type="${type}"><b>${({paragraph:'T',h1:'H₁',h2:'H₂',h3:'H₃',quote:'❞',note:'✦',toggle:'▸',richToggle:'▸',list:'•',numbered:'1.',todo:'☑',table:'▦',cue:'♫',clue:'◇',divider:'—',disclosure:'▾',character:'♙',interest:'◇',gallery:'▦',image:'▧',group:'▤'})[type]}</b>${label}</button>`).join('');
       if(mode==='add'&&(!this.options.columnContext||this.options.columnContext.allowColumns)&&'colunas'.includes(search.value.toLocaleLowerCase().trim())){
         const choice='<button type="button" data-column-layout-choice><b>▥</b>Colunas</button>';
         if(results.firstElementChild)results.firstElementChild.insertAdjacentHTML('afterend',choice);
