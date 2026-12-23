@@ -1,0 +1,8 @@
+{
+  "version": "historyrepair01",
+  "modules": [
+    "app.js",
+    "editor-history-events.js",
+    "editor.js"
+  ]
+}

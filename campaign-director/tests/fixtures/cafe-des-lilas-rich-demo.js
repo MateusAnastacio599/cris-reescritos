@@ -1,4 +1,4 @@
-import {BlockEditor} from '../../dist/editor.js?v=documentpolish01';
+import {BlockEditor} from '../../dist/editor.js?v=historyrepair01';
 import {BLOCK_TYPES} from '../../dist/editor-model.js?v=documentpolish01';
 import {blocksToMarkdown,renderReadBlocks,parseBlocks} from '../../dist/markdown.js?v=documentpolish01';
 import {storeScriptImage} from '../../dist/script-media.js?v=documentpolish01';

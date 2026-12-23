@@ -1,3 +1,4 @@
+import {bindEditorHistory} from './editor-history-events.js?v=historyrepair01';
 import {ScriptImageViewer} from './image-viewer.js?v=documentpolish01';
 import {editorViewport} from './editor-viewport.js?v=richsceneblocks01';
 import {SceneBlockEditors,editableSceneBlock} from './scene-blocks-editor.js?v=documentpolish01';
@@ -36,6 +37,7 @@ export class BlockEditor {
     this.abort=new AbortController();
     if(!options.columnContext){
       this.history=new EditorHistory(this.blocks);
+      bindEditorHistory(this,this.abort.signal);
 
       const selectionEditor=()=>this.editorAtNode(getSelection()?.anchorNode)??this;
       document.addEventListener('selectionchange',()=>{
@@ -170,11 +172,10 @@ export class BlockEditor {
       return textRunMarkup(this.blocks,i,`<div class="editor-block block-${b.type}" data-block-row="${i}">${tools}${body}</div>`);
     }).join('')+(this.options.columnContext&&!this.blocks.length?
       '<button type="button" class="column-write" data-start-column>Escreva aqui…</button>':'')+`<button type="button" class="add-block-line" data-add="${this.blocks.length-1}">${icon('plus')} Adicionar bloco <span>/</span></button>`;
-    let typedShortcut=null,verifyRun=false;
+    let typedShortcut=null;
     this.el.onbeforeinput=e=>{
       if(this.containers.beforeInput(e))return;
       if(!e.inputType?.startsWith('history'))this.rememberDOMSelection();
-      verifyRun=!e.cancelable;
       if(e.cancelable&&this.protectedSelection()){e.preventDefault();return;}
       if(e.target.matches('.editor-text-run')&&this.editRunInput(e)){e.preventDefault();return;}
       if(childIndex(e.target)!==null&&e.cancelable&&!e.isComposing){
@@ -211,7 +212,7 @@ export class BlockEditor {
       const field=run?runField(getSelection()?.focusNode):e.target.closest('[data-block]');
       if(!run&&!field)return;
       const expectedRows=run?Number(run.dataset.runEnd)-Number(run.dataset.runStart)+1:0;
-      if(run&&(!field||!run.contains(field)||run.children.length!==expectedRows||verifyRun&&!intactTextRun(run))){
+      if(run&&(!field||!run.contains(field)||run.children.length!==expectedRows||!intactTextRun(run))){
         this.render({index:this.active});return;
       }
       this.syncField(field);
@@ -594,6 +595,9 @@ export class BlockEditor {
     if(this.columnEditor){this.columnEditor.setType(type);return;}
     const prior=this.blocks[this.active];if(!prior||isSceneContainer(prior)||prior.type==='image'||prior.type==='columns'||!BLOCK_TYPES[type]||isRichToggle(prior)||!this.canUseType(type))return;
     if(prior.type===type)return;
+    // A separator has no text representation. Never hide existing content in its
+    // model only to silently discard it when Markdown is saved/reopened.
+    if(type==='divider'&&(prior.text||prior.type==='table'||prior.type==='toggle'||prior.type==='cue'||prior.type==='clue')){this.add(this.active+1,'divider');return;}
     const sceneBlock=newSceneBlock(type);
     if(sceneBlock){
       if(!isTextBlock(prior))return;
@@ -612,9 +616,12 @@ export class BlockEditor {
     else this.blocks[this.active]={...newBlock(type,this.options.triggers),text:prior.text};
     this.activeChild=null;this.changed();this.render({index:this.active,offset:0});if(type==='clue')this.options.onRequestClue?.(this.active,this);
   }
-  undo(direction){
+  undo(direction,repair=false){
     if(this.options.columnContext){this.options.columnContext.undo(direction);return;}
-    const entry=this.history.move(direction);if(!entry)return;
+    const entry=this.history.move(direction);if(!entry){
+      if(repair){const current=this.history.entries[this.history.position];this.render();if(!this.restorePath(current.bookmark?.path??current.path,current.bookmark??current.scope))this.restoreBookmark(current.bookmark,{index:current.active??this.active,child:current.child});}
+      return;
+    }
     const stayInChild=entry.child==null&&this.activeChild!==null&&isRichToggle(entry.blocks[this.active]);
     const index=stayInChild?this.active:entry.active;
     const children=entry.blocks[index]?.blocks;
@@ -625,15 +632,12 @@ export class BlockEditor {
     if(child!==null)this.openToggles.add(this.blocks[index]);
     this.options.onChange(this.serialize());
     const bookmark=entry.bookmark,scope=bookmark?.scope??entry.scope;
+    if(!this.el){this.render({index,child});return;}
     if(this.el){
       this.render();
       if(this.restorePath(bookmark?.path??entry.path,bookmark??scope))return;
+      if(scope&&this.columns.focus(scope,bookmark))return;
     }
-    if(scope){
-      this.render();
-      if(this.columns.focus(scope,bookmark))return;
-    }else if(!bookmark){this.render({index,child});return;}
-    else this.render();
     this.restoreBookmark(bookmark,{index,child});
   }
   restoreBookmark(bookmark,fallback){
@@ -662,7 +666,7 @@ export class BlockEditor {
   formatRun(range,command,value,backward=this.rangeBackward){
     if(this.protectedSelection(range)||range.collapsed)return;
     const parts=runSelection(range);
-    if(!parts||parts.start===parts.end)return;
+    if(!parts)return;
     const run=parts.first.closest('.editor-text-run');
     const fields=[...run.querySelectorAll('[data-run-field]')].filter(field=>+field.dataset.block>=parts.start&&+field.dataset.block<=parts.end);
     if(fields.length!==parts.end-parts.start+1||!this.blocks.slice(parts.start,parts.end+1).every(isTextBlock))return;
@@ -712,7 +716,7 @@ export class BlockEditor {
     const s=getSelection();if(!s.rangeCount||!this.el.contains(s.anchorNode))return;
     const range=s.getRangeAt(0),parts=runSelection(range);
     if(this.protectedSelection(range))return;
-    if(parts&&parts.start!==parts.end){this.formatRun(range,command);return;}
+    if(parts&&(!range.collapsed&&['bold','italic','underline'].includes(command)||parts.start!==parts.end)){this.formatRun(range,command);return;}
     if(command==='code'){const range=s.getRangeAt(0);if(range.collapsed||this.fieldFor(range.startContainer)!==this.fieldFor(range.endContainer))return;const code=document.createElement('code');code.textContent=range.toString();range.deleteContents();range.insertNode(code);range.selectNodeContents(code);s.removeAllRanges();s.addRange(range);}else document.execCommand(command,false);
     const field=this.fieldFor(s.anchorNode);
     if(childIndex(field)!==null||field?.hasAttribute('data-run-field'))this.syncField(field);else this.syncDOM();
@@ -876,7 +880,7 @@ export class BlockEditor {
       const label=color==='none'?'Sem fundo':name;
       return `<button type="button" data-toggle-color="${color}"${toggleBackgroundAttribute(color)} aria-label="${label}" title="${label}" aria-pressed="${color===(block.background??'none')}"></button>`;
     }).join('')}</div></div></details>` : '';
-    document.getElementById('blockPopover')?.remove();const menu=document.createElement('div');menu.id='blockPopover';menu.className='block-popover searchable-block-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',canTransform?'Inserir ou transformar bloco':'Menu do Recolhível');
+    document.getElementById('blockPopover')?.remove();const menu=document.createElement('div');menu.id='blockPopover';menu.dataset.editorHistoryOwner=String(this.rootEditor.surfaceId);menu.className='block-popover searchable-block-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label',canTransform?'Inserir ou transformar bloco':'Menu do Recolhível');
     menu.innerHTML=(canTransform?'<label class="block-menu-search">'+icon('search')+'<input type="search" placeholder="Buscar bloco…" aria-label="Buscar tipo de bloco"></label>':'')+colors+(canTransform?'<div class="block-menu-results"></div>':'')+(childMenu?'<hr><button type="button" data-move-child="-1">↑ Mover para cima</button><button type="button" data-move-child="1">↓ Mover para baixo</button><button type="button" class="danger-text" data-remove-child>Excluir bloco interno</button>':mode==='edit'?'<hr><button type="button" data-move="-1">↑ Mover para cima</button><button type="button" data-move="1">↓ Mover para baixo</button><button type="button" data-duplicate>Duplicar bloco</button><button type="button" class="danger-text" data-remove>Excluir bloco</button>':'');document.body.append(menu);
     if(mode==='edit'&&this.options.columnContext){
       menu.insertAdjacentHTML('beforeend',this.options.columnContext.destinations().map(column=>
@@ -953,3 +957,4 @@ export class BlockEditor {
     const close=event=>{if(!menu.contains(event.target)){menu.remove();document.removeEventListener('pointerdown',close);}};document.addEventListener('pointerdown',close,{signal:this.abort.signal});(search??menu.querySelector('[aria-pressed=true]')??menu.querySelector('button'))?.focus({preventScroll:true});
   }
 }
+
