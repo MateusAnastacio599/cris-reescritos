@@ -1,4 +1,4 @@
-import {validateState,getMedia} from './storage.js?v=webm01';
+import {validateState,getMedia} from './storage.js?v=richsceneblocks01';
 
 // Read-only inventory. Never writes to local storage or Supabase.
 export async function inspectLocalWorkspace(state,{readMedia=getMedia,now=()=>new Date().toISOString()}={}){

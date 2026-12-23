@@ -1,6 +1,6 @@
 import {matchingPreset,cameraPresetShape} from './cinematic-studio-presets.js?v=studioux01c';
 import {readStudioNumber,isStudioNumber} from './cinematic-studio-units.js?v=studioux02';
-import {$,esc,option} from './ui.js';
+import {$,esc,option} from './ui.js?v=richsceneblocks01';
 import {defaultCamera,validCamera} from './cinematic-direction-model.js?v=directorcinematic02';
 import {cameraPoints,cameraPoint,addCameraPoint,updateCameraPoint,reorderCameraPoint,instabilityPreset,INSTABILITY_PRESETS,CAMERA_MOVE_PRESETS,cameraMovePreset,CAMERA_EASINGS} from './cinematic-camera-model.js?v=directorcinematic02';
 const number=(label,name,value,min,max,step='any')=>`<label class="field"><span>${label}</span><input data-camera-field="${name}" type="number" required value="${value}" min="${min}" max="${max}" step="${step}"></label>`;

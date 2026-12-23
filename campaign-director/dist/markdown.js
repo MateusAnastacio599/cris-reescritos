@@ -1,6 +1,8 @@
-import {walkBlocks} from './editor-tree.js';
+import {isSceneBlock,validSceneBlock,sceneFields} from './scene-blocks-model.js?v=richsceneblocks01';
+import {readSceneBlock} from './scene-blocks-view.js?v=richsceneblocks01';
+import {walkBlocks} from './editor-tree.js?v=richsceneblocks01';
 import {protectColorMarkup,serializeColor,toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
-import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js';
+import {isColumnBlock,validColumns,readColumnsHTML} from './editor-columns-model.js?v=richsceneblocks01';
 
 const decodeURIComponentSafe=value=>{try{return decodeURIComponent(value);}catch{return value;}};
 export const escapeHTML = value => String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -49,6 +51,12 @@ export function parseBlocks(markdown) {
   const flush=()=>{if(paragraph.length){result.push({type:'paragraph',text:paragraph.join('\n')});paragraph=[];}};
   for(let i=0;i<lines.length;i++){
     const raw=lines[i],text=raw.trim();if(!text){flush();continue;}
+    const sceneMarker=raw.match(/^<!--cris:block:v1 (.*)-->$/s);
+    if(sceneMarker){
+      let block={type:'paragraph',text:raw};
+      try{const data=JSON.parse(sceneMarker[1]);if(isSceneBlock(data)&&validSceneBlock(data))block=data;}catch{}
+      flush();result.push(block);continue;
+    }
     const columnsMarker=raw.match(/^<!--cris:columns:v1 (.*)-->$/s);
     if(columnsMarker){
       let block={type:'paragraph',text:raw};
@@ -116,10 +124,14 @@ const persistedFields={
 };
 export function blocksToMarkdown(blocks){
   walkBlocks(blocks,block=>{
-    const keys=block.type==='toggle'?['title','background',...('blocks' in block?['blocks']:['text'])]:persistedFields[block.type];
+    const keys=sceneFields[block.type]??(block.type==='columns'&&block.version===2?['version','columns']:block.type==='toggle'?['title','background',...('blocks' in block?['blocks']:['text'])]:persistedFields[block.type]);
     if(!keys||Object.keys(block).some(key=>key!=='type'&&!keys.includes(key)))throw new TypeError('O documento contém dados desconhecidos que não podem ser descartados.');
   });
   return blocks.map(b=>{
+  if(isSceneBlock(b)){
+    if(!validSceneBlock(b))throw new TypeError('Conteúdo rico inválido ou incompatível. Preserve o documento original.');
+    return '<!--cris:block:v1 '+JSON.stringify(b).replace(/-/g,'\\u002d').replace(/</g,'\\u003c')+'-->';
+  }
   const prefix={h1:'# ',h2:'## ',h3:'### ',quote:'> ',list:'- '};
   if(b.type==='columns'){
     if(!validColumns(b.columns,validColumnContent))throw new TypeError('Estrutura de colunas inválida.');
@@ -143,6 +155,12 @@ export function blocksToMarkdown(blocks){
   if(!b.text)return '<!--cris:empty-->';
   return (prefix[b.type]||'')+(b.type==='paragraph'?b.text:lineEscape(b.text));
 }).join('\n\n');}
+function protectUnderlineMarkup(source,token){
+  const open=[],paired=new Set(),markers=[...source.matchAll(/<!--cris:u-->|<!--\/cris:u-->/g)];
+  for(const marker of markers){if(marker[0]==='<!--cris:u-->')open.push(marker);else if(open.length){paired.add(open.pop());paired.add(marker);}}
+  let result='',offset=0;for(const marker of markers){if(!paired.has(marker))continue;result+=source.slice(offset,marker.index)+token(marker[0]==='<!--cris:u-->'?'<u>':'</u>');offset=marker.index+marker[0].length;}
+  return result+source.slice(offset);
+}
 export function inlineHTML(text,pages=[],editing=false) {
   const tokens=[];const token=html=>{tokens.push(html);return `\u0000${tokens.length-1}\u0000`;};
   let source=String(text??'').replace(/`([^`]+)`/g,(_,code)=>token('<code>'+escapeHTML(code)+'</code>')).replace(/\[\[([^\]\n]+)\]\]/g,(_,value)=>{
@@ -150,7 +168,7 @@ export function inlineHTML(text,pages=[],editing=false) {
     const lookup=target.replace(/^page:/,''),page=pages.find(p=>p.id===lookup||p.title.toLocaleLowerCase()===lookup.toLocaleLowerCase());
     return token(editing?`<span class="wiki-token" contenteditable="false" data-markdown="${escapeHTML(_)}">↗ ${escapeHTML(label||page?.title||lookup)}</span>`:`<button class="wiki-link ${page?'':'unresolved'}" data-page-link="${escapeHTML(page?.id||'')}" data-link-title="${escapeHTML(lookup)}">↗ ${escapeHTML(label||page?.title||lookup)}</button>`);
   });
-  source=escapeHTML(protectColorMarkup(source,token)).replace(/\*\*\*([\s\S]+?)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\n/g,'<br>');
+  source=escapeHTML(protectColorMarkup(protectUnderlineMarkup(source,token),token)).replace(/\*\*\*([\s\S]+?)\*\*\*/g,'<strong><em>$1</em></strong>').replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/~~(.+?)~~/g,'<s>$1</s>').replace(/\n/g,'<br>');
   return source.replace(/\u0000(\d+)\u0000/g,(_,index)=>tokens[Number(index)]||'');
 }
 export function renderToggleChildren(children,pages=[]){
@@ -168,6 +186,7 @@ export function editableToMarkdown(element,{trim=true}={}) {
     if(['STRONG','B'].includes(node.tagName))return text?`**${text}**`:'';
     if(['EM','I'].includes(node.tagName))return text?`*${text}*`:'';
     if(['S','STRIKE','DEL'].includes(node.tagName))return text?`~~${text}~~`:'';
+    if(node.tagName==='U')return text?'<!--cris:u-->'+text+'<!--/cris:u-->':'';
     if(node.tagName==='CODE')return text?'`'+text+'`':'';
     if(node.tagName==='BR')return '\n';
     if(['DIV','P'].includes(node.tagName))return '\n'+text;
@@ -179,12 +198,12 @@ export function renderTable(block,pages=[],editing=false,index=0){
   const row=(cells,r,header=false)=>'<tr>'+cells.map((cell,c)=>{const tag=header?'th':'td';return `<${tag} style="text-align:${['left','right','center'].includes(block.align?.[c])?block.align[c]:'left'}">${editing?`<div class="table-cell" data-block="${index}" data-cell-row="${r}" data-cell-col="${c}" contenteditable="true" role="textbox" aria-label="${header?'Cabeçalho':'Linha '+r}, coluna ${c+1}">${inlineHTML(cell,pages,true)}</div>`:inlineHTML(cell,pages)}</${tag}>`;}).join('')+'</tr>';
   return '<div class="document-table-scroll"><table class="document-table"><thead>'+row(block.headers,0,true)+'</thead><tbody>'+block.rows.map((cells,i)=>row(cells,i+1)).join('')+'</tbody></table></div>';
 }
-export function renderReadBlocks(blocks,pages=[]) {
+export function renderReadBlocks(blocks,pages=[],scope=[]) {
   let html='',listType=null;
   blocks.forEach((b,i)=>{
     const list=['list','numbered'].includes(b.type)?b.type:null;if(listType&&listType!==list){html+=listType==='numbered'?'</ol>':'</ul>';listType=null;}
     if(b.type==='columns'){
-      html+=readColumnsHTML(b.columns,children=>renderReadBlocks(children,pages));return;
+      html+=readColumnsHTML(b.columns,(children,column)=>renderReadBlocks(children,pages,[...scope,i,'columns',column,'blocks']));return;
     }
     if(b.type==='toggle'){
       const content=isRichToggle(b)?renderToggleChildren(b.blocks,pages):String(b.text??'').split(/\n{2,}/).map(part=>'<p>'+escapeHTML(part)+'</p>').join('');
@@ -192,12 +211,13 @@ export function renderReadBlocks(blocks,pages=[]) {
     }
     const text=inlineHTML(b.text,pages);
     if(list){if(!listType){html+=list==='numbered'?`<ol class="document-list" start="${b.number||1}">`:'<ul class="document-list">';listType=list;}html+=`<li>${text}</li>`;return;}
+    if(isSceneBlock(b)){html+=readSceneBlock(b,{path:[...scope,i],render:(children,path)=>renderReadBlocks(children,pages,path),inline:text=>inlineHTML(text,pages),esc:escapeHTML});return;}
     if(b.type==='table'){html+=renderTable(b,pages);return;}
     if(b.type==='clue'){html+=`<div class="inline-board-clue"><div><span aria-hidden="true">◇</span><span><small>PISTA DO QUADRO</small>${text||'Escolher pista'}</span></div><button type="button" class="btn" data-inline-clue="${escapeHTML(b.itemId)}" data-board-campaign="${escapeHTML(b.campaignId)}" data-board-action="${b.action==='hide'?'hide':'reveal'}">${b.action==='hide'?'Ocultar':'Revelar pista'}</button></div>`;return;}
     if(b.type==='cue'){html+=`<div class="inline-cue"><div><span class="cue-glyph">♫</span><span>${text}</span></div><button class="btn cue-fire" data-inline-cue="${escapeHTML(b.triggerId)}" aria-label="Disparar ${escapeHTML(b.text)}">▶ <span>Disparar</span></button></div>`;return;}
-    if(b.type==='note'){html+=`<aside class="master-note"><span class="note-label">✦ NOTA DO MESTRE</span><p>${text}</p></aside>`;return;}
+    if(b.type==='note'){html+=`<aside class="master-note"><span class="note-label">✦ OFF CAM · SÓ PARA O MESTRE</span><p>${text}</p></aside>`;return;}
     if(b.type==='divider'){html+='<hr>';return;}
-    if(b.type==='todo'){html+=`<label class="read-todo"><input type="checkbox" data-todo="${i}" ${b.checked?'checked':''}> <span>${text}</span></label>`;return;}
+    if(b.type==='todo'){html+=`<label class="read-todo"><input type="checkbox" data-todo="${i}" data-todo-path="${escapeHTML(JSON.stringify([...scope,i]))}" ${b.checked?'checked':''}> <span>${text}</span></label>`;return;}
     const tag={paragraph:'p',quote:'blockquote',h1:'h1',h2:'h2',h3:'h3'}[b.type]||'p';html+=`<${tag}>${text||'<br>'}</${tag}>`;
   });if(listType)html+=listType==='numbered'?'</ol>':'</ul>';return html;
 }

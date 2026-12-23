@@ -5,6 +5,10 @@ on:
     branches: ["feature/deploy-hygiene-01-pages-artifact"]
   pull_request:
     paths:
+      - "campaign-director/dist/**"
+      - "campaign-director/tests/rich-scene-*.test.js"
+      - "campaign-director/tests/fixtures/cafe-des-lilas-rich*"
+      - "campaign-director/tests/fixtures/rich-scene-release.json"
       - ".github/workflows/pages.yml"
       - ".github/workflows/pages-smoke.yml"
       - "campaign-director/scripts/build-pages-artifact.mjs"

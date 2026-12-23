@@ -1,4 +1,4 @@
-import {editTree} from './editor-tree.js';
+import {editTree} from './editor-tree.js?v=richsceneblocks01';
 import {toggleBackground,toggleBackgroundAttribute} from './editor-colors.js';
 
 export const MIN_COLUMN_WIDTH = 20;
@@ -74,6 +74,6 @@ export function columnTracks(widths, editable=false) {
 
 export function readColumnsHTML(columns,renderBlocks) {
   return `<section class="script-columns" aria-label="Colunas do roteiro"><div class="script-column-grid" data-count="${columns.length}" style="--script-column-tracks:${columnTracks(columns.map(column=>column.width))}">${columns.map((column,i)=>
-    `<section class="script-column" aria-label="Coluna ${i+1}"${toggleBackgroundAttribute(column.background)}>${renderBlocks(column.blocks)}</section>`
+    `<section class="script-column" aria-label="Coluna ${i+1}"${toggleBackgroundAttribute(column.background)}>${renderBlocks(column.blocks,i)}</section>`
   ).join('')}</div></section>`;
 }

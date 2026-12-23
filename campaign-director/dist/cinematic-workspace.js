@@ -1,4 +1,4 @@
-import {watchSearchSelects} from './search-select.js';
+import {watchSearchSelects} from './search-select.js?v=richsceneblocks01';
 // A Director surface, not a dialog or another editor. Keep the underlying
 // Director mounted (including its audio) and restore its focus on return.
 export function createStudioWorkspace(document=globalThis.document){

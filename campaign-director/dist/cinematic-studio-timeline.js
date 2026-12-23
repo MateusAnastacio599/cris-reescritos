@@ -1,6 +1,6 @@
 import {sceneSpan,windowRange,validWindow} from './cinematic-timing.js?v=directorcinematic02';
-import {temporalTracks} from './cinematic-studio-ui.js?v=studioux02';
-import {esc} from './ui.js';
+import {temporalTracks} from './cinematic-studio-ui.js?v=richsceneblocks01';
+import {esc} from './ui.js?v=richsceneblocks01';
 export function trackWindow(track,item){
  const span=sceneSpan(item),t=track.target;
  if(t.window)return {...t.window,...windowRange(t.window,span)};

@@ -1,6 +1,8 @@
-import {blockPath,editTree} from './editor-tree.js';
-export const BLOCK_TYPES={paragraph:'Texto',h1:'Título 1',h2:'Título 2',h3:'Título 3',list:'Lista com marcadores',numbered:'Lista numerada',todo:'Lista de tarefas',table:'Tabela',quote:'Citação',note:'Nota do mestre',toggle:'Recolhível',clue:'Pista do quadro',cue:'Cue de áudio / Cinematic',divider:'Divisória',richToggle:'Recolhível rico'};
+import {newSceneBlock} from './scene-blocks-model.js?v=richsceneblocks01';
+import {blockPath,editTree} from './editor-tree.js?v=richsceneblocks01';
+export const BLOCK_TYPES={paragraph:'Texto',h1:'Título 1',h2:'Título 2',h3:'Título 3',list:'Lista com marcadores',numbered:'Lista numerada',todo:'Lista de tarefas',table:'Tabela',quote:'Citação',note:'OFF CAM',toggle:'Recolhível',clue:'Pista do quadro',cue:'Cue de áudio / Cinematic',divider:'Divisória',richToggle:'Recolhível rico (legado)',disclosure:'Recolhível completo',character:'Card de personagem',interest:'Ponto de interesse',gallery:'Galeria',image:'Imagem'};
 export function newBlock(type='paragraph',triggers=[]){
+  const sceneBlock=newSceneBlock(type);if(sceneBlock)return sceneBlock;
   if(type==='richToggle')return {type:'toggle',title:'',blocks:[newBlock()]};
   if(type==='toggle')return {type,title:'',text:''};
   if(type==='table')return {type,text:'',headers:['Perícia','DT','Informação'],rows:[['','',''],['','','']],align:['left','left','left']};
@@ -16,14 +18,14 @@ export class EditorHistory {
   record(blocks,active,typing=false,at=Date.now(),child=null,scope=null){
     if(JSON.stringify(this.entries[this.position].blocks)===JSON.stringify(blocks))return;
     const path=blockPath(active,child,scope);
-    const address=JSON.stringify([path,scope?.cell??null,scope?.toggleField??null]);
+    const address=JSON.stringify([path,scope?.cell??null,scope?.toggleField??null,scope?.metaField??null]);
     const coalesce=typing&&this.lastInput&&at-this.lastInput<600&&active===this.lastBlock&&child===this.lastChild&&address===this.lastAddress&&this.position===this.entries.length-1;
     const entry={blocks:structuredClone(blocks),active,child,path,...(scope?{scope:structuredClone(scope)}:{})};this.entries=this.entries.slice(0,this.position+1);
     if(coalesce)this.entries[this.position]=entry;else{this.entries.push(entry);this.position++;}
     if(this.entries.length>150){this.entries.shift();this.position--;}
     this.lastInput=typing?at:0;this.lastBlock=active;this.lastChild=child;this.lastAddress=address;
   }
-  presentation(paths){this.entries[this.position].openPaths=structuredClone(paths);}
+  presentation(paths,closed=[]){this.entries[this.position].openPaths=structuredClone(paths);this.entries[this.position].closedPaths=structuredClone(closed);}
   remember(bookmark){this.entries[this.position].bookmark=structuredClone(bookmark);}
   move(offset){const next=this.position+offset;if(next<0||next>=this.entries.length)return null;this.position=next;this.lastInput=0;return structuredClone(this.entries[next]);}
 }
