@@ -66,6 +66,26 @@ node tools/op2-grimorio/generate-private-power-import.mjs /privado/poderes.json 
 
 Reversão segura: pausar solicitações pelo controle do mestre; preservar projeções, histórico, bônus já aprovados e autorizações existentes. Não apagar releases/autoridade, reduzir máximos em massa, desligar RLS ou remover guards. Cliente anterior pode não editar aquisições novas; manter a interface compatível disponível ou pausar edição até correção. Restauração de uma ficha só deve ocorrer após comparar revisão e backup e conciliar alterações posteriores; não restaurar um dump global sobre personagens ativos.
 
+## Evidências obtidas em 24/12/2026
+
+Código homologado: `21c31164dd3999446210706ce689b392e92bdbd4`.
+
+| Verificação | Resultado | Evidência |
+| --- | --- | --- |
+| Ficha | 229 testes aprovados | [Actions ficha](https://github.com/MateusAnastacio599/cris-reescritos/actions/runs/51583098910) |
+| SQL/catálogo e regressões do Director | 54 testes SQL/catálogo e suíte completa aprovados | [Actions catálogo](https://github.com/MateusAnastacio599/cris-reescritos/actions/runs/51583098878) |
+| Pacote de distribuição | Aprovado, sem deploy | [Actions pacote](https://github.com/MateusAnastacio599/cris-reescritos/actions/runs/51583098862) |
+| Cópia privada real em PGlite | 110 rituais, 330 variantes, 27 poderes; projeções, efeitos, busca/filtros/paginação e aprendizagem aprovados | Scripts privados reproduzíveis acima; conteúdo não publicado |
+| Auth/PostgREST e Chromium reais | PASS com 2 rituais/6 variantes/27 poderes sintéticos | [Homologação descartável](https://github.com/MateusAnastacio599/cris-reescritos/actions/runs/51583368982) |
+
+A stack oficial iniciou; 15 verificações de backend/permissões e o fluxo de navegador concluíram. O Chromium abriu a ficha existente, solicitou e aprovou Aprender Ritual, consultou o Grimório por nome, verificou conteúdo completo, abriu poderes no viewport mobile e recarregou a ficha. A aprovação avança exatamente uma revisão; reabrir preserva a revisão e o payload completo. As comparações usam a revisão efetivamente persistida, sem presumir um número fixo nem confundir o bigint textual do PostgreSQL com um número JavaScript.
+
+Capturas reais sintéticas desktop (1440 px) e mobile (390 px) foram inspecionadas: sem transbordamento horizontal, botões e campos acessíveis e metadados separados nos cards. [Artefato de capturas](https://github.com/MateusAnastacio599/cris-reescritos/actions/runs/51583368982/artifacts/17767282131), retenção de 3 dias no Actions; cópias também entregues privadamente ao solicitante. São capturas integrais: barras fixas podem aparecer no ponto de rolagem usado pelo navegador. Mobile foi emulado no Chromium, não homologado em aparelho físico. Não houve teste visual do site de produção com estas mudanças.
+
+As execuções anteriores expuseram problemas no teste de navegador: espera por conteúdo ainda recolhido, corrida na atualização da busca e suposição de revisão fixa. Foram corrigidos e o fluxo completo voltou a executar com sucesso; não são apresentados como homologações aprovadas. A revisão visual também corrigiu mensagem vazia contraditória e espaçamento entre nome/metadados dos poderes.
+
+**Lacuna restante:** os 110 rituais privados completos ainda não foram exercitados por Auth/PostgREST real. A cópia autorizada foi usada somente no PGlite local, sem publicá-la em repositório/artefatos. Para concluir essa verificação, executar o mesmo kit em stack isolada vazia autorizada com `GRIMOIRE_SOURCE` e `PRIVATE_POWER_SOURCE`, ou disponibilizar essas cópias ao runner por canal privado autorizado. Não utilizar produção nem segredos de produção. B3/B3-H permanecem independentes.
+
 ## Parecer
 
 Pronto para revisão do código após os checks. Ativação em produção permanece **NO-GO** até evidência dos 110 rituais reais com Auth/PostgREST e aprovação da instalação específica. Resultados obtidos e limitações devem ser atualizados no PR, distinguindo PGlite com conteúdo real, stack real com fixtures e capturas de navegador.
