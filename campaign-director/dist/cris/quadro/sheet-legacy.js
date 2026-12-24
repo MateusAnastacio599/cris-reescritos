@@ -1,5 +1,5 @@
 import {prepareCharacter,experience,attachExperience,chooseRules,configureRules,RULESETS,PROFILES,VOCATIONS,ATTRS,DICE,knownSkills,budgets,tier,resourceTotals,setInitialResources,seedAbilities,validateCharacter,advanceCharacter} from './sheet-rules.js?v=512';
-import {SheetDraftJournal,makeSheetId} from './sheet-store.js?v=512';
+import {SheetDraftJournal,makeSheetId} from './sheet-store.js?v=515';
 import {STARTER_ITEMS,ITEM_TYPES} from '../sheet-model.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,text,extra='')=>`<button type="button" data-action="${action}" ${extra}>${text}</button>`;

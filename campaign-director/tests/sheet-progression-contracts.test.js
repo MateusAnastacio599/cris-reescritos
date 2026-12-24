@@ -486,6 +486,8 @@ test("the three existing sheet distribution surfaces contain identical contracts
     "sheet-build.js",
     "sheet-vulcan.js",
     "sheet-paranormal.js",
+    "sheet-paranormal-catalog.js",
+    "sheet-paranormal-catalog-ui.js",
     "sheet-store.js",
     "sheet-unified.js",
     "sheet-vulcan-ui.js",

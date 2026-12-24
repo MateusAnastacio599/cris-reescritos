@@ -45,6 +45,12 @@ jobs:
           npm ci --prefix tools/op2-grimoire-activation --ignore-scripts
           npm install --prefix "$RUNNER_TEMP/grimoire-cli" --save-exact supabase@3.7.0
           echo "$RUNNER_TEMP/grimoire-cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install pinned Chromium tooling for real isolated UI checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/grimoire-browser" --save-exact playwright@1.66.1
+          "$RUNNER_TEMP/grimoire-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "QA_BROWSER_MODULE_PATH=$RUNNER_TEMP/grimoire-browser/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "QA_VISUAL_DIR=$RUNNER_TEMP/grimoire-visual" >> "$GITHUB_ENV"
       - name: Initialize fresh disposable Docker stack
         run: |
           mkdir -p "$RUNNER_TEMP/grimoire-stack"
@@ -69,6 +75,14 @@ jobs:
           else
             echo 'Stack/suite not completed. No Auth/PostgREST success claimed. Private 110 content: PENDING.' >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Synthetic-only browser screenshots (no credentials or private definitions)
+        if: success()
+        uses: actions/upload-artifact@v5
+        with:
+          name: grimoire-isolated-synthetic-ui
+          path: ${{ runner.temp }}/grimoire-visual/*.png
+          if-no-files-found: error
+          retention-days: 3
       - name: Destroy disposable stack and credentials
         if: always()
         run: |
@@ -79,3 +93,4 @@ jobs:
             supabase stack destroy --stack grimoire-activation-01 --yes > "$RUNNER_TEMP/grimoire-cleanup.log" 2>&1
           fi
           rm -f "$RUNNER_TEMP/grimoire-status.json" "$RUNNER_TEMP/grimoire-start.log" "$RUNNER_TEMP/grimoire-cleanup.log"
+
