@@ -1,8 +1,8 @@
 import {transientMenu} from './quadro/menu-controller.js?v=513';
-import {mountSheetExperience} from './quadro/sheet-experience.js?v=514';
+import {mountSheetExperience} from './quadro/sheet-experience.js?v=515';
 import {playCrisMedia, readOutput, saveOutput, setMediaOutput} from './media-output.js?v=337';
-import {mountCaseBoards} from './case-boards.js?v=501';
-import {CRISBridge} from './integration-bridge.js?v=512';
+import {mountCaseBoards} from './case-boards.js?v=515';
+import {CRISBridge} from './integration-bridge.js?v=515';
 window.CRISBridge=CRISBridge;
 const STORAGE_KEY = 'cris_agente';
 

@@ -29,7 +29,7 @@ test('Playable02: journey shows current values, future milestones, saved sacrifi
  await step(u,1);assert.equal(u.root.querySelector('[data-milestone="power-20"]').dataset.state,'chosen');assert.equal(u.root.querySelector('[data-milestone="power-40"]').dataset.state,'available');assert.equal(u.root.querySelector('[data-milestone="power-60"]').dataset.state,'locked');assert.equal(u.root.querySelector('[data-milestone="affinity-50"]').dataset.state,'chosen');
  assert.equal(u.dom.window.document.activeElement.dataset.paranormalStep,'1');
  await step(u,2);assert.match(u.root.querySelector('.sp-owned-list').textContent,/Ritual Favorito/);assert.match(u.root.querySelector('.sp-owned-list').textContent,/−3 PD máximos/);assert.match(u.root.querySelector('.sp-legacy-ritual').textContent,/PA 16/);
- assert.ok(u.root.querySelector('[data-power=ritual-favorito] button').disabled);assert.equal(u.root.querySelector('[data-form=paranormal-transcend]'),null);assert.deepEqual(u.api.payload,before);
+ assert.equal(u.root.querySelector('[data-power=ritual-favorito]'),null);assert.equal(u.root.querySelector('[data-form=paranormal-transcend]'),null);assert.deepEqual(u.api.payload,before);
 });
 test('Playable02: journey restores its destination and step on reopening; back to sheet is predictable',async t=>{
  const u=await setup(t,{initialUI:{tab:'paranormal',paranormalStep:2}});assert.equal(u.root.dataset.mode,'paranormal');assert.equal(u.root.querySelector('[data-paranormal-step]').dataset.paranormalStep,'2');

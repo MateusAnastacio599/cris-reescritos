@@ -1,0 +1,14 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CRIS · Homologação isolada da ficha</title><style>body{margin:0;background:#111119;color:#eee;max-width:1100px;margin-inline:auto;font-family:system-ui}main{min-height:100vh}#qa-error{white-space:pre-wrap}</style><main></main><p id="qa-error" role="alert"></p><script type="module">
+// Test-only entrypoint; no production configuration, real campaign, or persisted credentials.
+import {createClient} from '/campaign-director/dist/vendor/supabase.js';
+import {mountVulcanSheet} from '/quadro/sheet-vulcan-ui.js?v=515';
+import {SheetRepository} from '/quadro/sheet-store.js?v=515';
+try{
+ const q=window.__qa;if(!q||!['127.0.0.1','localhost'].includes(new URL(q.url).hostname)||!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Somente o executor isolado pode abrir esta demonstração.');
+ const client=createClient(q.url,q.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}),login=await client.auth.setSession({access_token:q.token,refresh_token:q.refreshToken});if(login.error)throw login.error;
+ const identity={userId:q.userId,name:'Mestre de homologação',isMaster:true},repository=new SheetRepository({client:async()=>client,context:()=>({userId:q.userId,campaignId:q.campaignId})});
+ const rpc=async(name,args)=>{const r=await client.rpc(name,{...args,p_campaign_id:q.campaignId});if(r.error)throw r.error;return r.data;};
+ const bridge={identity,campaignId:q.campaignId,loadSheetRecord:()=>repository.load(),saveSheetRecord:(payload,record)=>repository.save(payload,record),grimoireRead:args=>rpc('op2_grimoire_read',args),grimoireAuthorize:({id,audience,allow,catalogVersion})=>rpc('op2_grimoire_authorize',{p_ritual_id:id,p_audience:audience,p_allow:allow,p_catalog_version:catalogVersion}),paranormalRead:()=>rpc('op2_paranormal_read',{}),paranormalEnable:enabled=>rpc('op2_paranormal_enable',{p_enabled:enabled}),paranormalRequest:({expectedRevision,powerId,opportunity,choices,catalogVersion})=>rpc('op2_paranormal_request',{p_expected_revision:expectedRevision,p_power_id:powerId,p_opportunity:opportunity,p_choices:choices,p_catalog_version:catalogVersion}),paranormalDecide:(id,allow)=>rpc('op2_paranormal_decide',{p_request_id:id,p_allow:allow}),vocationRoleHint:async()=>true};
+ window.qaSheet=await mountVulcanSheet(document.querySelector('main'),{bridge,identity});
+}catch(error){document.querySelector('#qa-error').dataset.code=/^[A-Za-z0-9_]{1,60}$/.test(error.code||error.name||'')?(error.code||error.name):'QA_INIT_FAILED';document.querySelector('#qa-error').textContent='Não foi possível iniciar a ficha no ambiente isolado.';}
+</script></html>

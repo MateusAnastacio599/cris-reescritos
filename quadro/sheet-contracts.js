@@ -1,3 +1,4 @@
+import {catalogState} from './sheet-paranormal-catalog.js?v=515';
 import {SPECIALIZED_VOCATIONS,validateAssociation,vocationState} from './sheet-vocations.js?v=512';
 // Additive contracts for the existing JSONB sheet. This module grants no powers,
 // learns no rituals and executes no specialised vocation mechanics.
@@ -163,6 +164,7 @@ export function resolveDomain(sheet, domain) {
 }
 export function compatibility(sheet) {
   try {
+    catalogState(sheet || {});
     const meta = sheet?.sheetExperience;
     if (meta != null && (typeof meta !== "object" || Array.isArray(meta)))
       throw new SheetIncompatibility("ficha");
@@ -411,3 +413,4 @@ export function validateVocationContract(v) {
   }
   return v;
 }
+

@@ -1,5 +1,5 @@
 // Explicit bookkeeping actions. No rolls, hidden damage or inferred recovery.
-import {makeSheetId} from './sheet-store.js?v=512';
+import {makeSheetId} from './sheet-store.js?v=515';
 export function itemUses(item){
  const explicit=item.usesMax;
  const match=String(item.details||'').match(/(\d+)\s+(?:usos?|ataques?)/i);

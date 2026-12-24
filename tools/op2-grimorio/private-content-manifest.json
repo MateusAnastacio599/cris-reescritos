@@ -1,0 +1,15 @@
+{
+  "rituals": {
+    "version": "0.4.0-preliminar",
+    "count": 110,
+    "variants": 330,
+    "sourceSha256": "d7ab651c2f645c4b12a5d5247ab25b048278c1acf587115e5b0e59c76e0150fb",
+    "canonicalSha256": "4bd83d01d8dbeb751a1297e06e46e0f8041ef1090955360c21e251c55657c1b9"
+  },
+  "powers": {
+    "version": "0.4.0-playtest",
+    "count": 27,
+    "sourceSha256": "efdb6f41c8d4c260b61b7f8a3d47e7901558277e0554462829c1ed6cf176370d",
+    "canonicalSha256": "79ff8e412e9e56252fa197c87673f3b92dcbd0e614750975fe93f55e6f1a884e"
+  }
+}
