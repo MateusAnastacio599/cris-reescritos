@@ -57,6 +57,6 @@ try{
  await check('catalogue and sheets unchanged; no active grants remain',async()=>{assert.equal(await snapshot(),before);assert.equal(Number((await db.query('select count(*) n from cris_private.op2_grimoire_read_grants')).rows[0].n),0);});
  const paranormalEvidence=await homologateParanormal({db,http,rpc,file,check,gm,player,outsider,C,target,authorize});
  let browserEvidence={realBrowser:false,realBrowserAuthRest:false};if(env.QA_BROWSER_MODULE_PATH)await check('real Chromium sheet: authenticated catalogue, request/approval, desktop/mobile and reload',async()=>{browserEvidence=await browserHomologate({db,gm,C,target,base,privateContent:!synthetic||!!env.PRIVATE_POWER_SOURCE});});
- console.log(JSON.stringify({...paranormalEvidence,...browserEvidence,status:'BACKEND-PASS-UI-PENDING',realAuth:true,realPostgREST:true,dataMode:synthetic?'synthetic':'private-audited',content110:synthetic?'PENDING':'PASS',rituals:expected,variants:expected*3,assertions,visualValidation:browserEvidence.realBrowser,productionTouched:false},null,2));
+ console.log(JSON.stringify({...paranormalEvidence,...browserEvidence,status:browserEvidence.realBrowser?(synthetic?'BACKEND-UI-PASS-PRIVATE-CONTENT-PENDING':'BACKEND-CONTENT-UI-PASS'):'BACKEND-PASS-UI-PENDING',realAuth:true,realPostgREST:true,dataMode:synthetic?'synthetic':'private-audited',content110:synthetic?'PENDING':'PASS',rituals:expected,variants:expected*3,assertions,visualValidation:browserEvidence.realBrowser,productionTouched:false},null,2));
 }finally{await db.end();}
 
