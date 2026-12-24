@@ -21,7 +21,7 @@ if(source.startsWith('-- PRIVATE GENERATED DATA:')){
 }else{document=JSON.parse(source);sha=createHash('sha256').update(source).digest('hex');}
 const expected=synthetic?2:110;validateCatalog(document,expected);if(!synthetic){const manifest=JSON.parse(await file('tools/op2-grimorio/private-content-manifest.json'));assert.equal(canonicalHash(document),manifest.rituals.canonicalSha256,'Private content differs from audited release');sha=manifest.rituals.sourceSha256;}
 const db=new pg.Client({connectionString:dbURL.href});await db.connect();
-const assertions=[];const check=(name,fn)=>Promise.resolve().then(fn).then(()=>assertions.push(name)).catch(error=>{console.error(JSON.stringify({failedCheck:name,errorType:error.name,code:/^[A-Z0-9_]{2,30}$/.test(error.code||'')?error.code:null}));throw error;});
+const assertions=[];const check=(name,fn)=>Promise.resolve().then(fn).then(()=>assertions.push(name)).catch(error=>{console.error(JSON.stringify({failedCheck:name,checksPassed:assertions.length,errorType:error.name,code:/^[A-Z0-9_]{2,30}$/.test(error.code||'')?error.code:null}));throw error;});
 async function http(path,{key=env.QA_ANON_KEY,token=key,body,method='POST',headers={}}={}){const response=await fetch(new URL(path,base),{method,redirect:'error',signal:AbortSignal.timeout(20000),headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json',...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})});const text=await response.text();let data;try{data=JSON.parse(text);}catch{data=text;}return {ok:response.ok,status:response.status,data};}
 const rpc=async(token,name,args)=>{const r=await http('/rest/v1/rpc/'+name,{token,body:args});assert(r.ok,`RPC ${name} failed (${r.status})`);return r.data;};
 try{

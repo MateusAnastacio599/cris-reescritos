@@ -73,6 +73,7 @@ revoke all on function cris_private.op2_power_bonus(jsonb) from public,anon,auth
 create function cris_private.op2_paranormal_plan(s jsonb,d jsonb,n int,ch jsonb,c uuid,u uuid) returns jsonb language plpgsql security definer set search_path='' as $$
 declare a jsonb:=coalesce(s#>'{sheetExperience,paranormalCatalog}','{"schema":1,"acquisitions":[],"rituals":[]}');p jsonb:=s#>'{sheetExperience,paranormal}';cost int;v jsonb;r cris_private.op2_rituals%rowtype;rit jsonb;oldbonus jsonb;newbonus jsonb;entry jsonb;result jsonb:=s;el text;prior int;k text;
 begin
+ if auth.uid() is null or not cris_private.can_access_campaign(c,false) then raise exception 'PARANORMAL_ACCESS_DENIED';end if;
  if p->>'schema' is distinct from '1' or p#>>'{rules,id}' is distinct from 'reescritos-op2-paranormal' or p#>>'{rules,version}' is distinct from '1' then raise exception 'ADOPT_PARANORMAL_FIRST';end if;
  cost:=case n when 20 then 3 when 40 then 4 when 60 then 5 when 80 then 6 end;
  if cost is null or greatest((s->>'nex')::int,(p->>'highestNex')::int)<n or exists(select 1 from jsonb_array_elements((a->'acquisitions')||coalesce(p->'powers','[]')) x where (x->>'opportunityNex')::int=n) then raise exception 'OPPORTUNITY_UNAVAILABLE';end if;

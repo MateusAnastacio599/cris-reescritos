@@ -76,12 +76,12 @@ jobs:
             echo 'Stack/suite not completed. No Auth/PostgREST success claimed. Private 110 content: PENDING.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Synthetic-only browser screenshots (no credentials or private definitions)
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v5
         with:
           name: grimoire-isolated-synthetic-ui
           path: ${{ runner.temp }}/grimoire-visual/*.png
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 3
       - name: Destroy disposable stack and credentials
         if: always()
