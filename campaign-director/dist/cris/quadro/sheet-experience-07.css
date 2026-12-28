@@ -74,3 +74,62 @@
   .su-sheet .vs-form .gc-actions{position:sticky;bottom:0;z-index:2;padding:10px 0;background:#12131bf5;border-top:1px solid #ffffff1a}
   .su-sheet .gc-card,.su-sheet .gc-option select{scroll-margin-block:20px 145px}
 }
+
+/* Gamma dossier. The active profile supplies the ink across all three steps. */
+.su-sheet .vs-form[data-form="gamma-start"]{
+  --gc-tone:#d8b780;
+  --gc-pigment:color-mix(in srgb,var(--gc-tone) 60%,#180e0a);
+  --vs-accent:var(--gc-tone);
+  color:#f6efe3;
+  background:linear-gradient(130deg,#ffffff04,transparent 70%),#0b0b0e;
+  border:1px solid var(--gc-pigment);
+  border-radius:2px;
+  box-shadow:inset 0 0 0 5px #09090b,inset 0 0 0 6px var(--gc-pigment);
+  padding:clamp(18px,4vw,36px);
+  box-sizing:border-box;
+}
+.su-sheet [data-form="gamma-start"] .su-view-heading h2{color:var(--gc-tone);text-transform:uppercase;letter-spacing:.03em}
+.su-sheet [data-form="gamma-start"] .su-kicker{color:#f2e8d6}
+.su-sheet [data-form="gamma-start"] progress{appearance:none;border:0;background:#302d2a;accent-color:var(--gc-tone);height:7px}
+.su-sheet [data-form="gamma-start"] progress::-webkit-progress-bar{background:#302d2a}
+.su-sheet [data-form="gamma-start"] progress::-webkit-progress-value{background:var(--gc-tone)}
+.su-sheet [data-form="gamma-start"] progress::-moz-progress-bar{background:var(--gc-tone)}
+.su-sheet [data-form="gamma-start"] .gc-actions button[type=submit]{background:var(--gc-tone);color:#0a0908}
+.su-sheet .vs-form .gc-option label.gc-card>.gc-face{
+  border-radius:2px;border-color:#ffffff26;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--ink) 9%,#0b0b0e),#0b0b0e 75%);
+  border-top:2px solid color-mix(in srgb,var(--ink) 55%,#141212);
+}
+.su-sheet .vs-form .gc-option label.gc-card:hover>.gc-face,
+.su-sheet .vs-form .gc-option label.gc-card input:checked+.gc-face{border-color:var(--ink)}
+.su-sheet .gc-option .gc-copy strong,.su-sheet .gc-dialog h4{
+  display:inline-block;background:color-mix(in srgb,var(--ink,var(--gc-tone)) 55%,#140906);
+  padding:.38em .75em;color:#fffaf2;line-height:1.2;
+  clip-path:polygon(0 5%,97% 0,100% 6%,97% 68%,99% 96%,2% 100%,3% 76%);
+  font-family:Georgia,serif;text-transform:uppercase;font-size:1rem;letter-spacing:.025em;
+}
+.su-sheet .gc-option .gc-story{color:#ece6db}
+.su-sheet .gc-option .gc-stat::after{content:'Ver detalhes  ↗';display:block;margin-top:8px;font:500 .78rem system-ui;color:#ede3d4}
+.su-sheet .gc-option input:checked+.gc-face .gc-stat::after{content:'✓ Escolhido · Ver detalhes'}
+.su-sheet .vs-form dialog.gc-dialog:not([open]){display:none}
+.su-sheet .vs-form dialog.gc-dialog[open]{
+  display:block;position:fixed;inset:0;margin:auto;box-sizing:border-box;
+  width:min(540px,94vw);max-width:94vw;max-height:86vh;max-height:86dvh;
+  overflow:auto;overscroll-behavior:contain;padding:0 clamp(18px,4vw,32px);
+  background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--gc-tone) 12%,transparent),transparent 60%),#09090b;
+  border:1px solid var(--gc-tone);box-shadow:0 24px 100px #000b,inset 0 0 0 5px #0a0a0a,inset 0 0 0 6px var(--gc-pigment);
+  border-radius:2px;color:#efe9df;text-align:left;overflow-wrap:anywhere;
+  font:400 1rem/1.55 system-ui,sans-serif;
+}
+.gc-dialog::backdrop{background:#050509cf;backdrop-filter:blur(5px)}
+.su-sheet .gc-dialog-head{display:flex;justify-content:space-between;align-items:center;padding-top:14px;color:var(--gc-tone);letter-spacing:.14em;text-transform:uppercase}
+.su-sheet .gc-dialog-head button[data-dismiss]{background:transparent;color:#fff;font-size:1.6rem;min-width:44px;width:44px;height:44px;padding:0;border:0}
+.su-sheet .gc-dialog h3{color:var(--gc-tone);font:600 clamp(1.6rem,5vw,2.6rem)/1.12 Georgia,serif;text-transform:uppercase;border-bottom:1px solid var(--gc-pigment);padding-bottom:12px;margin:0 0 12px}
+.su-sheet .gc-dialog h4{margin:8px 0}
+.su-sheet [data-form="gamma-start"] dialog.gc-dialog [data-preview]{padding:0;background:none;border:0;line-height:1.55}
+.su-sheet .gc-dialog [data-story]{font:italic 1.08rem/1.55 Georgia,serif;color:#ded4c6}
+.su-sheet .gc-dialog [data-choice]{margin:18px 0 8px}
+.su-sheet .gc-dialog .gc-dice,.su-sheet .gc-dialog ul{display:flex;flex-wrap:wrap;gap:8px 14px;list-style:none;padding:0}
+.su-sheet .gc-dialog b{color:var(--gc-tone)}
+.su-sheet .gc-dialog footer{position:sticky;bottom:0;background:#09090b;padding:14px 0 20px}
+.su-sheet .gc-dialog button[data-confirm]{width:100%;background:var(--gc-tone);color:#100e0c;min-height:46px;font-weight:700;white-space:normal}

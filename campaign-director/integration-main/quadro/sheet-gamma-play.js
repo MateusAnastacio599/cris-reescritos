@@ -248,6 +248,58 @@ const backgrounds={
   'Profissional de escritório':['M3 9h26v18H3ZM11 9V5h10v4M3 15l13 4 13-4M16 16v6','Você encontra padrões entre documentos, números e prazos apertados.']
 };
 
+const profileGuide={
+  executor:[
+    'Você aprende tentando. Cada falha alimenta o Ímpeto, que pode melhorar um teste ou fortalecer um atributo.',
+    'Você toma a iniciativa mesmo sem conhecer todos os riscos. Pode ser o policial que invade a mansão ao ouvir um grito ou a pessoa que testa caminhos até conseguir entrar num sistema.',
+    'Ao falhar em um teste, preencha um dos três espaços de Ímpeto. Como ação livre, escolha como gastar os espaços preenchidos.',
+    '1 espaço · Receba +d4 em um teste.',
+    '3 espaços · Aumente um atributo em um passo até o fim da cena.',
+    'Ao final da cena, esvazie a barra.'
+  ],
+  analista:[
+    'Você usa uma ação para se preparar. Depois de rolar, pode gastar marcadores para ajustar os resultados dos seus dados.',
+    'Você observa antes de interferir. Ao investigar uma sala, pode comparar a posição dos objetos com um depoimento e guardar essa análise para quando precisar testar uma hipótese.',
+    'Gaste uma ação para ganhar 2 marcadores de Análise. Você pode guardar até 4.',
+    'Após uma rolagem sua, gaste quantos marcadores quiser. Cada um altera o resultado de um dado em +1 ou −1, respeitando o máximo do dado.',
+    'Por exemplo, com dois marcadores você pode transformar um 4 em um 6 num d6.',
+    'Descarte os marcadores restantes ao final da cena.'
+  ],
+  vigilante:[
+    'Você reage a uma rolagem sua ou de alguém próximo. Por 2 PD, pode mandar repetir um dado que não mostrou 1.',
+    'Você acompanha o que acontece ao redor e intervém quando algo ameaça sair do controle. É a atenção de um guarda-costas que percebe o perigo antes da pessoa que protege.',
+    'Uma vez por rodada, quando você ou outro ser em alcance curto fizer um teste, você pode gastar 2 PD.',
+    'Escolha um dado desse teste com resultado diferente de 1. Quem fez o teste rola esse dado novamente.',
+    'Por exemplo, se um aliado próximo rolou 1 e 3, você pode pedir que repita o 3. O 1 permanece.'
+  ]
+};
+const vocationGuide={
+  Cativante:'Sua facilidade para criar laços dá 1 ponto de relação por patamar, totalizando 1, 2, 3 e 4. Você também pode começar com 1 ponto de relação adicional já gasto.',
+  Curandeiro:'Sempre que um efeito seu restaurar PV ou PD, some o bônus ao recurso recuperado. A cura adicional é de +2, +3, +4 e +5 conforme o patamar.',
+  Focado:'Escolha Físico, Mente ou Emoção. Em testes desse atributo, você pode pagar PD para acrescentar um dado. A progressão é 2 PD por +d4, 3 por +d6, 4 por +d8 e 5 por +d10.',
+  Marcial:'Escolha proficiência com armas históricas ou táticas. Em um teste de ataque, você pode gastar PD para acrescentar um dado. A progressão é 2 PD por +d6, 3 por +d8, 4 por +d10 e 5 por +d12.',
+  Mentor:'Ao ajudar, teste a perícia usada contra DT 7. Se passar, seu aliado pode substituir um dos dados dele pela sua rolagem alta. A partir de Veterano, quando a pessoa ajudada passa em um teste relevante você recupera 1 PD, depois 2 em Elite e 3 em Lenda.',
+  Observador:'Ao investigar, escolha duas perícias da lista do ponto de interesse. Se optar por examinar, some ao teste um dado que cresce com o patamar, de +d4 para +d6, +d8 e +d10.',
+  Perito:'Escolha uma perícia. Ela começa em d8 mesmo acima do limite comum, sobe para d10 em Veterano e d12 em Elite. Em Lenda você recebe +1 fora do limite de bônus numérico, chegando a até +3 nessa perícia.',
+  Resoluto:'Aumente seus PD máximos em 3 por patamar. O bônus total é de 3, 6, 9 e 12 PD. A ficha já inclui esse ganho no cálculo.',
+  Robusto:'Aumente seus PV máximos em 3 por patamar. O bônus total é de 3, 6, 9 e 12 PV. A ficha já inclui esse ganho no cálculo.',
+  Talentoso:'Você começa com um poder geral à escolha e recebe outro em Elite. O playtest ainda não apresenta a lista de poderes gerais. Combine as escolhas com o mestre.'
+};
+const occupationGuide={
+  Artista:'Você pode atuar, escrever, pintar, criar vídeos ou fazer música. Sua prática é dar forma a uma ideia e entender como ela chega ao público.',
+  Atleta:'Do futebol à natação ou à ginástica, sua rotina gira em torno da competição. Você conhece o peso de um treino e a pressão de ter uma única chance.',
+  Cientista:'Você investiga perguntas que ainda não têm resposta. Pode reunir documentos, confrontar hipóteses e usar conhecimentos de diferentes áreas para interpretar uma evidência.',
+  Criminoso:'Você conhece os caminhos à margem da lei. Pode ter aprendido a abrir fechaduras, enganar alguém ou usar tecnologia para conseguir o que queria.',
+  Desgarrado:'Por escolha ou necessidade, você viveu à margem da sociedade. Um andarilho, ermitão ou explorador aprende a reconhecer perigos e a sobreviver com poucos recursos.',
+  Espiritualista:'Você se dedica ao que não se vê. A fé, os costumes e as experiências de quem procura sua ajuda podem orientar seu modo de lidar com o inexplicável.',
+  Estudante:'Na escola ou na faculdade, você ainda está descobrindo seu caminho. A curiosidade e o contato com assuntos atuais ajudam a buscar informação e a entender outras pessoas.',
+  Lutador:'Seu corpo é sua arma. Você pode ter treinado karatê, jiu-jítsu ou capoeira, ou aprendido a lutar fora de uma academia.',
+  Médico:'Esta ocupação também representa profissionais de enfermagem, farmácia, psicologia e odontologia. Você aprendeu a observar sinais e a cuidar de pessoas em situações difíceis.',
+  Militar:'Você tem experiência numa organização de segurança ou combate. Pode ter atuado como policial, soldado ou mercenário, com treinamento em tática, armamento e operações em equipe.',
+  Operário:'Seu trabalho exige esforço físico, seja numa indústria ou em outro ambiente de produção. A rotina dá experiência com máquinas, ferramentas e tarefas pesadas.',
+  'Profissional de escritório':'Sua rotina envolve analisar dados e produzir documentos. Você pode trabalhar com processos, planilhas ou projetos técnicos e criativos, como na advocacia, arquitetura ou programação.'
+};
+
 export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
   const options=arr=>arr.map(x=>[x,x]);
   const g=s.sheetExperience.gamma||{};
@@ -257,9 +309,9 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
   function cards(key,question,entries,current) {
     return `<fieldset class="gc-picker gc-${key}"><legend>${question}</legend><div class="gc-grid">
       ${entries.map(([id,title,path,story,stat,kicker,color])=>`
-        <div class="gc-option" style="--ink:${color||'#d8b780'}">
+        <div class="gc-option" style="--ink:${color||'var(--gc-tone)'}">
           <label class="gc-card">
-            <input type="radio" name="${key}" value="${esc(id)}" ${id===current?'checked':''}>
+            <input type="radio" aria-haspopup="dialog" name="${key}" value="${esc(id)}" ${id===current?'checked':''}>
             <span class="gc-face">
               <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="24" cy="24" r="22" opacity=".35" stroke-dasharray="31 4 2 4"/>
@@ -267,7 +319,7 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
               </svg>
               <span class="gc-copy"><strong>${esc(title)}</strong>${kicker?`<em>${esc(kicker)}</em>`:''}</span>
               <span class="gc-mark" aria-hidden="true"></span>
-              <span class="gc-story">${esc(story)}</span>
+              <span class="gc-story">${esc(key==='profile'?profileGuide[id][0]:story)}</span>
               <span class="gc-stat">${esc(stat)}</span>
             </span>
           </label>
@@ -289,9 +341,6 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
         ${cards('profile','Como você reage quando tudo dá errado?',Object.entries(approach).map(([id,[color,path,kicker,story,stat]])=>[id,profiles[id][0],path,story,stat,kicker,color]),draft.profile)}
       `:page===2?`
         ${cards('job','Em que você se destaca?',jobs.map(id=>[id,id,...talents[id]]),draft.job)}
-        <div data-choice="Focado">${select('focus','Atributo',draft.focus,options(['Físico','Mente','Emoção']))}</div>
-        <div data-choice="Marcial">${select('weapons','Armas',draft.weapons,options(['Históricas','Táticas']))}</div>
-        <div data-choice="Perito">${select('expert','Perícia',draft.expert,gammaSkills(s).map(k=>[k.key,k.name]))}</div>
       `:`
         <p>${esc(draft.name)} · ${esc(profiles[draft.profile]?.[0])} · ${esc(draft.job)}</p>
         ${cards('occupation','O que você fazia antes de entrar na Ordem?',occupations.map(o=>[
@@ -300,7 +349,18 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
           `${o.pv} PV · ${o.pd} PD de base`
         ]),draft.occupation||g.occupation||s.occupation)}
       `}
-      <div aria-live="polite" data-preview></div>
+      <dialog class="gc-dialog" aria-label="${heading}">
+        <div class="gc-dialog-head"><small>${heading} · Gamma</small><button type="button" data-dismiss aria-label="Fechar sem alterar">×</button></div>
+        <h3 tabindex="-1"></h3>
+        <p data-story></p>
+        <div data-preview></div>
+        ${page===2?`
+        <div data-choice="Focado">${select('focus','Atributo',draft.focus,options(['Físico','Mente','Emoção']))}</div>
+        <div data-choice="Marcial">${select('weapons','Armas',draft.weapons,options(['Históricas','Táticas']))}</div>
+        <div data-choice="Perito">${select('expert','Perícia',draft.expert,gammaSkills(s).map(k=>[k.key,k.name]))}</div>
+        `:''}
+        <footer><button type="button" data-confirm></button></footer>
+      </dialog>
       ${page===3?`<details class="vs-ability"><summary>Arsenal da Van · <span data-count></span></summary>
         <p>Combine os itens iniciais com o mestre. Você também pode equipar depois.</p>
         ${[...new Set(van.map(i=>i.category))].map(category=>`<details><summary>${esc(category.replace(/^GAMMA · /,''))}</summary>
@@ -316,36 +376,93 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
     const actions=form.querySelector('button[type=submit]').parentElement;
     if(actions.classList.contains('su-actions'))actions.classList.add('gc-actions');
     const choices=[...form.querySelectorAll('[data-choice]')];
-    function update(changed) {
+    const dialog=form.querySelector('dialog');
+    const radios=[...form.querySelectorAll('.gc-card input')];
+    const controls=[...dialog.querySelectorAll('select')];
+    const selected=()=>radios.find(r=>r.checked);
+    let committed=selected(), pending=null, snapshot=[];
+    const tint=id=>form.style.setProperty('--gc-tone',approach[id]?.[0]||'#d8b780');
+    tint(page===1?committed?.value:draft.profile);
+    function values(){
       const v={...draft,...fields(form,{}),page};
       if(page===3){
         v.gear=[...form.querySelectorAll('[data-gear]:checked')].map(el=>el.dataset.gear);
         form.querySelector('[data-count]').textContent=v.gear.length+' selecionado(s)';
       }
-      if(changed)save(v);
-      const selected=form.querySelector('.gc-card input:checked');
-      if(selected&&selected.closest('.gc-option')!==node.parentElement)selected.closest('.gc-option').append(node);
-      node.hidden=!selected;
+      return v;
+    }
+    function paint(){
+      const id=pending.value;
+      const v={...values(),[pending.name]:id};
+      dialog.querySelector('h3').textContent=page===1?profiles[id][0]:id;
+      dialog.querySelector('[data-confirm]').textContent='Escolher '+(page===1?profiles[id][0]:id);
+      dialog.querySelector('[data-story]').textContent=page===1?profileGuide[id][1]:page===2?talents[id][1]:occupationGuide[id];
+      for(const el of choices)el.hidden=el.dataset.choice!==id;
+      const heading=title=>`<h4>${esc(title)}</h4>`;
       if(page===1){
-        node.textContent=profiles[v.profile]?.[1]||'Escolha um perfil para conhecer sua habilidade.';
+        node.innerHTML=heading(approach[id][4])+profileGuide[id].slice(2).map(line=>`<p>${esc(line)}</p>`).join('');
         return;
       }
-      for(const el of choices){
-        el.hidden=el.dataset.choice!==v.job;
-        if(!el.hidden && el.parentElement!==node.parentElement)node.before(el);
+      if(page===2){
+        node.innerHTML=heading('Como funciona')+`<p>${esc(vocationGuide[id])}</p><small>Patamares · Iniciante → Veterano → Elite → Lenda</small>`;
+        return;
       }
-      if(!v.job){node.textContent='Escolha uma vocação para ver seu efeito.';return;}
-      const r=reference(v.occupation,1);
-      if(page===3&&!r){node.textContent='A ocupação determina atributos, perícias e recursos iniciais.';return;}
-      const demo=createGamma(s,{...v,name:'Prévia',occupation:r?.name||occupations[0].name});
-      node.innerHTML='<p>'+esc(benefit(demo))+'</p>'+(page===3?`<section class="vs-section"><h3>Nível 1 · Natureza ${r.nature}</h3>
-        <p>Físico d${r.fisico} · Mente d${r.mente} · Emoção d${r.emocao}</p>
-        <strong>${demo.resources.pvMax} PV · ${demo.resources.pdMax} PD</strong>
-        <p>${esc(gammaSkills(demo).filter(k=>k.die!=='d4').map(k=>k.name+' '+k.die).join(' · '))}</p></section>`:'');
+      const demo=createGamma(s,{...v,name:'Prévia'});
+      const r=reference(id,1);
+      const rows=gammaSkills(demo).filter(k=>k.die!=='d4');
+      node.innerHTML=heading('Nível 1 · Natureza '+r.nature)+
+        `<div class="gc-dice">${[['Físico',r.fisico],['Mente',r.mente],['Emoção',r.emocao]].map(([key,n])=>`<span>${key} <b>d${n}</b></span>`).join('')}</div>
+        <p><strong>${demo.resources.pvMax} PV · ${demo.resources.pdMax} PD</strong> com ${esc(v.job)}</p>
+        ${heading('Perícias treinadas')}<ul>${rows.map(k=>`<li>${esc(k.name)} <b>${esc(k.die)}</b></li>`).join('')}</ul>
+        <p>As demais perícias começam em d4.</p>`;
     }
-    form.oninput=e=>{if(e.target.type==='text')update(true);};
-    form.onchange=()=>update(true);
-    update(false);
+    function open(radio){
+      pending=radio;
+      snapshot=controls.map(c=>c.value);
+      if(page===1)tint(radio.value);
+      paint();
+      if(!dialog.open){
+        if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+      }
+      dialog.scrollTop=0;
+      dialog.querySelector('h3').focus({preventScroll:true});
+    }
+    function finish(accept){
+      if(!pending)return;
+      const target=pending;
+      pending=null;
+      if(accept){
+        committed=target;
+        committed.checked=true;
+        save(values());
+      }else{
+        controls.forEach((el,i)=>el.value=snapshot[i]);
+        if(page===1)tint(committed?.value);
+      }
+      if(dialog.close)dialog.close();else dialog.removeAttribute('open');
+      target.focus({preventScroll:true});
+    }
+    for(const radio of radios){
+      radio.onclick=e=>{e.preventDefault();open(radio);};
+    }
+    dialog.querySelector('[data-confirm]').onclick=()=>finish(true);
+    dialog.querySelector('[data-dismiss]').onclick=()=>finish(false);
+    dialog.oncancel=e=>{e.preventDefault();finish(false);};
+    dialog.onclick=e=>{
+      if(e.target!==dialog)return;
+      const b=dialog.getBoundingClientRect();
+      if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)finish(false);
+    };
+    form.oninput=e=>{if(e.target.type==='text')save(values());};
+    form.onchange=e=>{
+      if(dialog.contains(e.target))return;
+      if(e.target.type==='radio'){
+        e.target.checked=false;
+        if(committed)committed.checked=true;
+        open(e.target);
+      }else save(values());
+    };
+    values();
   }
   function progress() {
     const n=s.level+1,r=reference(g.occupation,n);
