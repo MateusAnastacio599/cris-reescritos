@@ -91,12 +91,14 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
   assert.equal(record.revision,0);
   q('[name=name]').value='Teste';
   await click('[name=profile][value="analista"]');
+  await click('[data-confirm]');
   await click('[data-form=gamma-start] button[type=submit]');
   assert.match(root.textContent,/2 DE 3/);
   assert.equal(root.querySelectorAll('.gc-job svg').length,10);
   await click('[name=job][value="Perito"]');
   q('[name=expert]').value='skills.ocultismo';
   q('[name=expert]').dispatchEvent(new window.Event('change',{bubbles:true}));
+  await click('[data-confirm]');
   await click('[data-form=gamma-start] button[type=submit]');
   await mount();
   assert.match(root.textContent,/3 DE 3/);
@@ -107,6 +109,7 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
   await click('[name=occupation][value="Espiritualista"]');
 
   assert.match(q('[data-preview]').textContent,/Ocultismo d8/);
+  await click('[data-confirm]');
   await click('[data-gear="gamma-soco-ingles"]');
   await click('[data-form=gamma-start] button[type=submit]');
   assert.equal(record.payload.resources.pdMax,14);
@@ -150,14 +153,17 @@ test('New records open Gamma without a write and resume across saved revisions',
   assert.equal(first.root.querySelector('[name=job]'),null);
   await first.fill('name','Noa');
   await first.fill('profile','vigilante');
+  first.root.querySelector('[data-confirm]').click();
   await first.submit('gamma-start');
   await first.api.flush();
   assert.equal(first.row.payload.sheetExperience.gammaDraft.page,2);
   const next=await setup(t,{payload:first.row.payload});
   assert.equal(next.root.querySelector('[name=occupation]'),null);
   await next.fill('job','Robusto');
+  next.root.querySelector('[data-confirm]').click();
   await next.submit('gamma-start');
   await next.fill('occupation','Militar');
+  next.root.querySelector('[data-confirm]').click();
   await next.submit('gamma-start');
   await next.api.flush();
   assert.equal(next.row.payload.resources.pvMax,15);
@@ -183,19 +189,50 @@ test('Gamma cards reveal only the active perk and keep its custom choice when re
   const q=selector=>u.root.querySelector(selector);
   await u.fill('name','Teste');
   await u.fill('profile','executor');
-  assert.match(q('.gc-option [data-preview]').textContent,/Ímpeto/);
+  assert.match(q('dialog[open] [data-preview]').textContent,/Ímpeto/);
+  u.root.querySelector('[data-confirm]').click();
   await u.submit('gamma-start');
   for(const job of ['Focado','Marcial','Perito','Robusto','Focado']){
     await u.fill('job',job);
-    const selected=q('.gc-job input:checked').closest('.gc-option');
-    assert.ok(selected.querySelector('[data-preview]'));
+    assert.equal(q('dialog[open] h3').textContent,job);
+    assert.equal(q('.gc-option [data-preview]'),null);
     const visible=u.root.querySelectorAll('[data-choice]:not([hidden])');
     assert.equal(visible.length,job==='Robusto'?0:1);
     if(visible.length)assert.equal(visible[0].dataset.choice,job);
     if(job==='Focado')await u.fill('focus','Emoção');
+  u.root.querySelector('[data-confirm]').click();
   }
   await u.submit('gamma-start');
   await u.click('gamma-back');
   assert.equal(q('.gc-job input:checked').value,'Focado');
   assert.equal(q('[name=focus]').value,'Emoção');
+});
+
+test('Dossier previews keep the draft intact until confirmation and restore the profile color',async t=>{
+  const u=await setup(t,{payload:null});
+  const q=s=>u.root.querySelector(s);
+  const open=id=>q('[value="'+id+'"]').click();
+  const color=()=>q('form').style.getPropertyValue('--gc-tone');
+  open('executor');
+  assert.match(q('dialog[open]').textContent,/3 espaços/);
+  q('[data-dismiss]').click();
+  assert.equal(q('input:checked'),null);
+  assert.equal(u.row.revision,0);
+  open('vigilante');
+  q('[data-confirm]').click();
+  const chosen=color();
+  open('analista');
+  assert.notEqual(color(),chosen);
+  q('dialog').dispatchEvent(new u.dom.window.Event('cancel',{cancelable:true}));
+  assert.equal(color(),chosen);
+  assert.equal(q('input:checked').value,'vigilante');
+  await u.fill('name','Lia');
+  await u.submit('gamma-start');
+  assert.equal(color(),chosen);
+  open('Marcial');
+  assert.match(q('dialog[open]').textContent,/5 por \+d12/);
+  await u.fill('weapons','Táticas');
+  q('[data-dismiss]').click();
+  assert.equal(q('[name=weapons]').value,'Históricas');
+  assert.equal(q('input:checked'),null);
 });
