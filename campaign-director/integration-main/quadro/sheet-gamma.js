@@ -160,8 +160,8 @@ export function gammaView(sheet, {esc, select, input, area, btn}) {
   function editor() {
     return `<form class="vs-form" data-form="gamma">
       <h2>Ocupação e especialização</h2>
-      <p>Playtest Gamma · Planejamento separado dos cálculos da ficha. Salvar mantém seus recursos, perícias e habilidades atuais.</p>
-      ${select('occupation','Ocupação',choice,[['','Sem ocupação definida'],...occupations.map(o=>[o.name,o.name])])}
+      <p>Playtest Gamma · Anotações da mesa. Salvar o planejamento não altera recursos ou perícias.</p>
+      ${saved.system==='gamma-quick-1'?`<h3>${esc(saved.occupation)}</h3>`:select('occupation','Ocupação',choice,[['','Sem ocupação definida'],...occupations.map(o=>[o.name,o.name])])}
       <div data-gamma-preview aria-live="polite">${preview(choice)}</div>
       ${input('specialization','Especialização da mesa',saved.specialization ?? '','text','maxlength="120"')}
       <p>Registre as escolhas combinadas com o mestre. Marcos futuros ficam no planejamento.</p>

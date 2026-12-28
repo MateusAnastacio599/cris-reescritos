@@ -1,11 +1,27 @@
 # Ficha Gamma
 
-Na criação, abra Identidade → Ocupação e especialização. Na ficha pronta, use Habilidades. O planejamento é opcional e salvo em sheetExperience.gamma. Os marcos futuros só aparecem no editor. Os registros usam o fluxo de salvamento da ficha, inclusive o rascunho da edição guiada.
+## Como jogar
 
-Referência de criação rápida do Playtest Gamma, ocupações e tabela de progressão 1-1. A projeção parte dos valores iniciais e soma a natureza a partir do segundo nível. Não incorpora ajustes individuais. Poderes gerais e habilidades de especialização são anotações da mesa. A ficha continua usando os cálculos anteriores. Não há migração automática nem alteração de NEX.
+Em um novo rascunho de nível 1, abra Identidade → Criação rápida · Gamma. Escolha perfil, ocupação e vocação. Confira a prévia e confirme. A escolha substitui os valores iniciais do rascunho. Selecione itens da Van em Equipamento. Os itens gratuitos Gamma dispensam saldo de PC.
 
-## Próximas melhorias
+Em Habilidades, confira o perfil, marcadores, vocação, limites e bônus de ferimento e trauma. Use Evoluir para subir um nível por vez. A progressão aumenta os máximos e mantém PV e PD atuais, sem recuperar recursos. Esta é uma decisão de implementação conservadora. Poderes gerais e efeitos de especialização são acordos manuais. Registre os marcos futuros em Ocupação e especialização.
 
-- Separar o motor de criação Gamma das validações antigas antes de aplicar atributos e perícias. Conservar as fichas legadas e prever revisão das escolhas pelo mestre.
-- Preparar um guia do mestre com regras por cena, exemplos, Compêndio e referências de página. Identificar regras da mesa separadamente.
-- Derivar do guia um escudo de consulta rápida com ações, investigação, combate, ferimentos e traumas. Deixar Pecados restritos à campanha de Krampus.
+Em História, registre as relações, as motivações e o uso na missão. Desmarque manualmente após o descanso narrativo. No menu, em Habilidades ou Equipamento, consulte o resumo do Compêndio por instrumento. A mesa controla posse e autorização. O resumo não inclui os gráficos EMF nem determina a manifestação.
+
+## Compatibilidade
+
+A ficha mantém o envelope de armazenamento anterior e contratos existentes. sheetExperience.gamma.system igual a gamma-quick-1 identifica uma criação rápida. Fichas antigas permanecem nas regras anteriores. Usar o planejamento de ocupação nelas não ativa o motor Gamma. Não há migração de personagens, instalação SQL ou mudanças de NEX.
+
+A tabela de perícias do Playtest Gamma orienta atributos e nomes. Os identificadores internos persuasao e pesquisar permanecem estáveis para Carisma e Inspecionar. A ocupação fornece os valores no nível 1. A natureza define os ganhos seguintes. Treinamentos nos níveis 3, 6 e 9 respeitam Mente e o limite de patamar. Perito tem progressão específica. Os três perfis e dez vocações fornecem orientação de uso. Efeitos circunstanciais dependem da mesa.
+
+A criação avançada, o recálculo retroativo após mudança de atributos e a conversão de fichas prontas ficam fora desta versão. Inventário, condições e demais subsistemas ainda aproveitam regras preexistentes. Pecados continuam específicos de Krampus.
+
+## Verificação antes da publicação
+
+- Executar node --test campaign-director/tests/sheet*.js.
+- Conferir no navegador desktop e mobile a criação, os campos condicionais, avanços, relações e guia por instrumento.
+- Homologar ida e volta em nuvem com usuário e ficha de teste isolados, inclusive importação de cópia antiga e restauração do rascunho.
+
+## Ideias reservadas
+
+Preparar um guia do mestre por tipo de cena, com exemplos, Compêndio, fontes por página e regras da mesa identificadas. Derivar um escudo de consulta rápida para ações, investigação, combate, ferimentos e traumas.
