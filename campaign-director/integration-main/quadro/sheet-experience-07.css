@@ -28,3 +28,49 @@
 .su-sheet [data-form="gamma-start"] details label{display:flex;align-items:center;gap:12px;min-height:44px;flex-direction:row}
 .su-sheet [data-form="gamma-start"] input[data-gear]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--vs-accent)}
 .su-sheet [data-form="gamma-start"] select{max-width:100%;min-width:0}
+
+/* Creation cards size to the sheet drawer, including a narrow desktop sidebar. */
+.su-sheet .vs-form[data-form="gamma-start"]{max-width:1000px;container:gamma / inline-size;grid-template-columns:minmax(0,1fr)}
+.su-sheet .gc-identity,.su-sheet .gc-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.su-sheet .vs-form fieldset.gc-picker{display:block;min-inline-size:0;background:none;border:0;padding:0;margin:0}
+.su-sheet .vs-form fieldset.gc-picker legend{padding:0;margin:0 0 16px;font:italic 1.12rem/1.45 Georgia,serif;letter-spacing:0;text-transform:none;color:#e3d6c7}
+.su-sheet .gc-option{min-width:0;display:flex;flex-direction:column;align-self:stretch;overflow-wrap:anywhere}
+.su-sheet .vs-form label.gc-card{display:flex;position:relative;cursor:pointer;flex:1;margin:0;min-width:0;align-items:stretch}
+.su-sheet .vs-form .gc-card input[type=radio]{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;inset:22px auto auto 16px}
+.su-sheet .vs-form label.gc-card>.gc-face{
+  display:grid;flex:1;min-width:0;box-sizing:border-box;width:100%;padding:16px;gap:10px 12px;
+  grid-template-columns:42px minmax(0,1fr) 16px;grid-template-rows:auto 1fr auto;align-items:center;
+  color:#e9e7e5;font:normal 1rem/1.45 system-ui,sans-serif;text-transform:none;letter-spacing:normal;
+  background:linear-gradient(118deg,#23252f,#14151d);border:1px solid #ffffff24;border-radius:9px;
+  background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--ink) 11%,transparent),transparent 68%),#161720;
+}
+.su-sheet .gc-face svg{width:100%;color:var(--ink)}
+.su-sheet .gc-copy strong{display:block;font:600 1.12rem/1.25 Georgia,serif;color:#faf6ef}
+.su-sheet .gc-copy em{display:block;margin-top:4px;color:var(--ink);font:500 .82rem/1.4 system-ui,sans-serif}
+.su-sheet .gc-mark{width:15px;height:15px;border:1px solid #ffffff50;border-radius:50%;box-sizing:border-box}
+.su-sheet .gc-story,.su-sheet .gc-stat{grid-column:1/-1}
+.su-sheet .gc-story{align-self:start;color:#cbcbd4;font-size:.92rem;line-height:1.55}
+.su-sheet .gc-stat{padding-top:10px;border-top:1px solid #ffffff18;color:var(--ink);font:600 .82rem/1.45 system-ui,sans-serif}
+.su-sheet .vs-form label.gc-card:hover>.gc-face,
+.su-sheet .vs-form label.gc-card input:checked+.gc-face{border-color:var(--ink)}
+.su-sheet .gc-card input:checked+.gc-face{box-shadow:inset 3px 0 var(--ink)}
+.su-sheet .gc-card input:checked+.gc-face .gc-mark{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 3px #171720}
+.su-sheet .gc-card input:focus-visible+.gc-face{outline:2px solid #fff;outline-offset:3px}
+.su-sheet .gc-option [data-choice]{padding:12px 0 4px}
+.su-sheet .gc-option [data-choice] label{min-width:0}
+.su-sheet [data-form="gamma-start"] .gc-option [data-preview]{font-size:.9rem;margin-top:8px;border-color:var(--ink);padding:10px 12px}
+.su-sheet .gc-option [data-preview] .vs-section{margin:0;padding:0;border:0;background:none}
+.su-sheet .gc-profile .gc-stat{font:italic 1.08rem/1.35 Georgia,serif}
+@container gamma (min-width: 550px){
+  .su-sheet .gc-identity,.su-sheet .gc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .su-sheet .gc-profile .gc-grid{grid-template-columns:minmax(0,1fr)}
+}
+@container gamma (min-width: 760px){
+  .su-sheet .gc-profile .gc-grid,.su-sheet .gc-occupation .gc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .su-sheet .vs-form .gc-profile label.gc-card>.gc-face{padding:22px;grid-template-columns:56px minmax(0,1fr) 16px;row-gap:18px}
+  .su-sheet .gc-profile .gc-copy strong{font-size:1.28rem}
+}
+@container gamma (max-width: 549px){
+  .su-sheet .vs-form .gc-actions{position:sticky;bottom:0;z-index:2;padding:10px 0;background:#12131bf5;border-top:1px solid #ffffff1a}
+  .su-sheet .gc-card,.su-sheet .gc-option select{scroll-margin-block:20px 145px}
+}

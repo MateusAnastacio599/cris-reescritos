@@ -85,22 +85,27 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
   };
   await mount();
   assert.match(root.textContent,/1 DE 3/);
+  assert.equal(root.querySelectorAll('.gc-profile input[type=radio]').length,3);
+  assert.match(root.textContent,/Ímpeto/);
+  assert.match(root.textContent,/Prontidão/);
   assert.equal(record.revision,0);
   q('[name=name]').value='Teste';
-  q('[name=profile]').value='analista';
+  await click('[name=profile][value="analista"]');
   await click('[data-form=gamma-start] button[type=submit]');
   assert.match(root.textContent,/2 DE 3/);
-  q('[name=job]').value='Perito';
+  assert.equal(root.querySelectorAll('.gc-job svg').length,10);
+  await click('[name=job][value="Perito"]');
   q('[name=expert]').value='skills.ocultismo';
   q('[name=expert]').dispatchEvent(new window.Event('change',{bubbles:true}));
   await click('[data-form=gamma-start] button[type=submit]');
   await mount();
   assert.match(root.textContent,/3 DE 3/);
+  assert.equal(root.querySelectorAll('.gc-occupation input').length,12);
   await click('[data-action=gamma-back]');
   assert.equal(q('[name=expert]').value,'skills.ocultismo');
   await click('[data-form=gamma-start] button[type=submit]');
-  q('[name=occupation]').value='Espiritualista';
-  q('[name=occupation]').dispatchEvent(new window.Event('change',{bubbles:true}));
+  await click('[name=occupation][value="Espiritualista"]');
+
   assert.match(q('[data-preview]').textContent,/Ocultismo d8/);
   await click('[data-gear="gamma-soco-ingles"]');
   await click('[data-form=gamma-start] button[type=submit]');
@@ -171,4 +176,26 @@ test('A saved legacy creation stays on its original step without a new write',as
   await u.api.flush();
   assert.deepEqual(u.row.payload,draft);
   assert.equal(u.row.revision,1);
+});
+
+test('Gamma cards reveal only the active perk and keep its custom choice when revisiting',async t=>{
+  const u=await setup(t,{payload:null});
+  const q=selector=>u.root.querySelector(selector);
+  await u.fill('name','Teste');
+  await u.fill('profile','executor');
+  assert.match(q('.gc-option [data-preview]').textContent,/Ímpeto/);
+  await u.submit('gamma-start');
+  for(const job of ['Focado','Marcial','Perito','Robusto','Focado']){
+    await u.fill('job',job);
+    const selected=q('.gc-job input:checked').closest('.gc-option');
+    assert.ok(selected.querySelector('[data-preview]'));
+    const visible=u.root.querySelectorAll('[data-choice]:not([hidden])');
+    assert.equal(visible.length,job==='Robusto'?0:1);
+    if(visible.length)assert.equal(visible[0].dataset.choice,job);
+    if(job==='Focado')await u.fill('focus','Emoção');
+  }
+  await u.submit('gamma-start');
+  await u.click('gamma-back');
+  assert.equal(q('.gc-job input:checked').value,'Focado');
+  assert.equal(q('[name=focus]').value,'Emoção');
 });
