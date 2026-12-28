@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {setup} from './sheet-test-support.mjs';
 import {JSDOM} from 'jsdom';
 import {occupations} from '../../quadro/sheet-gamma.js';
 import {createGamma,advanceGamma,gammaSkills,canStart} from '../../quadro/sheet-gamma-play.js';
@@ -71,7 +72,7 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
   const {window}=new JSDOM('<div id="sheet"></div>',{url:'https://local.test'});
   const root=window.document.querySelector('#sheet');
   const identity={userId:'demo',name:'Teste'},campaignId='demo';
-  let record={campaignId,revision:0,payload:newCharacter()};
+  let record={campaignId,revision:0,payload:null};
   const bridge={identity,campaignId,loadSheetRecord:async()=>record,
     saveSheetRecord:async(payload,revision)=>record={campaignId,revision:revision+1,payload:normalize(JSON.parse(JSON.stringify(payload)))}};
   const mount=()=>mountVulcanSheet(root,{identity,bridge,storage:window.localStorage,autosaveDelay:5});
@@ -83,15 +84,34 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
     await new Promise(r=>setTimeout(r,60));
   };
   await mount();
-  await click('[data-action=gamma-start]');
+  assert.match(root.textContent,/1 DE 3/);
+  assert.equal(record.revision,0);
   q('[name=name]').value='Teste';
-  q('[name=occupation]').value='Espiritualista';
+  q('[name=profile]').value='analista';
+  await click('[data-form=gamma-start] button[type=submit]');
+  assert.match(root.textContent,/2 DE 3/);
   q('[name=job]').value='Perito';
   q('[name=expert]').value='skills.ocultismo';
   q('[name=expert]').dispatchEvent(new window.Event('change',{bubbles:true}));
+  await click('[data-form=gamma-start] button[type=submit]');
+  await mount();
+  assert.match(root.textContent,/3 DE 3/);
+  await click('[data-action=gamma-back]');
+  assert.equal(q('[name=expert]').value,'skills.ocultismo');
+  await click('[data-form=gamma-start] button[type=submit]');
+  q('[name=occupation]').value='Espiritualista';
+  q('[name=occupation]').dispatchEvent(new window.Event('change',{bubbles:true}));
   assert.match(q('[data-preview]').textContent,/Ocultismo d8/);
+  await click('[data-gear="gamma-soco-ingles"]');
   await click('[data-form=gamma-start] button[type=submit]');
   assert.equal(record.payload.resources.pdMax,14);
+  assert.equal(record.payload.inventory[0].catalogId,'gamma-soco-ingles');
+  assert.equal(record.payload.sheetExperience.gammaDraft,undefined);
+  await click('[data-tab=inventory]');
+  await click('[data-action=catalog]');
+  assert.equal(q('[data-catalog-category]').value,'gamma-van');
+  assert.equal(root.querySelectorAll('[data-item-id]:not([hidden])').length,65);
+  await click('[data-tab=abilities]');
   await click('.su-content [data-action=gamma-compendium]');
   assert.match(root.textContent,/Infravermelho/);
   await click('[data-tab=story]');
@@ -116,4 +136,39 @@ test('Quick creation, relations, Compêndio, evolution and reopen through the sh
   assert.match(root.textContent,/Inspecionar/);
   assert.doesNotMatch(root.textContent,/Persuasão/);
   window.close();
+});
+
+test('New records open Gamma without a write and resume across saved revisions',async t=>{
+  const first=await setup(t,{payload:null});
+  assert.equal(first.row.revision,0);
+  assert.ok(first.root.querySelector('[name=profile]'));
+  assert.equal(first.root.querySelector('[name=job]'),null);
+  await first.fill('name','Noa');
+  await first.fill('profile','vigilante');
+  await first.submit('gamma-start');
+  await first.api.flush();
+  assert.equal(first.row.payload.sheetExperience.gammaDraft.page,2);
+  const next=await setup(t,{payload:first.row.payload});
+  assert.equal(next.root.querySelector('[name=occupation]'),null);
+  await next.fill('job','Robusto');
+  await next.submit('gamma-start');
+  await next.fill('occupation','Militar');
+  await next.submit('gamma-start');
+  await next.api.flush();
+  assert.equal(next.row.payload.resources.pvMax,15);
+  assert.equal(next.row.payload.name,'Noa');
+  assert.equal(next.row.payload.sheetExperience.creation,false);
+  assert.equal(next.row.payload.profile,'vigilante');
+});
+
+test('A saved legacy creation stays on its original step without a new write',async t=>{
+  const draft=fresh();
+  draft.sheetExperience.step=3;
+  draft.attributes.fisico='d8';
+  const u=await setup(t,{payload:draft});
+  assert.ok(u.root.querySelector('[data-attribute-budget]'));
+  assert.equal(u.root.querySelector('[data-form=gamma-start]'),null);
+  await u.api.flush();
+  assert.deepEqual(u.row.payload,draft);
+  assert.equal(u.row.revision,1);
 });
