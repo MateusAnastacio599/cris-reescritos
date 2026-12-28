@@ -2,7 +2,9 @@
 
 ## Como jogar
 
-Em um novo rascunho de nível 1, abra Identidade → Criação rápida · Gamma. Escolha perfil, ocupação e vocação. Confira a prévia e confirme. A escolha substitui os valores iniciais do rascunho. Selecione itens da Van em Equipamento. Os itens gratuitos Gamma dispensam saldo de PC.
+Uma ficha nova abre a criação rápida no nível 1. Escolha Perfil → Vocação → Ocupação. O rascunho guarda a etapa, o nome e as escolhas. Confira os dados, escolha opcionalmente itens do Arsenal da Van e confirme. Em Equipamento, a ficha Gamma abre o catálogo filtrado pela Van. Selecione Todas as categorias para consultar outros itens. A mesa define o equipamento permitido.
+
+Para manter o fluxo anterior, selecione Usar criação anterior no primeiro passo. A troca descarta as escolhas Gamma após confirmação e conserva nome e jogador. Fichas prontas e rascunhos com progressão anterior não são convertidos.
 
 Em Habilidades, confira o perfil, marcadores, vocação, limites e bônus de ferimento e trauma. Use Evoluir para subir um nível por vez. A progressão aumenta os máximos e mantém PV e PD atuais, sem recuperar recursos. Esta é uma decisão de implementação conservadora. Poderes gerais e efeitos de especialização são acordos manuais. Registre os marcos futuros em Ocupação e especialização.
 

@@ -17,3 +17,14 @@
 .su-sheet .sb-choice-help{padding:12px 14px;border-left:2px solid var(--vc-title);background:#ffffff04;font-size:14px;line-height:1.65;color:#c2cbd8;margin:0}
 .su-sheet .sb-photo label{position:relative;display:inline-flex;align-items:center;padding:10px 13px;border:1px solid #ffffff32;border-radius:6px;background:#202937;cursor:pointer;overflow:hidden;min-height:44px}.su-sheet .sb-photo label>span{margin:0;color:#eeeae2;font-size:13px}.su-sheet .sb-photo input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;min-height:0}.su-sheet .sb-photo label:focus-within{outline:2px solid var(--vc-title);outline-offset:3px}
 .su-sheet .sb-review-choices{display:grid;gap:10px}.su-sheet .sb-review-choices>article{border:1px solid #ffffff1b;border-radius:6px;background:#10151d;padding:14px}.sb-review-choices h4{font-size:14px;margin:0 0 8px}.sb-review-choices p{font-size:14px;line-height:1.6;color:#bdc8d6;margin:0}
+
+/* Quick creation shares the sheet theme. */
+.su-sheet [data-form="gamma-start"]{max-width:660px;min-width:0}
+.su-sheet [data-form="gamma-start"] progress{width:100%;height:6px;accent-color:var(--vs-accent)}
+.su-sheet [data-form="gamma-start"] [data-preview]{padding:12px 16px;background:#ffffff06;border-inline-start:2px solid var(--vs-accent);line-height:1.55;overflow-wrap:anywhere}
+.su-sheet [data-form="gamma-start"] [data-preview] p{margin:.5em 0}
+.su-sheet [data-form="gamma-start"] summary{cursor:pointer;padding:12px 4px;line-height:1.5}
+.su-sheet [data-form="gamma-start"] details details{padding-inline:8px}
+.su-sheet [data-form="gamma-start"] details label{display:flex;align-items:center;gap:12px;min-height:44px;flex-direction:row}
+.su-sheet [data-form="gamma-start"] input[data-gear]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--vs-accent)}
+.su-sheet [data-form="gamma-start"] select{max-width:100%;min-width:0}

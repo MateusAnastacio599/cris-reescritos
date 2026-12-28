@@ -160,6 +160,7 @@ export function createGamma(source,v) {
   const {pvMax,pdMax}=maxima(s);
   s.resources={...s.resources,pvMax,pdMax,pvCurrent:pvMax,pdCurrent:pdMax};
   s.abilities=[];
+  delete m.gammaDraft;
   m.creation=false;
   m.status='complete';
   m.step=0;
@@ -214,42 +215,69 @@ function benefit(s) {
   }[g.job];
 }
 
-export function gammaPlay(s,{esc,input,select,area,btn,tracker}) {
+export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
   const options=arr=>arr.map(x=>[x,x]);
   const g=s.sheetExperience.gamma||{};
+  const draft=s.sheetExperience.gammaDraft||{};
+  const page=draft.page||1;
+  const van=items.filter(i=>i.source==='gamma-playtest');
   function setup() {
+    const heading=['Perfil','Vocação','Ocupação'][page-1];
     return `<form class="vs-form" data-form="gamma-start">
-      <h2>Criação rápida · Gamma</h2>
-      <p>Nível 1 · A ocupação define os atributos, as perícias, PV e PD. Ao criar, essas escolhas substituem os valores iniciais deste rascunho.</p>
-      ${input('name','Personagem',s.name,'text','required maxlength="120"')}
-      ${input('player','Jogador',s.player,'text','maxlength="120"')}
-      ${select('profile','Perfil',s.profile,Object.entries(profiles).map(([id,[title]])=>[id,title]))}
-      <p data-profile-info></p>
-      ${select('occupation','Ocupação',g.occupation||s.occupation,[['','Escolher ocupação'],...options(occupations.map(o=>o.name))])}
-      ${select('job','Vocação','',[['','Escolher vocação'],...options(jobs)])}
-      <div data-choice="Focado">${select('focus','Atributo','',options(['Físico','Mente','Emoção']))}</div>
-      <div data-choice="Marcial">${select('weapons','Armas','',options(['Históricas','Táticas']))}</div>
-      <div data-choice="Perito">${select('expert','Perícia','',gammaSkills(s).map(k=>[k.key,k.name]))}</div>
+      <header class="su-view-heading"><span class="su-kicker">CRIAÇÃO RÁPIDA · GAMMA · ${page} DE 3</span>
+        <h2 tabindex="-1">${heading}</h2>
+        <progress aria-label="Etapa de criação" value="${page}" max="3"></progress>
+      </header>
+      ${page===1?`
+        ${input('name','Personagem',draft.name??s.name,'text','required maxlength="120"')}
+        ${input('player','Jogador',draft.player??s.player,'text','maxlength="120"')}
+        ${select('profile','Como você age?',draft.profile||'',[['','Escolher perfil'],...Object.entries(profiles).map(([id,[title]])=>[id,title])])}
+      `:page===2?`
+        ${select('job','Em que você se destaca?',draft.job||'',[['','Escolher vocação'],...options(jobs)])}
+        <div data-choice="Focado">${select('focus','Atributo',draft.focus,options(['Físico','Mente','Emoção']))}</div>
+        <div data-choice="Marcial">${select('weapons','Armas',draft.weapons,options(['Históricas','Táticas']))}</div>
+        <div data-choice="Perito">${select('expert','Perícia',draft.expert,gammaSkills(s).map(k=>[k.key,k.name]))}</div>
+      `:`
+        <p>${esc(draft.name)} · ${esc(profiles[draft.profile]?.[0])} · ${esc(draft.job)}</p>
+        ${select('occupation','Qual é seu papel na sociedade?',draft.occupation||g.occupation||s.occupation,[['','Escolher ocupação'],...options(occupations.map(o=>o.name))])}
+      `}
       <div aria-live="polite" data-preview></div>
-      <p>Depois de criar, escolha os itens do Arsenal da Van no inventário.</p>
-      <button type="submit">Criar ficha Gamma</button>${btn('return','Cancelar')}
+      ${page===3?`<details class="vs-ability"><summary>Arsenal da Van · <span data-count></span></summary>
+        <p>Combine os itens iniciais com o mestre. Você também pode equipar depois.</p>
+        ${[...new Set(van.map(i=>i.category))].map(category=>`<details><summary>${esc(category.replace(/^GAMMA · /,''))}</summary>
+          ${van.filter(i=>i.category===category).map(i=>`<label><input type="checkbox" data-gear="${esc(i.id)}" ${draft.gear?.includes(i.id)?'checked':''}> ${esc(i.name.replace(/^\[GAMMA\] /,''))} · carga ${esc(i.load??'—')}</label>`).join('')}
+        </details>`).join('')}
+      </details>`:''}
+      <button type="submit">${['Continuar para vocação','Continuar para ocupação','Criar ficha Gamma'][page-1]}</button>
+      ${page>1?btn('gamma-back','Voltar'):btn('legacy-create','Usar criação anterior')}
     </form>`;
   }
-  function bind(form,fields) {
-    const update=()=>{
-      const v=fields(form,{});
-      form.querySelector('[data-profile-info]').textContent=profiles[v.profile][1];
-      for(const el of form.querySelectorAll('[data-choice]'))el.hidden=el.dataset.choice!==v.job;
+  function bind(form,fields,save) {
+    function update(changed) {
+      const v={...draft,...fields(form,{}),page};
+      if(page===3){
+        v.gear=[...form.querySelectorAll('[data-gear]:checked')].map(el=>el.dataset.gear);
+        form.querySelector('[data-count]').textContent=v.gear.length+' selecionado(s)';
+      }
+      if(changed)save(v);
       const node=form.querySelector('[data-preview]');
+      if(page===1){
+        node.textContent=profiles[v.profile]?.[1]||'Escolha um perfil para conhecer sua habilidade.';
+        return;
+      }
+      for(const el of form.querySelectorAll('[data-choice]'))el.hidden=el.dataset.choice!==v.job;
+      if(!v.job){node.textContent='Escolha uma vocação para ver seu efeito.';return;}
       const r=reference(v.occupation,1);
-      const demo=createGamma(s,{...v,name:'Prévia',occupation:v.occupation||occupations[0].name,job:v.job||jobs[0]});
-      node.innerHTML=(v.job?'<p>'+esc(benefit(demo))+'</p>':'')+(r?`<section class="vs-section"><h3>${esc(v.occupation)} · ${r.nature}</h3>
+      if(page===3&&!r){node.textContent='A ocupação determina atributos, perícias e recursos iniciais.';return;}
+      const demo=createGamma(s,{...v,name:'Prévia',occupation:r?.name||occupations[0].name});
+      node.innerHTML='<p>'+esc(benefit(demo))+'</p>'+(page===3?`<section class="vs-section"><h3>Nível 1 · Natureza ${r.nature}</h3>
         <p>Físico d${r.fisico} · Mente d${r.mente} · Emoção d${r.emocao}</p>
         <strong>${demo.resources.pvMax} PV · ${demo.resources.pdMax} PD</strong>
         <p>${esc(gammaSkills(demo).filter(k=>k.die!=='d4').map(k=>k.name+' '+k.die).join(' · '))}</p></section>`:'');
-    };
-    form.onchange=update;
-    update();
+    }
+    form.oninput=e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')update(true);};
+    form.onchange=()=>update(true);
+    update(false);
   }
   function progress() {
     const n=s.level+1,r=reference(g.occupation,n);

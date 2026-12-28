@@ -30,6 +30,7 @@ test('Gamma planning survives reopen without replacing existing stats',async()=>
   const q=s=>root.querySelector(s);
   const click=async s=>{q(s).click();await new Promise(r=>setTimeout(r,50))};
   await mount();
+  await click('[data-action=legacy-create]');
   const before=structuredClone(record.payload.attributes);
   await click('[data-action=gamma-open]');
   q('[name=occupation]').value='Médico';
