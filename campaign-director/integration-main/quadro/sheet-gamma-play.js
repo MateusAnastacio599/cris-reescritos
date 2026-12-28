@@ -215,12 +215,65 @@ function benefit(s) {
   }[g.job];
 }
 
+// Original line icons on a shared 32-unit grid.
+const approach={
+  executor:['#ed896e','M19 2 5 18h9l-2 12 15-18H17Z','Agir primeiro','A porta está trancada. Você testa a fechadura, força a maçaneta e aprende com cada tentativa.','Ímpeto'],
+  analista:['#87baff','M4 25 12 9l8 14 8-17M8 9a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 23a4 4 0 1 0 8 0 4 4 0 1 0-8 0','Preparar o caminho','Você compara os horários, liga os nomes e espera a peça que falta antes de agir.','Análise'],
+  vigilante:['#b3d692','M2 16Q16-2 30 16 16 34 2 16ZM10 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0M16 3v4m0 18v4','Intervir na hora certa','Enquanto todos olham para a porta, você percebe a sombra se movendo atrás de um aliado.','Prontidão']
+};
+const talents={
+  Cativante:['M16 28 5 16C-3 5 11 1 16 10 21 1 35 5 27 16Z','Você faz um desconhecido se sentir em casa.','+1 ponto de relação por patamar'],
+  Curandeiro:['M12 4h8v8h8v8h-8v8h-8v-8H4v-8h8Z','Você sabe cuidar de uma ferida e acalmar alguém em choque.','+2 PV ou PD ao curar no início'],
+  Focado:['M4 12V4h8m8 0h8v8m0 8v8h-8m-8 0H4v-8M16 10l6 6-6 6-6-6Z','Você treinou corpo, mente ou emoção até poder confiar nesse atributo sob pressão.','2 PD por +d4 no atributo escolhido'],
+  Marcial:['M5 27 25 7l3-3-1 7-15 15M4 18l10 10M6 5l6 2 4 5m4 8 7 7m-9 1 10-10','Você sabe quando atacar e como tirar proveito de uma arma.','2 PD por +d6 no ataque · Proficiência'],
+  Mentor:['M3 6q7-2 13 3 6-5 13-3v20q-7-2-13 2-6-4-13-2ZM16 9v19','Você enxerga onde um colega hesitou e sabe como orientar a próxima tentativa.','Ajuda · Teste contra DT 7'],
+  Observador:['M22 13a9 9 0 1 0-18 0 9 9 0 1 0 18 0ZM20 20l9 9M9 13h8m-4-4v8','Você percebe a tinta na manga da testemunha e o mesmo tom na moldura.','Duas perícias ao investigar · +d4 ao examinar'],
+  Perito:['M16 3 28 10v13L16 30 4 23V10ZM9 17l5 5 9-11','Quando o grupo esbarra num problema da sua área, todos olham para você.','Uma perícia começa em d8'],
+  Resoluto:['M16 2C21 13 29 14 26 23Q16 36 6 23 2 15 11 9l1 8Z','Mesmo diante do horror, você encontra forças para continuar.','+3 PD por patamar'],
+  Robusto:['M16 3 28 8v7q-1 9-12 15Q5 24 4 15V8ZM16 9v14M9 15h14','Você aguenta o impacto e continua de pé quando o corpo pede uma pausa.','+3 PV por patamar'],
+  Talentoso:['M16 2l4 10 10 4-10 4-4 10-4-10L2 16l10-4Z','Você tem um talento especial que surpreende até quem conhece você bem.','Um poder geral à escolha']
+};
+const backgrounds={
+  Artista:['M4 4q11 5 24 0v11Q27 26 16 29 5 26 4 15ZM9 12l4 2m6 0 4-2M11 20q5 6 10 0','Você dá forma ao que sente, no palco, na tela ou em uma canção.'],
+  Atleta:['M8 4h16v8q0 9-8 9t-8-9ZM8 7H3q0 10 7 10m14-10h5q0 10-7 10M16 21v7m-6 0h12','Treinos e competições ensinaram você a lidar com pressão e cansaço.'],
+  Cientista:['M11 3h10m-8 0v10L4 27h24l-9-14V3M9 20h14','Um resultado estranho é o começo de uma nova hipótese.'],
+  Criminoso:['M16 11a6 6 0 1 0-12 0 6 6 0 1 0 12 0ZM14 15l14 14m-5-5 4-4m-9-1 3-3','Você conhece as rotas de fuga e as regras que ninguém põe no papel.'],
+  Desgarrado:['M16 3 28 16 16 29 4 16ZM21 10l-3 8-8 4 4-8Z','Você aprendeu a improvisar abrigo e encontrar caminhos por conta própria.'],
+  Espiritualista:['M10 28V14h12v14M6 28h20M16 11Q9 9 16 2q7 7 0 9Z','Você escuta relatos sobre o invisível com a atenção de quem já ouviu algo parecido.'],
+  Estudante:['M2 12 16 5l14 7-14 7ZM8 16v7q8 6 16 0v-7m5-3v10','Entre aulas e pesquisas, você aprende a fazer a pergunta certa.'],
+  Lutador:['M7 20V8q2-4 5 0V5q3-4 5 0v2q3-4 5 0v3q4-4 5 1v9l-5 5v4H10v-5L4 16q-1-5 5-2l4 4','Você conhece a distância de um golpe e o preço de baixar a guarda.'],
+  Médico:['M3 16h7l4-11 5 22 4-11h6','Você reconhece sintomas, investiga causas e age quando cada segundo conta.'],
+  Militar:['M4 5v15l12 9 12-9V5ZM9 11l7 5 7-5M9 17l7 5 7-5','Você aprendeu a agir em equipe e avaliar riscos sob fogo.'],
+  Operário:['M17 10Q17 2 25 4l-5 5 4 4 5-5Q31 18 21 17L9 29l-6-6Z','Ferramentas, máquinas e esforço físico fazem parte da sua rotina.'],
+  'Profissional de escritório':['M3 9h26v18H3ZM11 9V5h10v4M3 15l13 4 13-4M16 16v6','Você encontra padrões entre documentos, números e prazos apertados.']
+};
+
 export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
   const options=arr=>arr.map(x=>[x,x]);
   const g=s.sheetExperience.gamma||{};
   const draft=s.sheetExperience.gammaDraft||{};
   const page=draft.page||1;
   const van=items.filter(i=>i.source==='gamma-playtest');
+  function cards(key,question,entries,current) {
+    return `<fieldset class="gc-picker gc-${key}"><legend>${question}</legend><div class="gc-grid">
+      ${entries.map(([id,title,path,story,stat,kicker,color])=>`
+        <div class="gc-option" style="--ink:${color||'#d8b780'}">
+          <label class="gc-card">
+            <input type="radio" name="${key}" value="${esc(id)}" ${id===current?'checked':''}>
+            <span class="gc-face">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" opacity=".35" stroke-dasharray="31 4 2 4"/>
+                <path transform="translate(8 8)" d="${path}"/>
+              </svg>
+              <span class="gc-copy"><strong>${esc(title)}</strong>${kicker?`<em>${esc(kicker)}</em>`:''}</span>
+              <span class="gc-mark" aria-hidden="true"></span>
+              <span class="gc-story">${esc(story)}</span>
+              <span class="gc-stat">${esc(stat)}</span>
+            </span>
+          </label>
+        </div>`).join('')}
+    </div></fieldset>`;
+  }
   function setup() {
     const heading=['Perfil','Vocação','Ocupação'][page-1];
     return `<form class="vs-form" data-form="gamma-start">
@@ -229,17 +282,23 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
         <progress aria-label="Etapa de criação" value="${page}" max="3"></progress>
       </header>
       ${page===1?`
-        ${input('name','Personagem',draft.name??s.name,'text','required maxlength="120"')}
-        ${input('player','Jogador',draft.player??s.player,'text','maxlength="120"')}
-        ${select('profile','Como você age?',draft.profile||'',[['','Escolher perfil'],...Object.entries(profiles).map(([id,[title]])=>[id,title])])}
+        <div class="gc-identity">
+          ${input('name','Personagem',draft.name??s.name,'text','required maxlength="120"')}
+          ${input('player','Jogador',draft.player??s.player,'text','maxlength="120"')}
+        </div>
+        ${cards('profile','Como você reage quando tudo dá errado?',Object.entries(approach).map(([id,[color,path,kicker,story,stat]])=>[id,profiles[id][0],path,story,stat,kicker,color]),draft.profile)}
       `:page===2?`
-        ${select('job','Em que você se destaca?',draft.job||'',[['','Escolher vocação'],...options(jobs)])}
+        ${cards('job','Em que você se destaca?',jobs.map(id=>[id,id,...talents[id]]),draft.job)}
         <div data-choice="Focado">${select('focus','Atributo',draft.focus,options(['Físico','Mente','Emoção']))}</div>
         <div data-choice="Marcial">${select('weapons','Armas',draft.weapons,options(['Históricas','Táticas']))}</div>
         <div data-choice="Perito">${select('expert','Perícia',draft.expert,gammaSkills(s).map(k=>[k.key,k.name]))}</div>
       `:`
         <p>${esc(draft.name)} · ${esc(profiles[draft.profile]?.[0])} · ${esc(draft.job)}</p>
-        ${select('occupation','Qual é seu papel na sociedade?',draft.occupation||g.occupation||s.occupation,[['','Escolher ocupação'],...options(occupations.map(o=>o.name))])}
+        ${cards('occupation','O que você fazia antes de entrar na Ordem?',occupations.map(o=>[
+          o.name,o.name,...backgrounds[o.name],
+          `Físico d${o.fisico} · Mente d${o.mente} · Emoção d${o.emocao}`,
+          `${o.pv} PV · ${o.pd} PD de base`
+        ]),draft.occupation||g.occupation||s.occupation)}
       `}
       <div aria-live="polite" data-preview></div>
       ${page===3?`<details class="vs-ability"><summary>Arsenal da Van · <span data-count></span></summary>
@@ -253,6 +312,10 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
     </form>`;
   }
   function bind(form,fields,save) {
+    const node=form.querySelector('[data-preview]');
+    const actions=form.querySelector('button[type=submit]').parentElement;
+    if(actions.classList.contains('su-actions'))actions.classList.add('gc-actions');
+    const choices=[...form.querySelectorAll('[data-choice]')];
     function update(changed) {
       const v={...draft,...fields(form,{}),page};
       if(page===3){
@@ -260,12 +323,17 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
         form.querySelector('[data-count]').textContent=v.gear.length+' selecionado(s)';
       }
       if(changed)save(v);
-      const node=form.querySelector('[data-preview]');
+      const selected=form.querySelector('.gc-card input:checked');
+      if(selected&&selected.closest('.gc-option')!==node.parentElement)selected.closest('.gc-option').append(node);
+      node.hidden=!selected;
       if(page===1){
         node.textContent=profiles[v.profile]?.[1]||'Escolha um perfil para conhecer sua habilidade.';
         return;
       }
-      for(const el of form.querySelectorAll('[data-choice]'))el.hidden=el.dataset.choice!==v.job;
+      for(const el of choices){
+        el.hidden=el.dataset.choice!==v.job;
+        if(!el.hidden && el.parentElement!==node.parentElement)node.before(el);
+      }
       if(!v.job){node.textContent='Escolha uma vocação para ver seu efeito.';return;}
       const r=reference(v.occupation,1);
       if(page===3&&!r){node.textContent='A ocupação determina atributos, perícias e recursos iniciais.';return;}
@@ -275,7 +343,7 @@ export function gammaPlay(s,{esc,input,select,area,btn,tracker,items=[]}) {
         <strong>${demo.resources.pvMax} PV · ${demo.resources.pdMax} PD</strong>
         <p>${esc(gammaSkills(demo).filter(k=>k.die!=='d4').map(k=>k.name+' '+k.die).join(' · '))}</p></section>`:'');
     }
-    form.oninput=e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')update(true);};
+    form.oninput=e=>{if(e.target.type==='text')update(true);};
     form.onchange=()=>update(true);
     update(false);
   }
